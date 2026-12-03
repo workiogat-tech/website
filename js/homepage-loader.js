@@ -512,7 +512,7 @@ const HomepageLoader = {
                                   loading="lazy"
                                   decoding="async"
                                   onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'three-column-placeholder\\'><span>🖼️</span><p>Image not found</p></div>';"
-                                  style="width:100%;height:100%;object-fit:cover;object-position:center center;">` :
+                                  style="width:100%;height:100%;object-fit:cover;object-position:center 18%;">` :
                             `<div class="three-column-placeholder">
                                 <span>🖼️</span>
                                 <p>No image set</p>

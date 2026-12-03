@@ -19,9 +19,12 @@ header('Content-Type: application/json');
 
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
+if ($method === 'GET') {
+    header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
+}
 
-// Check if table exists, create if not
-try {
+// Check if table exists, create if not (skip on public page reads)
+if ($method !== 'GET') try {
     $tableExists = $db->fetchOne("SHOW TABLES LIKE 'about_content'");
     if (!$tableExists) {
         $db->query("CREATE TABLE IF NOT EXISTS about_content (

@@ -94,9 +94,27 @@ const PageDataLoader = {
             if (window.__pagePath === path && window.__pageData) {
                 return window.__pageData;
             }
+            const cacheKey = 'sjs_api_' + path;
+            try {
+                const cached = sessionStorage.getItem(cacheKey);
+                if (cached) {
+                    const parsed = JSON.parse(cached);
+                    if (parsed && parsed.d && parsed.t && (Date.now() - parsed.t) < 60000) {
+                        fetch(this.baseURL + '/' + path).then(function (response) {
+                            return response.ok ? response.json() : null;
+                        }).then(function (fresh) {
+                            if (!fresh) return;
+                            try { sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), d: fresh })); } catch (e) {}
+                        }).catch(function () {});
+                        return parsed.d;
+                    }
+                }
+            } catch (e) {}
             const response = await fetch(this.baseURL + '/' + path);
             if (!response.ok) return null;
-            return response.json();
+            const data = await response.json();
+            try { sessionStorage.setItem(cacheKey, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+            return data;
         };
         try {
             const listPath = lists[key];

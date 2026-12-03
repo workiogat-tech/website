@@ -473,12 +473,31 @@ const StaticPages = {
     
     async loadFromServer() {
         try {
-            const [headerRes, footerRes] = await Promise.all([
-                fetch('/api/public/header-data.php'),
-                fetch('/api/public/footer-data.php')
+            const readCached = (key, url) => {
+                try {
+                    const saved = sessionStorage.getItem(key);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.t && Date.now() - parsed.t < 60000) {
+                            fetch(url).then((r) => r.ok ? r.json() : null).then((fresh) => {
+                                if (!fresh) return;
+                                try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: fresh })); } catch (e) {}
+                            }).catch(() => {});
+                            return Promise.resolve(parsed.d);
+                        }
+                    }
+                } catch (e) {}
+                return fetch(url).then((r) => r.ok ? r.json() : null).then((fresh) => {
+                    if (fresh) {
+                        try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: fresh })); } catch (e) {}
+                    }
+                    return fresh;
+                });
+            };
+            const [header, footer] = await Promise.all([
+                readCached('sjs_header_json', '/api/public/header-data.php'),
+                readCached('sjs_footer_json', '/api/public/footer-data.php')
             ]);
-            const header = headerRes.ok ? await headerRes.json() : null;
-            const footer = footerRes.ok ? await footerRes.json() : null;
             if (header && header.success && header.data) {
                 if (header.data.branding) this.branding = this.mergeFilled(this.branding, header.data.branding);
                 if (header.data.contactInfo) this.contactInfo = this.mergeFilled(this.contactInfo, header.data.contactInfo);
@@ -596,23 +615,22 @@ const StaticPages = {
             }
         } catch (e) {}
 
-        // Load branding and contact from localStorage first, then the saved admin data
-        await this.loadBranding();
-        await this.loadContact();
-
-        // Paint once we have cached/local branding (not fake defaults)
-        this.showHeader(headerPlaceholder);
+        this.loadBranding();
+        this.loadContact();
+        this.initHeader();
+        this.ensureNewsletterInNav();
 
         await this.loadFromServer();
         if (!this.branding.logo && keptLogo) {
             this.branding.logo = keptLogo;
         }
-        
-        // Refresh the header once saved details arrive. An empty response keeps the menu already on screen.
+
         this.showHeader(headerPlaceholder);
-        
-        if (footerPlaceholder) {
+
+        if (footerPlaceholder && !footerPlaceholder.querySelector('footer')) {
             footerPlaceholder.innerHTML = this.renderFooter();
+            this.initFooter();
+        } else if (footerPlaceholder) {
             this.initFooter();
         }
         document.querySelectorAll('main > section:not(.page-hero-section):not(.hero-section):not(.admission-hero-section)').forEach(function (section) {

@@ -386,7 +386,7 @@ window.refreshScrollReveal = function () {
             let timer = 0;
             new MutationObserver(function () {
                 clearTimeout(timer);
-                timer = setTimeout(window.refreshScrollReveal, 60);
+                timer = setTimeout(window.refreshScrollReveal, 400);
             }).observe(main, { childList: true, subtree: true });
         }
     }
@@ -571,17 +571,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.refreshScrollReveal();
 
-    // Smooth scroll for anchor links
+    // Smooth scroll for in-page anchors only (not empty # dropdowns)
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        const href = anchor.getAttribute('href');
+        if (!href || href === '#') return;
         anchor.addEventListener('click', function (e) {
-            e.preventDefault();
             const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
         });
     });
     
@@ -680,16 +681,6 @@ document.addEventListener('DOMContentLoaded', function() {
     setTimeout(window.initBackToTop, 2500);
     
     // Smooth page transitions
-    document.querySelectorAll('a[href$=".php"]').forEach(link => {
-        if (link.getAttribute('href').startsWith('http') || link.getAttribute('href').startsWith('#')) {
-            return;
-        }
-        link.addEventListener('click', function(e) {
-            // Add fade out effect for smooth transitions
-            document.body.style.opacity = '0.95';
-            document.body.style.transition = 'opacity 0.2s';
-        });
-    });
     
     // Form submissions with AJAX
     const forms = document.querySelectorAll('form[data-ajax]');
@@ -698,10 +689,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Smooth page load
-    window.addEventListener('load', function() {
-        document.body.style.opacity = '1';
-        document.body.style.transition = 'opacity 0.5s';
-    });
     
     // Create dynamic snowflakes
     function createSnowflakes() {

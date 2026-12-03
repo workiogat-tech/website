@@ -23,7 +23,7 @@
             : (ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg'
             : (ext === 'webp' ? 'image/webp'
             : (ext === 'gif' ? 'image/gif' : 'image/png'))));
-        var href = clean + (clean.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
+        var href = clean;
         document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach(function (el) {
             if (el.parentNode) el.parentNode.removeChild(el);
         });
@@ -165,4 +165,67 @@
             if (branding) useBranding(branding);
         }).catch(function () {});
     }
+
+    var pageApis = {
+        'index.html': '/api/public/homepage-data.php',
+        'about.html': '/api/content/about.php',
+        'clubs.html': '/api/content/clubs.php',
+        'curriculum.html': '/api/content/curriculum.php',
+        'facilities.html': '/api/content/facilities-settings.php',
+        'teachers.html': '/api/content/teachers-settings.php',
+        'testimonials.html': '/api/content/testimonials-settings.php',
+        'gallery.html': '/api/content/gallery-settings.php',
+        'activities.html': '/api/content/activities-settings.php',
+        'events.html': '/api/content/activities-settings.php',
+        'news.html': '/api/content/news-settings.php',
+        'announcements.html': '/api/content/announcements-settings.php',
+        'admission.html': '/api/content/admission.php',
+        'school-background.html': '/api/content/school-background.php',
+        'sponsorship.html': '/api/content/sponsorship.php',
+        'give-back.html': '/api/content/giveback.php',
+        'parents.html': '/api/content/parents.php',
+        'people-behind-school.html': '/api/content/people-behind-school.php',
+        'resources.html': '/api/content/resources.php',
+        'contact.html': '/api/content/contact.php'
+    };
+    var warmed = {};
+    function warm(url) {
+        if (!url || warmed[url]) return;
+        warmed[url] = 1;
+        var link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = url;
+        document.head.appendChild(link);
+        try {
+            fetch(url, { credentials: 'same-origin' }).then(function (r) {
+                if (url.indexOf('/api/') === -1) return null;
+                return r.ok ? r.json() : null;
+            }).then(function (data) {
+                if (!data) return;
+                var file = String(url.split('/').pop() || '');
+                if (!file) return;
+                try { sessionStorage.setItem('sjs_api_' + file, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+            }).catch(function () {});
+        } catch (e) {}
+    }
+    function warmFromAnchor(anchor) {
+        if (!anchor || anchor.target === '_blank') return;
+        var href = anchor.getAttribute('href') || '';
+        if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return;
+        if (/^(https?:|javascript:)/i.test(href) && href.indexOf(location.origin) !== 0) return;
+        var file = (href.split('?')[0].split('/').pop() || '').toLowerCase();
+        if (!file && href.indexOf('index') !== -1) file = 'index.html';
+        if (!/\.html$/.test(file)) return;
+        warm(anchor.href || href);
+        if (pageApis[file]) warm(pageApis[file]);
+    }
+    document.addEventListener('pointerover', function (e) {
+        warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
+    }, { capture: true, passive: true });
+    document.addEventListener('pointerdown', function (e) {
+        warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
+    }, { capture: true, passive: true });
+    document.addEventListener('touchstart', function (e) {
+        warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
+    }, { capture: true, passive: true });
 })();
