@@ -39,7 +39,7 @@
             const data = await response.json();
             if (data.success && data.settings) {
                 const settings = data.settings;
-                document.getElementById('all_updates_title').value = settings.title || 'All Updates';
+                document.getElementById('all_updates_title').value = settings.title || '';
                 document.getElementById('all_updates_subtitle').value = settings.subtitle || '';
                 document.getElementById('all_updates_hero_image').value = settings.hero_image || '';
                 updateAllUpdatesHeroPreview(settings.hero_image || '');

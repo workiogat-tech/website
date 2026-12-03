@@ -6,8 +6,7 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET');
-header('Cache-Control: no-store, no-cache, must-revalidate');
-header('Pragma: no-cache');
+header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
 
 // Start output buffering
 ob_start();

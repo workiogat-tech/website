@@ -17,7 +17,15 @@ URL-encode any symbols in the database password before putting it in `DATABASE_U
 
 ## Local preview
 
-Open `index.html` with a static server to preview the pages. Login and saving content need PHP plus the same `DATABASE_URL` in a `.env` file copied from `env.example`.
+Do **not** use a plain static server (Live Server / `python -m http.server`). Those cannot load saved images or content.
+
+Double-click `start-preview.bat`, or run:
+
+```
+python preview-server.py
+```
+
+Then open http://127.0.0.1:8765 — pages use your real database content. Saving still happens in the live admin after you deploy.
 
 ## 📁 Project Structure
 

@@ -104,10 +104,32 @@ function closeSiteSearch() {
     }
 }
 
+function ensureMobileNavHead() {
+    const nav = document.getElementById('mainNav');
+    if (!nav) return;
+    let head = nav.querySelector('.mobile-nav-head');
+    if (!head) {
+        head = document.createElement('div');
+        head.className = 'mobile-nav-head';
+        nav.insertBefore(head, nav.firstChild);
+    }
+    const logoImg = document.querySelector('.header-content .logo-image, .logo-image');
+    const logoSrc = logoImg ? logoImg.getAttribute('src') : '';
+    const schoolName = (logoImg && logoImg.getAttribute('alt')) || '';
+    head.innerHTML =
+        (logoSrc ? '<span class="mobile-nav-badge"><img src="' + logoSrc.replace(/"/g, '') + '" alt=""></span>' : '') +
+        '<div><p class="mobile-nav-kicker">Menu</p>' +
+        (schoolName ? '<p class="mobile-nav-title"></p>' : '') +
+        '</div>';
+    const title = head.querySelector('.mobile-nav-title');
+    if (title) title.textContent = schoolName;
+}
+
 function setMobileMenuOpen(isOpen) {
     const mainNav = document.getElementById('mainNav');
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     if (!mainNav || !mobileMenuToggle) return;
+    if (isOpen) ensureMobileNavHead();
     mainNav.classList.toggle('active', isOpen);
     mobileMenuToggle.classList.toggle('active', isOpen);
     mobileMenuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -119,6 +141,7 @@ function setMobileMenuOpen(isOpen) {
 }
 
 window.initHeaderChrome = function() {
+    ensureMobileNavHead();
     const mobileMenuToggle = document.getElementById('mobileMenuToggle');
     const mainNav = document.getElementById('mainNav');
     const searchButton = document.getElementById('searchButton');
@@ -770,7 +793,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     document.addEventListener('submit', function(e) {
         const form = e.target;
-        if (!form || form.id !== 'newsletterForm') return;
+        if (!form || (form.id !== 'newsletterForm' && form.id !== 'footerSubscribeForm')) return;
         e.preventDefault();
         const emailInput = form.querySelector('#newsletterEmail, input[name="email"]');
         const nameInput = form.querySelector('#newsletterName, input[name="name"]');
@@ -794,7 +817,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 alert(data.message || 'Successfully subscribed to newsletter!');
                 form.reset();
-                window.closeNewsletterModal();
+                if (form.id === 'newsletterForm') window.closeNewsletterModal();
             }
         })
         .catch(function(error) {

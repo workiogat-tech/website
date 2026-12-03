@@ -21,6 +21,7 @@ if ($footerContent) {
 }
 
 $schoolName = $branding['school_name'] ?? '';
+$schoolLogo = $branding['logo'] ?? '';
 $address = $contactInfo['address'] ?? '';
 $phone = $contactInfo['phone'] ?? '';
 $email = $contactInfo['email'] ?? '';
@@ -37,31 +38,67 @@ $isHomepage = ($currentPage === 'index.php' || $currentPage === 'index.html' || 
     <div class="footer-content">
         <div class="container">
             <div class="footer-grid">
-                <div class="footer-column footer-info">
-                    <h3>Information</h3>
-                    <p class="footer-name"><?php echo htmlspecialchars($schoolName); ?></p>
-                    <ul class="footer-links">
-                        <li><?php echo htmlspecialchars($address); ?></li>
-                        <li><a href="tel:<?php echo htmlspecialchars($phone); ?>"><?php echo htmlspecialchars($phone); ?></a></li>
-                        <li><a href="mailto:<?php echo htmlspecialchars($email); ?>"><?php echo htmlspecialchars($email); ?></a></li>
+                <div class="footer-column footer-brand-col">
+                    <a href="index.html" class="footer-logo-link">
+                        <?php if ($schoolLogo): ?>
+                        <span class="footer-badge"><img src="<?php echo htmlspecialchars($schoolLogo); ?>" alt="<?php echo htmlspecialchars($schoolName ?: 'School logo'); ?>" class="footer-logo-image"></span>
+                        <?php endif; ?>
+                        <?php if ($schoolName): ?>
+                        <span class="footer-school-name"><?php echo htmlspecialchars($schoolName); ?></span>
+                        <?php endif; ?>
+                    </a>
+                    <?php if (!empty($branding['tagline'])): ?>
+                    <p class="footer-tagline"><?php echo htmlspecialchars($branding['tagline']); ?></p>
+                    <?php endif; ?>
+                    <?php if ($address || $phone || $email): ?>
+                    <ul class="footer-contact-list">
+                        <?php if ($address): ?><li><span class="footer-contact-icon" aria-hidden="true"></span><span><?php echo htmlspecialchars($address); ?></span></li><?php endif; ?>
+                        <?php if ($phone): ?><li><span class="footer-contact-icon" aria-hidden="true"></span><a href="tel:<?php echo htmlspecialchars($phone); ?>"><?php echo htmlspecialchars($phone); ?></a></li><?php endif; ?>
+                        <?php if ($email): ?><li><span class="footer-contact-icon" aria-hidden="true"></span><a href="mailto:<?php echo htmlspecialchars($email); ?>"><?php echo htmlspecialchars($email); ?></a></li><?php endif; ?>
                     </ul>
+                    <?php endif; ?>
+                    <a class="footer-cta" href="contact.html">Contact Us</a>
                 </div>
-                <div class="footer-column">
+                <div class="footer-column footer-panel">
                     <h4>Hours</h4>
                     <ul class="footer-links footer-hours">
-                        <li><span>Mon–Fri</span> 7 AM – 5 PM</li>
-                        <li><span>Saturday</span> 8 AM – 1 PM</li>
-                        <li><span>Sunday</span> Closed</li>
+                        <li><span class="hours-day">Mon–Fri</span><span class="hours-time">7 AM – 5 PM</span></li>
+                        <li><span class="hours-day">Saturday</span><span class="hours-time">8 AM – 1 PM</span></li>
+                        <li><span class="hours-day">Sunday</span><span class="hours-time">Closed</span></li>
                     </ul>
                 </div>
-                <div class="footer-column">
-                    <h4>Quick Links</h4>
-                    <ul class="footer-links">
-                        <li><a href="about.php">About Us</a></li>
-                        <li><a href="contact.php">Contact</a></li>
-                        <li><a href="clubs.php">Clubs</a></li>
-                        <li><a href="events.php">Events</a></li>
+                <div class="footer-column footer-panel">
+                    <h4>Explore</h4>
+                    <ul class="footer-links footer-explore">
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="clubs.html">Clubs</a></li>
+                        <li><a href="events.html">Events</a></li>
                     </ul>
+                </div>
+                <div class="footer-column footer-panel footer-connect">
+                    <h4>Stay connected</h4>
+                    <p class="footer-subscribe-lead">Get school news and events in your inbox.</p>
+                    <form class="footer-subscribe" id="footerSubscribeForm">
+                        <label class="sr-only" for="footerSubscribeEmail">Email address</label>
+                        <input id="footerSubscribeEmail" type="email" name="email" placeholder="Your email" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                    <?php
+                    $handles = $socialMedia ?: $socialLinks;
+                    if (!empty($handles)):
+                    ?>
+                    <div class="footer-social" aria-label="Social media">
+                        <?php foreach ($handles as $item):
+                            $url = $item['url'] ?? $item['link'] ?? '';
+                            $platform = $item['platform'] ?? $item['name'] ?? 'Social';
+                            if ($url === '') continue;
+                            $icon = trim((string)($item['icon'] ?? ''));
+                        ?>
+                        <a class="footer-social-btn" href="<?php echo htmlspecialchars($url); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo htmlspecialchars($platform); ?>" title="<?php echo htmlspecialchars($platform); ?>"><?php echo $icon !== '' ? htmlspecialchars($icon) : htmlspecialchars(strtoupper(substr($platform, 0, 1))); ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

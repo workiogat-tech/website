@@ -90,7 +90,7 @@ if ($method === 'GET') {
         }
         
         // Allowed fields
-        $allowedFields = ['latitude', 'longitude', 'zoom', 'marker_title', 'marker_description'];
+        $allowedFields = ['latitude', 'longitude', 'zoom', 'marker_title', 'marker_description', 'map_query'];
         
         // Filter and validate input
         $fields = ['is_active'];

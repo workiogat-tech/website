@@ -50,7 +50,7 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                            id="hero_headline"
                            class="form-input" 
                            style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                           value="<?php echo htmlspecialchars($hero['headline'] ?? $hero['title'] ?? 'Welcome to SJS'); ?>"
+                           value="<?php echo htmlspecialchars($hero['headline'] ?? $hero['title'] ?? ''); ?>"
                            placeholder="Enter main headline"
                            onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                            onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"
@@ -80,7 +80,7 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                             <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">Preview</div>
                             <div id="headlinePreview" 
                                  style="padding: 12px 16px; border-radius: 8px; border: 1px solid #e5e7eb; background: #1a1a1a; color: <?php echo htmlspecialchars($headlineColor); ?>; font-size: 18px; font-weight: 600; min-width: 200px;">
-                                <?php echo htmlspecialchars($hero['headline'] ?? $hero['title'] ?? 'Welcome to SJS'); ?>
+                                <?php echo htmlspecialchars($hero['headline'] ?? $hero['title'] ?? ''); ?>
                             </div>
                         </div>
                     </div>
@@ -96,7 +96,7 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                            id="hero_subheadline"
                            class="form-input" 
                            style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                           value="<?php echo htmlspecialchars($hero['subheadline'] ?? $hero['subtitle'] ?? 'Empowering minds, shaping futures'); ?>"
+                           value="<?php echo htmlspecialchars($hero['subheadline'] ?? $hero['subtitle'] ?? ''); ?>"
                            placeholder="Enter sub headline"
                            onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                            onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"
@@ -126,7 +126,7 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                             <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">Preview</div>
                             <div id="subheadlinePreview" 
                                  style="padding: 12px 16px; border-radius: 8px; border: 1px solid #e5e7eb; background: #1a1a1a; color: <?php echo htmlspecialchars($subHeadlineColor); ?>; font-size: 16px; font-weight: 500; min-width: 200px;">
-                                <?php echo htmlspecialchars($hero['subheadline'] ?? $hero['subtitle'] ?? 'Empowering minds, shaping futures'); ?>
+                                <?php echo htmlspecialchars($hero['subheadline'] ?? $hero['subtitle'] ?? ''); ?>
                             </div>
                         </div>
                     </div>
@@ -144,7 +144,7 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                               style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; resize: vertical; transition: all 0.2s;"
                               placeholder="We focus on academic excellence, moral values, and holistic development for every child."
                               onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
-                              onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($hero['description'] ?? 'We focus on academic excellence, moral values, and holistic development for every child.'); ?></textarea>
+                              onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($hero['description'] ?? ''); ?></textarea>
                     <div style="display: flex; align-items: center; gap: 16px;">
                         <div style="flex: 1;">
                             <label style="display: block; font-size: 12px; font-weight: 500; color: #6b7280; margin-bottom: 4px;">Description Color</label>
@@ -170,7 +170,7 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                             <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">Preview</div>
                             <div id="descriptionPreview" 
                                  style="padding: 12px 16px; border-radius: 8px; border: 1px solid #e5e7eb; background: #1a1a1a; color: <?php echo htmlspecialchars($descriptionColor); ?>; font-size: 14px; font-weight: 400; min-width: 200px; max-width: 300px;">
-                                <?php echo htmlspecialchars($hero['description'] ?? 'We focus on academic excellence, moral values, and holistic development for every child.'); ?>
+                                <?php echo htmlspecialchars($hero['description'] ?? ''); ?>
                             </div>
                         </div>
                     </div>
@@ -376,8 +376,8 @@ $slideSpeed = (int) round(max(0, min(100, (1 - sqrt(($slideSeconds - 1.2) / 14))
                         </div>
                     </div>
                     <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); padding: 20px; color: white; pointer-events: none;">
-                        <div style="font-size: 16px; font-weight: 600;" id="previewHeadline"><?php echo htmlspecialchars($hero['headline'] ?? $hero['title'] ?? 'Welcome to SJS'); ?></div>
-                        <div style="font-size: 14px; margin-top: 4px; opacity: 0.9;" id="previewSubheadline"><?php echo htmlspecialchars($hero['subheadline'] ?? $hero['subtitle'] ?? 'Empowering minds, shaping futures'); ?></div>
+                        <div style="font-size: 16px; font-weight: 600;" id="previewHeadline"><?php echo htmlspecialchars($hero['headline'] ?? $hero['title'] ?? ''); ?></div>
+                        <div style="font-size: 14px; margin-top: 4px; opacity: 0.9;" id="previewSubheadline"><?php echo htmlspecialchars($hero['subheadline'] ?? $hero['subtitle'] ?? ''); ?></div>
                     </div>
                 </div>
                 <p style="font-size: 12px; color: #6b7280; margin-top: 12px; margin: 0;">

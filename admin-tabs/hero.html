@@ -582,8 +582,8 @@ async function loadHeroData() {
 
         window.heroData = heroData;
         
-        document.getElementById('hero_headline').value = heroData.headline || heroData.title || 'Welcome to SJS';
-            document.getElementById('hero_subheadline').value = heroData.subheadline || heroData.subtitle || 'Empowering minds, shaping futures';
+        document.getElementById('hero_headline').value = heroData.headline || heroData.title || '';
+            document.getElementById('hero_subheadline').value = heroData.subheadline || heroData.subtitle || '';
             document.getElementById('hero_description').value = heroData.description || '';
             document.getElementById('hero_background').value = usableHeroImage(heroData.background_image) ? heroData.background_image : '';
             updateHeroBackgroundPreview(document.getElementById('hero_background').value);
@@ -604,9 +604,9 @@ async function loadHeroData() {
             const ctaLink = document.getElementById('cta_link');
             const cta2Text = document.getElementById('cta2_text');
             const cta2Link = document.getElementById('cta2_link');
-            if (ctaText) ctaText.value = heroData.cta_text || 'Explore Events';
+            if (ctaText) ctaText.value = heroData.cta_text || '';
             if (ctaLink) ctaLink.value = heroData.cta_link || 'events.html';
-            if (cta2Text) cta2Text.value = heroData.cta2_text || 'Schedule a Visit';
+            if (cta2Text) cta2Text.value = heroData.cta2_text || '';
             if (cta2Link) cta2Link.value = heroData.cta2_link || 'contact.html';
 
             const ctaBg = heroData.cta_bg_color || '#800020';

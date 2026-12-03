@@ -109,7 +109,7 @@ try {
             $existing = $db->fetchOne("SELECT id FROM sports_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
             
             $data = [
-                'title' => $input['title'] ?? $_POST['title'] ?? 'Sports',
+                'title' => $input['title'] ?? $_POST['title'] ?? '',
                 'description' => $input['description'] ?? $_POST['description'] ?? '',
                 'image' => $input['image'] ?? $_POST['image'] ?? ''
             ];
@@ -347,14 +347,14 @@ try {
             $existing = $db->fetchOne("SELECT id FROM vision_mission_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
             
             $data = [
-                'vision_title' => $input['vision_title'] ?? $_POST['vision_title'] ?? 'OUR VISION',
+                'vision_title' => $input['vision_title'] ?? $_POST['vision_title'] ?? '',
                 'vision_text' => $input['vision_text'] ?? $_POST['vision_text'] ?? '',
-                'vision_icon_emoji' => $input['vision_icon_emoji'] ?? $_POST['vision_icon_emoji'] ?? '💡',
-                'mission_title' => $input['mission_title'] ?? $_POST['mission_title'] ?? 'OUR MISSION',
+                'vision_icon_emoji' => $input['vision_icon_emoji'] ?? $_POST['vision_icon_emoji'] ?? '',
+                'mission_title' => $input['mission_title'] ?? $_POST['mission_title'] ?? '',
                 'mission_text' => $input['mission_text'] ?? $_POST['mission_text'] ?? '',
-                'mission_icon_emoji' => $input['mission_icon_emoji'] ?? $_POST['mission_icon_emoji'] ?? '🎓',
-                'core_values_title' => $input['core_values_title'] ?? $_POST['core_values_title'] ?? 'OUR CORE VALUES',
-                'core_values_icon_emoji' => $input['core_values_icon_emoji'] ?? $_POST['core_values_icon_emoji'] ?? '👥'
+                'mission_icon_emoji' => $input['mission_icon_emoji'] ?? $_POST['mission_icon_emoji'] ?? '',
+                'core_values_title' => $input['core_values_title'] ?? $_POST['core_values_title'] ?? '',
+                'core_values_icon_emoji' => $input['core_values_icon_emoji'] ?? $_POST['core_values_icon_emoji'] ?? ''
             ];
             
             if ($existing) {

@@ -348,7 +348,7 @@ async function loadTestimonialsSettings() {
                 // Fallback to localStorage
                 if (typeof window.MediaStorage !== 'undefined') {
                     testimonialsSettings = window.MediaStorage.loadSettings('testimonials-settings') || {};
-                    document.getElementById('testimonials_page_title').value = testimonialsSettings.title || 'Testimonials';
+                    document.getElementById('testimonials_page_title').value = testimonialsSettings.title || '';
                     document.getElementById('testimonials_page_subtitle').value = testimonialsSettings.subtitle || '';
                     document.getElementById('testimonials_hero_image').value = testimonialsSettings.hero_image || '';
                     updateTestimonialsHeroPreview(testimonialsSettings.hero_image || '');
@@ -385,7 +385,7 @@ async function loadTestimonialsSettings() {
                 }
             }
             
-            document.getElementById('testimonials_page_title').value = testimonialsSettings.title || 'Testimonials';
+            document.getElementById('testimonials_page_title').value = testimonialsSettings.title || '';
             document.getElementById('testimonials_page_subtitle').value = testimonialsSettings.subtitle || '';
             document.getElementById('testimonials_hero_image').value = testimonialsSettings.hero_image || '';
             updateTestimonialsHeroPreview(testimonialsSettings.hero_image || '');
@@ -410,7 +410,7 @@ async function loadTestimonialsSettings() {
             // Fallback to localStorage
             if (typeof window.MediaStorage !== 'undefined') {
                 testimonialsSettings = window.MediaStorage.loadSettings('testimonials-settings') || {};
-                document.getElementById('testimonials_page_title').value = testimonialsSettings.title || 'Testimonials';
+                document.getElementById('testimonials_page_title').value = testimonialsSettings.title || '';
                 document.getElementById('testimonials_page_subtitle').value = testimonialsSettings.subtitle || '';
                 document.getElementById('testimonials_hero_image').value = testimonialsSettings.hero_image || '';
                 updateTestimonialsHeroPreview(testimonialsSettings.hero_image || '');
@@ -438,7 +438,7 @@ async function loadTestimonialsSettings() {
         // Fallback to localStorage
         if (typeof window.MediaStorage !== 'undefined') {
             testimonialsSettings = window.MediaStorage.loadSettings('testimonials-settings') || {};
-            document.getElementById('testimonials_page_title').value = testimonialsSettings.title || 'Testimonials';
+            document.getElementById('testimonials_page_title').value = testimonialsSettings.title || '';
             document.getElementById('testimonials_page_subtitle').value = testimonialsSettings.subtitle || '';
             document.getElementById('testimonials_hero_image').value = testimonialsSettings.hero_image || '';
             updateTestimonialsHeroPreview(testimonialsSettings.hero_image || '');

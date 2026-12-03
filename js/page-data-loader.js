@@ -94,7 +94,7 @@ const PageDataLoader = {
             if (window.__pagePath === path && window.__pageData) {
                 return window.__pageData;
             }
-            const response = await fetch(this.baseURL + '/' + path, { cache: 'no-store' });
+            const response = await fetch(this.baseURL + '/' + path);
             if (!response.ok) return null;
             return response.json();
         };
@@ -129,7 +129,6 @@ const PageDataLoader = {
         link.rel = 'preload';
         link.as = 'image';
         link.href = url;
-        link.setAttribute('fetchpriority', 'high');
         document.head.appendChild(link);
     },
 
@@ -138,6 +137,10 @@ const PageDataLoader = {
         url = String(url).trim();
         if (!/^https?:/i.test(url) && url.charAt(0) !== '/') {
             url = '/' + url.replace(/^\.?\//, '');
+        }
+        if (typeof window.__paintPageHero === 'function') {
+            window.__paintPageHero(url);
+            return;
         }
         this.preload(url);
         const hero = document.getElementById('page-hero') || document.querySelector('.page-hero-section, .admission-hero-section');
@@ -153,7 +156,12 @@ const PageDataLoader = {
             img.fetchPriority = 'high';
             bg.appendChild(img);
         }
-        if (img.getAttribute('src') !== url) img.src = url;
+        if (img.getAttribute('src') !== url) {
+            img.style.opacity = '0';
+            img.onload = function () { img.style.opacity = '1'; };
+            img.src = url;
+            if (img.complete) img.style.opacity = '1';
+        }
     },
 
     // Helper to initialize MediaStorage
@@ -219,7 +227,7 @@ const PageDataLoader = {
             }
 
             const points = asList(settings.why_choose_points) || [];
-            [settings.hero_image, settings.image, settings.about_image_2, settings.why_choose_image].forEach((url) => this.preload(url));
+            if (settings.hero_image) this.preload(settings.hero_image);
             return {
                 aboutContent: {
                     ...defaultData.aboutContent,
@@ -481,8 +489,8 @@ const PageDataLoader = {
             // Return data in the expected format
             return {
                 gallerySettings: {
-                    title: gallerySettings.title || 'School Gallery',
-                    subtitle: gallerySettings.subtitle || 'Photos and Memories',
+                    title: gallerySettings.title || '',
+                    subtitle: gallerySettings.subtitle || '',
                     hero_image: gallerySettings.hero_image || ''
                 },
                 galleryImages: galleryImages.map(img => {

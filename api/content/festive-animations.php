@@ -71,9 +71,18 @@ if ($method === 'GET') {
         );
         
         if ($content) {
-            echo json_encode($content);
+            if (!empty($content['colors']) && is_string($content['colors'])) {
+                $decoded = json_decode($content['colors'], true);
+                if (is_array($decoded)) {
+                    $content['colors'] = $decoded;
+                }
+            }
+            echo json_encode(array_merge($content, [
+                'success' => true,
+                'festive' => $content
+            ]));
         } else {
-            echo json_encode([]);
+            echo json_encode(['success' => true, 'festive' => []]);
         }
     } catch (Exception $e) {
         http_response_code(500);

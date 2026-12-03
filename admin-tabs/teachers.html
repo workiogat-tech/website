@@ -148,7 +148,7 @@ async function loadTeachersSettings() {
                 ? data.settings
                 : ((data && !data.error) ? data : {});
             teachersSettings = settings;
-            document.getElementById('teachers_page_title').value = teachersSettings.title || 'Our Teachers';
+            document.getElementById('teachers_page_title').value = teachersSettings.title || '';
             document.getElementById('teachers_page_subtitle').value = teachersSettings.subtitle || '';
             document.getElementById('teachers_hero_image').value = teachersSettings.hero_image || '';
             updateTeachersHeroPreview(teachersSettings.hero_image || '');

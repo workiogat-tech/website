@@ -175,13 +175,7 @@ function heroUrlsFromRows($rows) {
             }
         }
     }
-    $preferred = uniqueUrls($preferred);
-    if ($preferred) {
-        return $preferred;
-    }
-    $fallback = [];
-    collectImageUrls($rows, $fallback);
-    return uniqueUrls($fallback);
+    return uniqueUrls($preferred);
 }
 
 function collectImageUrls($value, &$urls, $key = '') {

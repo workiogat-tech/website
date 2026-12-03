@@ -25,13 +25,13 @@ if (!empty($clubsData['clubs'])) {
             <div class="form-group">
                 <label class="form-label">Page Title</label>
                 <input type="text" name="title" class="form-input" 
-                       value="<?php echo htmlspecialchars($clubsData['title'] ?? 'Clubs'); ?>">
+                       value="<?php echo htmlspecialchars($clubsData['title'] ?? ''); ?>" placeholder="Clubs">
             </div>
             
             <div class="form-group">
                 <label class="form-label">Page Subtitle</label>
                 <input type="text" name="subtitle" class="form-input" 
-                       value="<?php echo htmlspecialchars($clubsData['subtitle'] ?? 'Extracurricular Activities and Student Organizations'); ?>">
+                       value="<?php echo htmlspecialchars($clubsData['subtitle'] ?? ''); ?>" placeholder="Extracurricular Activities and Student Organizations">
             </div>
             
             <div class="form-group">

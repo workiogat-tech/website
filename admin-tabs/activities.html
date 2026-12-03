@@ -175,8 +175,8 @@ async function loadActivitiesSettings() {
             const data = await response.json();
             if (data.success && data.settings) {
                 activitiesSettings = data.settings;
-                document.getElementById('activities_page_title').value = activitiesSettings.title || 'Events';
-                document.getElementById('activities_page_subtitle').value = activitiesSettings.subtitle || 'Upcoming Events';
+                document.getElementById('activities_page_title').value = activitiesSettings.title || '';
+                document.getElementById('activities_page_subtitle').value = activitiesSettings.subtitle || '';
                 document.getElementById('activities_hero_image').value = activitiesSettings.hero_image || '';
                 updateActivitiesHeroPreview(activitiesSettings.hero_image || '');
             }

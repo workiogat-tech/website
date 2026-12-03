@@ -4,15 +4,33 @@
  */
 (function() {
     'use strict';
+    if (window.__sjsFestiveLoaded) return;
+    window.__sjsFestiveLoaded = true;
     
     let animationContainer = null;
     let animationInterval = null;
     let currentSettings = null;
+
+    function num(value, fallback) {
+        const n = parseFloat(value);
+        return isNaN(n) ? fallback : n;
+    }
+
+    function parseColors(value) {
+        if (Array.isArray(value) && value.length) return value;
+        if (typeof value === 'string') {
+            try {
+                const parsed = JSON.parse(value);
+                if (Array.isArray(parsed) && parsed.length) return parsed;
+            } catch (e) {}
+        }
+        return ['#FFFFFF'];
+    }
     
     // Load settings from API
     async function loadSettings() {
         try {
-            const response = await fetch('api/content/festive-animations.php');
+            const response = await fetch('/api/content/festive-animations.php', { cache: 'no-store' });
             const text = await response.text();
             
             // Check if we got PHP code instead of JSON
@@ -22,26 +40,16 @@
             }
             
             const data = JSON.parse(text);
+            const row = (data && data.festive) ? data.festive : data;
             
-            if (data && !data.error) {
+            if (row && !row.error) {
                 currentSettings = {
-                    enabled: data.enabled == 1 || data.enabled === true || data.enabled === '1',
-                    opacity: parseFloat(data.opacity) || 0.9,
-                    speed: parseFloat(data.speed) || 0.6,
-                    size: parseFloat(data.size) || 2.0,
-                    intensity: parseFloat(data.intensity) || 1.0,
-                    colors: (() => {
-                        if (typeof data.colors === 'string') {
-                            try {
-                                return JSON.parse(data.colors);
-                            } catch (e) {
-                                return ['#FFFFFF'];
-                            }
-                        } else if (Array.isArray(data.colors)) {
-                            return data.colors;
-                        }
-                        return ['#FFFFFF'];
-                    })()
+                    enabled: row.enabled == 1 || row.enabled === true || row.enabled === '1',
+                    opacity: num(row.opacity, 0.9),
+                    speed: Math.max(0.2, num(row.speed, 0.6)),
+                    size: Math.max(0.3, num(row.size, 2.0)),
+                    intensity: num(row.intensity, 1.0),
+                    colors: parseColors(row.colors)
                 };
                 
                 // Start animations if enabled
@@ -189,6 +197,8 @@
     // Reload on window focus (in case settings changed)
     window.addEventListener('focus', loadSettings);
     
+    window.reloadFestiveAnimations = loadSettings;
+
     // Listen for broadcast messages from admin panel
     if (typeof BroadcastChannel !== 'undefined') {
         const channel = new BroadcastChannel('festive-animations');

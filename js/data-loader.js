@@ -50,7 +50,7 @@ const DataLoader = {
                 subheadline_color: '#ffffff'
             },
             aboutContent: {
-                title: 'About Us',
+                title: '',
                 description: '',
                 image: ''
             },

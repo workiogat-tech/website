@@ -258,6 +258,7 @@ CREATE TABLE IF NOT EXISTS map_settings (
     zoom INTEGER DEFAULT 15,
     marker_title VARCHAR(200),
     marker_description TEXT,
+    map_query TEXT,
     is_active SMALLINT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

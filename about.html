@@ -3,26 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>
-    (function(){
-      var file=(location.pathname.split('/').pop()||'index.html').toLowerCase();
-      var map={'index.html':'/api/public/homepage-data.php','':'/api/public/homepage-data.php','about.html':'/api/content/about.php','clubs.html':'/api/content/clubs.php','curriculum.html':'/api/content/curriculum.php','facilities.html':'/api/content/facilities-settings.php','teachers.html':'/api/content/teachers-settings.php','testimonials.html':'/api/content/testimonials-settings.php','gallery.html':'/api/content/gallery-settings.php','activities.html':'/api/content/activities-settings.php','events.html':'/api/content/activities-settings.php','news.html':'/api/content/news-settings.php','announcements.html':'/api/content/announcements-settings.php','admission.html':'/api/content/admission.php','school-background.html':'/api/content/school-background.php','sponsorship.html':'/api/content/sponsorship.php','give-back.html':'/api/content/giveback.php','parents.html':'/api/content/parents.php','people-behind-school.html':'/api/content/people-behind-school.php','resources.html':'/api/content/resources.php'};
-      var api=map[file];
-      if(!api)return;
-      window.__pagePath=api.split('/').pop();
-      window.__pageData=fetch(api).then(function(r){return r.ok?r.json():null;}).then(function(data){
-        var urls=[], seen={};
-        function add(url){if(!url||seen[url]||String(url).indexOf('data:')===0)return;if(String(url).indexOf('http')!==0&&String(url).indexOf('/')!==0)return;seen[url]=1;urls.push(url);}
-        function walk(value,key){if(!value)return;if(typeof value==='string'){if(/image|slide|logo|photo|background|file_path|file_url/i.test(key||''))add(value);return;}if(Array.isArray(value)){value.forEach(function(item){walk(item,key);});return;}if(typeof value==='object'){Object.keys(value).forEach(function(name){walk(value[name],name);});}}
-        walk(data&&data.data?data.data:data,'');
-        urls.slice(0,8).forEach(function(url,index){var link=document.createElement('link');link.rel='preload';link.as='image';link.href=url;if(index===0)link.setAttribute('fetchpriority','high');document.head.appendChild(link);});
-        return data;
-      }).catch(function(){return null;});
-    })();
-    </script>
+    <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>About Us</title>
-    <link rel="stylesheet" href="css/style.css?v=20261105fix3">
-    <script src="js/branding-boot.js?v=20261112"></script>
+    <link rel="stylesheet" href="css/style.css?v=20261203fill">
+    <script src="js/branding-boot.js?v=20261203footer"></script>
 </head>
 <body>
     <div id="header-placeholder"><header class="site-header" id="mainHeader"><div class="header-top"><div class="container"><div class="header-top-content"><div class="contact-info"></div><nav class="top-nav-desktop"><a href="index.html" class="top-nav-link">Home</a><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="top-nav-link">Contact</a></nav></div></div></div><div class="header-main"><div class="container"><div class="header-content"><div class="logo"><a href="index.html" class="logo-link"></a></div><div class="header-actions"><button type="button" class="search-button" id="searchButton" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span></button></div></div><nav class="main-nav mobile-nav" id="mainNav"><a href="index.html" class="nav-link">Home</a><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="nav-link">Contact</a></nav></div></div></header></div>
@@ -32,8 +16,8 @@
             <div class="page-hero-background"></div>
             <div class="page-hero-overlay">
                 <div class="container">
-                    <p class="page-hero-caption">Know Us Better</p>
-                    <h1 class="page-hero-title">About Us</h1>
+                    <p class="page-hero-caption"></p>
+                    <h1 class="page-hero-title"></h1>
                 </div>
             </div>
         </section>
@@ -41,32 +25,32 @@
         <section class="section-padding bg-white">
             <div class="container">
                 <!-- About Us Introduction Section (Text Left, Image Right) -->
-                <div class="school-bg-history-section">
+                <div class="school-bg-history-section" id="about-intro-section" hidden>
                     <div class="school-bg-history-text">
-                        <h3 class="school-bg-section-title">About SJS</h3>
-                        <p>SJS is dedicated to providing quality education and nurturing young minds. We are committed to creating a nurturing and challenging educational environment that empowers students to achieve academic excellence, develop critical thinking skills, and become responsible global citizens.</p>
+                        <h3 class="school-bg-section-title"></h3>
+                        <p></p>
                     </div>
                     <div class="school-bg-history-image">
-                        <div class="image-placeholder">🖼️ No image set</div>
+                        <div class="image-placeholder"></div>
                     </div>
                 </div>
 
                 <!-- Our Mission Section (Image Left, Text Right) -->
-                <div class="school-bg-journey-section">
+                <div class="school-bg-journey-section" id="about-mission-section" hidden>
                     <div class="school-bg-journey-image">
-                        <div class="image-placeholder">🖼️ No image set</div>
+                        <div class="image-placeholder"></div>
                     </div>
                     <div class="school-bg-journey-text">
-                        <h3 class="school-bg-section-title">Our Mission</h3>
-                        <p>To provide a nurturing and challenging educational environment that empowers students to achieve academic excellence, develop critical thinking skills, and become responsible global citizens.<br><br>We believe in holistic education that balances academic rigor with character development, creativity, and social responsibility. Our dedicated faculty and state-of-the-art facilities create an environment where every student can thrive.</p>
+                        <h3 class="school-bg-section-title"></h3>
+                        <p></p>
                     </div>
                 </div>
 
                 <!-- Combined Vision, Core Values, and Achievements Section -->
                 <div class="about-combined-section">
-                    <div class="about-combined-column" id="about-vision-column">
-                        <h5><strong>OUR VISION</strong></h5>
-                        <p class="about-vision-text">To build a developmental generation.</p>
+                    <div class="about-combined-column" id="about-vision-column" hidden>
+                        <h5><strong></strong></h5>
+                        <p class="about-vision-text"></p>
                     </div>
                     
                     <div class="about-combined-column" id="about-values-column" hidden>
@@ -99,8 +83,8 @@
     
     <div id="footer-placeholder"></div>
     
-    <script src="js/static-pages.js?v=20261112brand"></script>
-    <script src="js/page-data-loader.js?v=20261112clean"></script>
+    <script src="js/static-pages.js?v=20261203ftsub"></script>
+    <script src="js/page-data-loader.js?v=20261203hero"></script>
     <script>
         function escapeAboutText(value) {
             return String(value == null ? '' : value)
@@ -136,6 +120,7 @@
             
             if (data.aboutContent) {
                 const historyText = document.querySelector('.school-bg-history-text');
+                const introSection = document.getElementById('about-intro-section');
                 if (historyText && data.aboutContent.title) {
                     const title = historyText.querySelector('.school-bg-section-title');
                     if (title) title.textContent = data.aboutContent.title;
@@ -143,6 +128,9 @@
                 if (historyText && data.aboutContent.content) {
                     const p = historyText.querySelector('p');
                     if (p) p.textContent = data.aboutContent.content;
+                }
+                if (introSection && (data.aboutContent.title || data.aboutContent.content || data.aboutContent.image)) {
+                    introSection.hidden = false;
                 }
                 
                 if (data.aboutContent.image) {
@@ -153,9 +141,13 @@
                 }
                 
                 const journeyText = document.querySelector('.school-bg-journey-text');
+                const missionSection = document.getElementById('about-mission-section');
                 if (journeyText && data.aboutContent.mission_title) {
                     const title = journeyText.querySelector('.school-bg-section-title');
                     if (title) title.textContent = data.aboutContent.mission_title;
+                }
+                if (missionSection && (data.aboutContent.mission_title || data.aboutContent.mission_content || data.aboutContent.about_image_2)) {
+                    missionSection.hidden = false;
                 }
                 if (journeyText && data.aboutContent.mission_content) {
                     const p = journeyText.querySelector('p');
@@ -173,11 +165,15 @@
             if (data.visionMissionContent) {
                 const visionTitle = document.querySelector('#about-vision-column h5 strong');
                 const visionText = document.querySelector('#about-vision-column .about-vision-text');
+                const visionCol = document.getElementById('about-vision-column');
                 if (visionTitle && data.visionMissionContent.vision_title) {
                     visionTitle.textContent = data.visionMissionContent.vision_title.replace(/:$/, '');
                 }
                 if (visionText && data.visionMissionContent.vision_text) {
                     visionText.textContent = data.visionMissionContent.vision_text;
+                }
+                if (visionCol && (data.visionMissionContent.vision_title || data.visionMissionContent.vision_text)) {
+                    visionCol.hidden = false;
                 }
             }
             
@@ -250,6 +246,6 @@
             startAboutCounters();
         })();
     </script>
-    <script src="js/main.js?v=20261105fix5"></script>
+    <script src="js/main.js?v=20261203ftsub"></script>
 </body>
 </html>

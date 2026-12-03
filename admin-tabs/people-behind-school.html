@@ -190,8 +190,8 @@ async function loadPeopleData() {
             const data = await response.json();
             aboutData = data || {};
             
-            document.getElementById('people_title').value = aboutData.title || 'People Behind This School';
-            document.getElementById('people_subtitle').value = aboutData.subtitle || 'Meet the Visionaries and Leaders';
+            document.getElementById('people_title').value = aboutData.title || '';
+            document.getElementById('people_subtitle').value = aboutData.subtitle || '';
             document.getElementById('people_hero_image').value = aboutData.hero_image || '';
             document.getElementById('people_content').value = aboutData.content || '';
             document.getElementById('people_video_url').value = aboutData.video_url || '';

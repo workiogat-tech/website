@@ -77,7 +77,10 @@ if ($method === 'GET') {
         
         // Allowed fields. A contact screen has more than one form, so keep
         // values that this request did not send.
-        $allowedFields = ['address', 'phone', 'email', 'hours', 'intro_text', 'map_embed', 'hero_image', 'image'];
+        $allowedFields = [
+            'address', 'phone', 'email', 'hours', 'intro_text', 'map_embed', 'hero_image', 'image',
+            'page_title', 'form_eyebrow', 'form_title', 'form_lead', 'form_button', 'visit_title', 'map_heading'
+        ];
         $existing = $db->fetchOne("SELECT * FROM contact_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1") ?: [];
         
         $fields = ['is_active'];

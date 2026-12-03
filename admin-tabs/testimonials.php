@@ -85,7 +85,7 @@ $testimonialsSettings = $db->fetchOne("SELECT * FROM testimonials_settings WHERE
                 <div class="form-group">
                     <label class="form-label">Page Title</label>
                     <input type="text" name="title" class="form-input" 
-                           value="<?php echo htmlspecialchars($testimonialsSettings['title'] ?? 'Testimonials'); ?>"
+                           value="<?php echo htmlspecialchars($testimonialsSettings['title'] ?? ''); ?>"
                            placeholder="Testimonials">
                 </div>
                 <div class="form-group">

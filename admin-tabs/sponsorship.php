@@ -78,14 +78,14 @@ if (!empty($sponsorship['success_stories'])) {
             <div class="form-group">
                 <label class="form-label">Page Title</label>
                 <input type="text" name="title" class="form-input" 
-                       value="<?php echo htmlspecialchars($sponsorship['title'] ?? 'Sponsorship'); ?>"
+                       value="<?php echo htmlspecialchars($sponsorship['title'] ?? ''); ?>"
                        placeholder="Sponsorship">
             </div>
             
             <div class="form-group">
                 <label class="form-label">Page Subtitle</label>
                 <input type="text" name="subtitle" class="form-input" 
-                       value="<?php echo htmlspecialchars($sponsorship['subtitle'] ?? 'Support Our Students'); ?>"
+                       value="<?php echo htmlspecialchars($sponsorship['subtitle'] ?? ''); ?>"
                        placeholder="Support Our Students">
             </div>
             
@@ -123,27 +123,27 @@ if (!empty($sponsorship['success_stories'])) {
             <div class="form-group">
                 <label class="form-label">CTA Title</label>
                 <input type="text" name="cta_title" class="form-input" 
-                       value="<?php echo htmlspecialchars($sponsorship['cta_title'] ?? 'Ready to Change a Life?'); ?>"
+                       value="<?php echo htmlspecialchars($sponsorship['cta_title'] ?? ''); ?>"
                        placeholder="Ready to Change a Life?">
             </div>
             
             <div class="form-group">
                 <label class="form-label">CTA Subtitle</label>
-                <textarea name="cta_subtitle" class="form-input" rows="3" placeholder="Join our sponsorship program today..."><?php echo htmlspecialchars($sponsorship['cta_subtitle'] ?? 'Join our sponsorship program today and be part of a child\'s journey to a brighter future.'); ?></textarea>
+                <textarea name="cta_subtitle" class="form-input" rows="3" placeholder="Join our sponsorship program today..."><?php echo htmlspecialchars($sponsorship['cta_subtitle'] ?? ''); ?></textarea>
             </div>
             
             <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
                 <div class="form-group">
                     <label class="form-label">Apply Button Text</label>
                     <input type="text" name="apply_button_text" class="form-input" 
-                           value="<?php echo htmlspecialchars($sponsorship['apply_button_text'] ?? 'Apply for Sponsorship'); ?>"
+                           value="<?php echo htmlspecialchars($sponsorship['apply_button_text'] ?? ''); ?>"
                            placeholder="Apply for Sponsorship">
                 </div>
                 
                 <div class="form-group">
                     <label class="form-label">Sponsor Button Text</label>
                     <input type="text" name="sponsor_button_text" class="form-input" 
-                           value="<?php echo htmlspecialchars($sponsorship['sponsor_button_text'] ?? 'Sponsor a Child'); ?>"
+                           value="<?php echo htmlspecialchars($sponsorship['sponsor_button_text'] ?? ''); ?>"
                            placeholder="Sponsor a Child">
                 </div>
             </div>
@@ -158,13 +158,13 @@ if (!empty($sponsorship['success_stories'])) {
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label class="form-label">Section Title</label>
                     <input type="text" name="transformations_title" class="form-input" 
-                           value="<?php echo htmlspecialchars($sponsorship['transformations_title'] ?? 'Transformations That Inspire'); ?>"
+                           value="<?php echo htmlspecialchars($sponsorship['transformations_title'] ?? ''); ?>"
                            placeholder="Transformations That Inspire">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Section Description</label>
                     <textarea name="transformations_subtitle" class="form-input" rows="2" 
-                              placeholder="See the incredible impact..."><?php echo htmlspecialchars($sponsorship['transformations_subtitle'] ?? 'See the incredible impact of sponsorship through the eyes of our children. Every story is a testament to the power of education and hope.'); ?></textarea>
+                              placeholder="See the incredible impact..."><?php echo htmlspecialchars($sponsorship['transformations_subtitle'] ?? ''); ?></textarea>
                 </div>
             </div>
             
@@ -173,13 +173,13 @@ if (!empty($sponsorship['success_stories'])) {
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label class="form-label">Section Title</label>
                     <input type="text" name="impact_level_title" class="form-input" 
-                           value="<?php echo htmlspecialchars($sponsorship['impact_level_title'] ?? 'Choose Your Impact Level'); ?>"
+                           value="<?php echo htmlspecialchars($sponsorship['impact_level_title'] ?? ''); ?>"
                            placeholder="Choose Your Impact Level">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Section Description</label>
                     <textarea name="impact_level_subtitle" class="form-input" rows="2" 
-                              placeholder="Every contribution makes a difference..."><?php echo htmlspecialchars($sponsorship['impact_level_subtitle'] ?? 'Every contribution makes a difference. Choose the sponsorship level that fits your heart and budget.'); ?></textarea>
+                              placeholder="Every contribution makes a difference..."><?php echo htmlspecialchars($sponsorship['impact_level_subtitle'] ?? ''); ?></textarea>
                 </div>
             </div>
         </div>
@@ -238,13 +238,13 @@ if (!empty($sponsorship['success_stories'])) {
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label class="form-label">Section Title</label>
                     <input type="text" name="how_it_works_title" class="form-input" 
-                           value="<?php echo htmlspecialchars($sponsorship['how_it_works_title'] ?? 'How Your Sponsorship Works'); ?>"
+                           value="<?php echo htmlspecialchars($sponsorship['how_it_works_title'] ?? ''); ?>"
                            placeholder="How Your Sponsorship Works">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Section Description</label>
                     <textarea name="how_it_works_subtitle" class="form-input" rows="2" 
-                              placeholder="Our sponsorship process..."><?php echo htmlspecialchars($sponsorship['how_it_works_subtitle'] ?? 'Our sponsorship process is simple, transparent, and impactful. Here\'s how you can change a child\'s life.'); ?></textarea>
+                              placeholder="Our sponsorship process..."><?php echo htmlspecialchars($sponsorship['how_it_works_subtitle'] ?? ''); ?></textarea>
                 </div>
             </div>
             

@@ -1,209 +1,288 @@
 <div class="content-card">
-    <h2>📧 Contact Information</h2>
-    <p style="margin-bottom: 30px; color: #666;">Update contact details and information.</p>
-    
-    <!-- Hero Image Section -->
-    <div style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); padding: 25px; border-radius: 12px; border: 2px solid #10b981; margin-bottom: 30px;">
-        <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
-            <span>🖼️</span> Contact Page Header Image
-        </h3>
-        <p style="color: #666; font-size: 14px; margin-bottom: 15px;">
-            This is the large background image displayed at the top of the Contact page.
-        </p>
-        
-        <form method="POST" action="api/content/contact.php" id="contactHeroForm" onsubmit="return handleAdminFormSubmit(event, this);">
-            <div style="display: flex; align-items: start; gap: 15px; margin-bottom: 20px;">
-                <div id="contactHeroPreview" style="flex-shrink: 0; width: 160px; height: 96px; background: #f0f0f0; border-radius: 8px; border: 2px dashed #ccc; display: flex; align-items: center; justify-content: center;">
-                    <div style="text-align: center;">
-                        <span style="font-size: 24px; color: #999;">🖼️</span>
-                        <p style="font-size: 11px; color: #999; margin-top: 5px;">No image</p>
+    <h2>Contact &amp; Map</h2>
+    <p style="margin-bottom: 22px; color: #666;">Everything on the public Contact page is edited here: details, map pin, headings, and the header image.</p>
+
+    <form id="contactMapForm" onsubmit="return saveContactAndMap(event);">
+        <div style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:22px;margin-bottom:20px;">
+            <h3 style="margin:0 0 6px;font-size:18px;">School details</h3>
+            <p style="color:#57534e;font-size:14px;margin:0 0 16px;">These show on Contact Us, in the footer, and in the header when saved.</p>
+            <div class="form-group">
+                <label class="form-label">Page title</label>
+                <input type="text" name="page_title" class="form-input" id="contact_page_title" placeholder="Contact Us">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Intro text</label>
+                <textarea name="intro_text" class="form-input" rows="3" id="contact_intro" placeholder="Short line under the title"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <textarea name="address" class="form-input" rows="3" id="contact_address" oninput="if (!document.getElementById('map_query').value.trim()) previewSchoolMap();"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-input" id="contact_phone">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-input" id="contact_email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Hours (Contact page)</label>
+                <textarea name="hours" class="form-input" rows="3" id="contact_hours" placeholder="Mon–Fri 7 AM – 5 PM"></textarea>
+                <p style="font-size:12px;color:#6b7280;margin:6px 0 0;">Footer hours are edited separately in the Footer tab → Hours of Operation.</p>
+            </div>
+        </div>
+
+        <div style="background:#f8fafc;border:2px solid #1d4ed8;border-radius:14px;padding:22px;margin-bottom:20px;">
+            <h3 style="margin:0 0 6px;font-size:18px;">Map</h3>
+            <p style="color:#334155;font-size:14px;line-height:1.55;margin:0 0 16px;">Type the place Google Maps should show. Use the same search you would type into Google Maps, for example <strong>Zion Schools, Kampala</strong> or a full street address. You can also paste an embed code or enter coordinates.</p>
+            <div class="form-group">
+                <label class="form-label">Map search (what Google Maps should find)</label>
+                <input type="text" name="map_query" class="form-input" id="map_query" placeholder="School name and city, or full address" oninput="previewSchoolMap()">
+                <button type="button" class="btn" style="margin-top:8px;background:#e2e8f0;" onclick="document.getElementById('map_query').value = document.getElementById('contact_address').value; previewSchoolMap();">Use the address above</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">
+                <div class="form-group">
+                    <label class="form-label">Latitude (optional)</label>
+                    <input type="number" step="0.00000001" name="latitude" id="latitude" class="form-input" oninput="previewSchoolMap()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Longitude (optional)</label>
+                    <input type="number" step="0.00000001" name="longitude" id="longitude" class="form-input" oninput="previewSchoolMap()">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Zoom (1–20)</label>
+                    <input type="number" min="1" max="20" name="zoom" id="zoom" class="form-input" value="15" oninput="previewSchoolMap()">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Map title</label>
+                <input type="text" name="marker_title" id="marker_title" class="form-input" placeholder="School name on the map card">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Map description</label>
+                <textarea name="marker_description" id="marker_description" class="form-input" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Google Maps embed or link (optional)</label>
+                <textarea name="map_embed" class="form-input" rows="3" id="contact_map_embed" placeholder="Paste Share → Embed a map HTML, or a maps.google.com link" oninput="previewSchoolMap()"></textarea>
+            </div>
+            <div id="mapPreview" style="margin-top:4px;border-radius:10px;overflow:hidden;background:#e2e8f0;min-height:48px;"></div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:22px;margin-bottom:20px;">
+            <h3 style="margin:0 0 6px;font-size:18px;">Contact page wording</h3>
+            <p style="color:#57534e;font-size:14px;margin:0 0 16px;">Leave a field blank to hide that line on the website.</p>
+            <div class="form-group">
+                <label class="form-label">Form label</label>
+                <input type="text" name="form_eyebrow" class="form-input" id="form_eyebrow" placeholder="Get in touch">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Form heading</label>
+                <input type="text" name="form_title" class="form-input" id="form_title" placeholder="Send a message">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Form introduction</label>
+                <textarea name="form_lead" class="form-input" rows="2" id="form_lead"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Send button</label>
+                <input type="text" name="form_button" class="form-input" id="form_button" placeholder="Send Message">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Visit heading</label>
+                <input type="text" name="visit_title" class="form-input" id="visit_title" placeholder="Find the school">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Map card heading</label>
+                <input type="text" name="map_heading" class="form-input" id="map_heading" placeholder="School location">
+            </div>
+        </div>
+
+        <div style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:22px;margin-bottom:20px;">
+            <h3 style="margin:0 0 6px;font-size:18px;">Header image</h3>
+            <p style="color:#57534e;font-size:14px;margin:0 0 16px;">Optional photo behind the Contact title. Leave empty for the maroon banner only.</p>
+            <div style="display:flex;align-items:start;gap:15px;margin-bottom:12px;flex-wrap:wrap;">
+                <div id="contactHeroPreview" style="flex-shrink:0;width:160px;height:96px;background:#f0f0f0;border-radius:8px;border:2px dashed #ccc;display:flex;align-items:center;justify-content:center;">
+                    <div style="text-align:center;"><span style="font-size:24px;color:#999;">🖼️</span><p style="font-size:11px;color:#999;margin-top:5px;">No image</p></div>
+                </div>
+                <div style="flex:1;min-width:220px;">
+                    <input type="text" name="hero_image" id="contact_hero_image" class="form-input" value="" placeholder="Image URL" readonly>
+                    <div style="display:flex;gap:10px;margin-top:10px;">
+                        <button type="button" onclick="openMediaLibrary('contact_hero_image')" class="btn btn-primary">Select image</button>
+                        <button type="button" onclick="document.getElementById('contact_hero_image').value=''; updateContactHeroPreview('');" class="btn btn-danger">Remove</button>
                     </div>
                 </div>
-                <div style="flex: 1;">
-                    <input type="text" 
-                           name="hero_image" 
-                           id="contact_hero_image" 
-                           class="form-input" 
-                           value="" 
-                           placeholder="Image URL will appear here after selection"
-                           readonly
-                           onchange="updateContactHeroPreview(this.value)">
-                    <div style="display: flex; gap: 10px; margin-top: 10px;">
-                        <button type="button" 
-                                onclick="openMediaLibrary('contact_hero_image')" 
-                                class="btn btn-primary"
-                                style="flex: 1; background: linear-gradient(135deg, #16a34a, #059669);">
-                            🖼️ Select Hero Image
-                        </button>
-                        <button type="button" 
-                                onclick="document.getElementById('contact_hero_image').value=''; updateContactHeroPreview('');" 
-                                class="btn btn-danger"
-                                style="padding: 12px 20px;">
-                            Remove Image
-                        </button>
-                    </div>
-                </div>
             </div>
-            <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #16a34a, #059669);">
-                💾 Save Hero Image
-            </button>
-        </form>
-    </div>
-    
-    <form method="POST" action="api/content/contact.php" id="contactForm" onsubmit="return handleAdminFormSubmit(event, this);">
-        <div class="form-group">
-            <label class="form-label">Address</label>
-            <textarea name="address" class="form-input" rows="3" id="contact_address"></textarea>
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Phone</label>
-            <input type="text" name="phone" class="form-input" id="contact_phone">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Email</label>
-            <input type="email" name="email" class="form-input" id="contact_email">
-        </div>
-        
-        <div class="form-group">
-            <label class="form-label">Hours</label>
-            <textarea name="hours" class="form-input" rows="3" id="contact_hours"></textarea>
         </div>
 
-        <div class="form-group">
-            <label class="form-label">Intro text</label>
-            <textarea name="intro_text" class="form-input" rows="3" id="contact_intro"></textarea>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Save contact and map</button>
+            <button type="button" class="btn" style="background:#4b5563;color:#fff;" onclick="window.open('contact.html', '_blank')">Preview Contact page</button>
         </div>
-
-        <div id="school-map" style="background:#fafaf9;border:1px solid #e7e5e4;border-radius:12px;padding:18px;margin-top:8px;">
-            <h3 style="margin:0 0 8px;font-size:18px;">School map</h3>
-            <p style="color:#57534e;font-size:14px;line-height:1.5;margin:0 0 12px;">Open Google Maps, find the school, click Share, then Embed a map, and copy the HTML. Paste it here. A normal Google Maps link also works. Save contact details, then open the Contact page to see the map.</p>
-            <label class="form-label">Google Maps embed or link</label>
-            <textarea name="map_embed" class="form-input" rows="4" id="contact_map_embed" placeholder="Paste the embed code or the maps link" oninput="previewSchoolMap()"></textarea>
-            <div id="mapPreview" style="margin-top:12px;border-radius:10px;overflow:hidden;background:#e7e5e4;min-height:40px;"></div>
-        </div>
-        
-        <div style="display: flex; gap: 12px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-            <button type="submit" 
-                    style="padding: 12px 24px; background: linear-gradient(135deg, #9333ea, #7e22ce); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;"
-                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(147, 51, 234, 0.4)'"
-                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
-                <span>💾</span> Save Changes
-            </button>
-            <button type="button" 
-                    onclick="window.open('contact.html', '_blank')"
-                    style="padding: 12px 24px; background: #4b5563; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;"
-                    onmouseover="this.style.background='#374151'; this.style.transform='translateY(-2px)'"
-                    onmouseout="this.style.background='#4b5563'; this.style.transform='translateY(0)'">
-                <span>👁️</span> Preview
-            </button>
-        </div>
-    </form>
-
-    <form method="POST" action="api/content/map-settings.php" id="mapForm" onsubmit="return handleAdminFormSubmit(event, this);" style="margin-top:24px;background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:18px;">
-        <h3 style="margin:0 0 8px;font-size:18px;">Or enter the coordinates</h3>
-        <p style="color:#57534e;font-size:14px;line-height:1.5;margin:0 0 14px;">In Google Maps, right-click the school. The first line looks like <strong>-1.292100, 36.821900</strong>. The first number is latitude. The second is longitude. Save, and the Contact page drops a pin there when no embed code is set.</p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
-            <div class="form-group">
-                <label class="form-label">Latitude</label>
-                <input type="number" step="0.00000001" name="latitude" id="latitude" class="form-input">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Longitude</label>
-                <input type="number" step="0.00000001" name="longitude" id="longitude" class="form-input">
-            </div>
-            <div class="form-group">
-                <label class="form-label">Zoom (1 to 20)</label>
-                <input type="number" min="1" max="20" name="zoom" id="zoom" class="form-input" value="15">
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="form-label">Marker title</label>
-            <input type="text" name="marker_title" id="marker_title" class="form-input" placeholder="School name">
-        </div>
-        <div class="form-group">
-            <label class="form-label">Marker description</label>
-            <textarea name="marker_description" id="marker_description" class="form-input" rows="2"></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary">Save map location</button>
     </form>
 </div>
 
 <script>
-// Load contact data on page load
 (async function() {
     try {
         const response = await fetch('api/content/contact.php');
         if (response.ok) {
             const data = await response.json();
             const contact = data.contact || data.data || data;
-            if (contact && (contact.id || contact.address !== undefined || contact.email !== undefined)) {
-                document.getElementById('contact_address').value = contact.address || '';
-                document.getElementById('contact_phone').value = contact.phone || '';
-                document.getElementById('contact_email').value = contact.email || '';
-                document.getElementById('contact_hours').value = contact.hours || '';
-                const intro = document.getElementById('contact_intro');
-                if (intro) intro.value = contact.intro_text || '';
-                const embed = document.getElementById('contact_map_embed');
-                if (embed) embed.value = contact.map_embed || '';
-                document.getElementById('contact_hero_image').value = contact.hero_image || '';
+            if (contact && !Array.isArray(contact) && (contact.id || contact.address !== undefined || contact.email !== undefined)) {
+                setVal('contact_page_title', contact.page_title);
+                setVal('contact_intro', contact.intro_text);
+                setVal('contact_address', contact.address);
+                setVal('contact_phone', contact.phone);
+                setVal('contact_email', contact.email);
+                setVal('contact_hours', contact.hours);
+                setVal('contact_map_embed', contact.map_embed);
+                setVal('contact_hero_image', contact.hero_image);
+                setVal('form_eyebrow', contact.form_eyebrow);
+                setVal('form_title', contact.form_title);
+                setVal('form_lead', contact.form_lead);
+                setVal('form_button', contact.form_button);
+                setVal('visit_title', contact.visit_title);
+                setVal('map_heading', contact.map_heading);
                 updateContactHeroPreview(contact.hero_image || '');
-                previewSchoolMap();
             }
         }
         const mapResponse = await fetch('api/content/map-settings.php');
         if (mapResponse.ok) {
             const mapData = await mapResponse.json();
             const map = mapData.mapSettings || mapData.data || mapData;
-            if (map && (map.latitude !== undefined || map.id)) {
-                document.getElementById('latitude').value = map.latitude || '';
-                document.getElementById('longitude').value = map.longitude || '';
-                document.getElementById('zoom').value = map.zoom || 15;
-                document.getElementById('marker_title').value = map.marker_title || '';
-                document.getElementById('marker_description').value = map.marker_description || '';
-                previewSchoolMap();
+            if (map && !Array.isArray(map) && (map.latitude !== undefined || map.id || map.map_query)) {
+                setVal('latitude', map.latitude);
+                setVal('longitude', map.longitude);
+                setVal('zoom', map.zoom || 15);
+                setVal('marker_title', map.marker_title);
+                setVal('marker_description', map.marker_description);
+                setVal('map_query', map.map_query);
             }
         }
+        previewSchoolMap();
     } catch (error) {
         console.error('Error loading contact:', error);
     }
 })();
 
-function schoolMapSrc(embed, lat, lng, zoom) {
-    const raw = String(embed || '').trim();
+function setVal(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.value = value == null ? '' : value;
+}
+
+function schoolMapSrc() {
+    const embed = (document.getElementById('contact_map_embed') || {}).value || '';
+    const query = ((document.getElementById('map_query') || {}).value || '').trim()
+        || ((document.getElementById('contact_address') || {}).value || '').trim();
+    const raw = String(embed).trim();
     let src = '';
     const match = raw.match(/src\s*=\s*["']([^"']+)["']/i);
     if (match) src = match[1];
     else if (/^https?:\/\//i.test(raw)) src = raw;
-    if (src && /google\.|openstreetmap\.org/i.test(src)) return src;
-    const latitude = parseFloat(lat);
-    const longitude = parseFloat(lng);
-    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return '';
-    const level = Math.min(20, Math.max(1, parseInt(zoom, 10) || 15));
-    return 'https://maps.google.com/maps?q=' + encodeURIComponent(latitude + ',' + longitude) + '&z=' + level + '&output=embed';
+    const zoom = Math.min(20, Math.max(1, parseInt((document.getElementById('zoom') || {}).value, 10) || 15));
+    if (src && /google\.|openstreetmap\.org/i.test(src)) {
+        if (!/output=embed/i.test(src) && /google\.[^/]+\/maps/i.test(src)) {
+            src = 'https://maps.google.com/maps?q=' + encodeURIComponent(query || src) + '&z=' + zoom + '&output=embed';
+        }
+        return src;
+    }
+    const latitude = parseFloat((document.getElementById('latitude') || {}).value);
+    const longitude = parseFloat((document.getElementById('longitude') || {}).value);
+    if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+        return 'https://maps.google.com/maps?q=' + encodeURIComponent(latitude + ',' + longitude) + '&z=' + zoom + '&output=embed';
+    }
+    if (query) {
+        return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&z=' + zoom + '&output=embed';
+    }
+    return '';
 }
 
 function previewSchoolMap() {
     const box = document.getElementById('mapPreview');
     if (!box) return;
-    const src = schoolMapSrc(
-        document.getElementById('contact_map_embed') && document.getElementById('contact_map_embed').value,
-        document.getElementById('latitude') && document.getElementById('latitude').value,
-        document.getElementById('longitude') && document.getElementById('longitude').value,
-        document.getElementById('zoom') && document.getElementById('zoom').value
-    );
+    const src = schoolMapSrc();
     box.innerHTML = src
-        ? '<iframe title="Map preview" src="' + src.replace(/"/g, '') + '" style="width:100%;height:260px;border:0;" loading="lazy"></iframe>'
-        : '<p style="margin:0;padding:12px;color:#78716c;font-size:13px;">The preview appears after you paste a map or enter coordinates.</p>';
+        ? '<iframe title="Map preview" src="' + src.replace(/"/g, '') + '" style="width:100%;height:280px;border:0;" loading="lazy"></iframe>'
+        : '<p style="margin:0;padding:14px;color:#64748b;font-size:13px;">Type a map search, paste an embed, or enter coordinates to preview the map here.</p>';
 }
 
 function updateContactHeroPreview(url) {
     const preview = document.getElementById('contactHeroPreview');
+    if (!preview) return;
     if (url && url.trim()) {
-        preview.innerHTML = `<img src="${url}" alt="Hero image preview" style="width: 160px; height: 96px; object-fit: cover; border-radius: 8px; border: 2px solid #10b981; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" onerror="this.onerror=null; this.parentElement.innerHTML='<div style=\\'text-align: center;\\'><span style=\\'font-size: 24px; color: #999;\\'>🖼️</span><p style=\\'font-size: 11px; color: #999; margin-top: 5px;\\'>Failed to load</p></div>'"><p style="text-align: center; font-size: 11px; color: #666; margin-top: 5px;">Preview</p>`;
+        preview.innerHTML = '<img src="' + url.replace(/"/g, '') + '" alt="Hero preview" style="width:160px;height:96px;object-fit:cover;border-radius:8px;">';
     } else {
-        preview.innerHTML = '<div style="text-align: center;"><span style="font-size: 24px; color: #999;">🖼️</span><p style="font-size: 11px; color: #999; margin-top: 5px;">No image</p></div>';
+        preview.innerHTML = '<div style="text-align:center;"><span style="font-size:24px;color:#999;">🖼️</span><p style="font-size:11px;color:#999;margin-top:5px;">No image</p></div>';
     }
+}
+
+const heroField = document.getElementById('contact_hero_image');
+if (heroField) {
+    heroField.addEventListener('change', function () { updateContactHeroPreview(this.value); });
+}
+
+async function postJson(url, payload) {
+    const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const result = await response.json().catch(function () { return {}; });
+    if (!response.ok || result.error) {
+        throw new Error(result.error || ('Could not save ' + url));
+    }
+    return result;
+}
+
+async function saveContactAndMap(event) {
+    event.preventDefault();
+    const form = event.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const original = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving…';
+    }
+    try {
+        const data = Object.fromEntries(new FormData(form).entries());
+        await postJson('api/content/contact.php', {
+            address: data.address,
+            phone: data.phone,
+            email: data.email,
+            hours: data.hours,
+            intro_text: data.intro_text,
+            map_embed: data.map_embed,
+            hero_image: data.hero_image,
+            page_title: data.page_title,
+            form_eyebrow: data.form_eyebrow,
+            form_title: data.form_title,
+            form_lead: data.form_lead,
+            form_button: data.form_button,
+            visit_title: data.visit_title,
+            map_heading: data.map_heading
+        });
+        await postJson('api/content/map-settings.php', {
+            latitude: data.latitude,
+            longitude: data.longitude,
+            zoom: data.zoom,
+            marker_title: data.marker_title,
+            marker_description: data.marker_description,
+            map_query: data.map_query
+        });
+        if (typeof showToast === 'function') showToast('Contact details and map saved.', 'success');
+        else alert('Contact details and map saved.');
+        previewSchoolMap();
+    } catch (error) {
+        if (typeof showToast === 'function') showToast(error.message || 'Save failed.', 'error');
+        else alert(error.message || 'Save failed.');
+    }
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = original;
+    }
+    return false;
 }
 </script>

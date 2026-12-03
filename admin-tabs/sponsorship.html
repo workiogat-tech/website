@@ -343,8 +343,8 @@ async function loadSponsorshipData() {
             const data = await response.json();
             sponsorshipData = data || {};
             
-            document.getElementById('sponsorship_title').value = sponsorshipData.title || 'Sponsorship';
-            document.getElementById('sponsorship_subtitle').value = sponsorshipData.subtitle || 'Support Our Students';
+            document.getElementById('sponsorship_title').value = sponsorshipData.title || '';
+            document.getElementById('sponsorship_subtitle').value = sponsorshipData.subtitle || '';
             document.getElementById('sponsorship_description').value = sponsorshipData.description || '';
             document.getElementById('sponsorship_hero_image').value = sponsorshipData.hero_image || '';
             updateSponsorshipHeroPreview(sponsorshipData.hero_image || '');
@@ -362,11 +362,11 @@ async function loadSponsorshipData() {
             setSponsorshipColorField('cta_sponsor_text_color', sponsorshipData.cta_sponsor_text_color || '#ffffff');
             updateSponsorshipCtaPreview();
             
-            document.getElementById('transformations_title').value = sponsorshipData.transformations_title || 'Transformations That Inspire';
+            document.getElementById('transformations_title').value = sponsorshipData.transformations_title || '';
             document.getElementById('transformations_subtitle').value = sponsorshipData.transformations_subtitle || '';
-            document.getElementById('impact_level_title').value = sponsorshipData.impact_level_title || 'Choose Your Impact Level';
+            document.getElementById('impact_level_title').value = sponsorshipData.impact_level_title || '';
             document.getElementById('impact_level_subtitle').value = sponsorshipData.impact_level_subtitle || '';
-            document.getElementById('how_it_works_title').value = sponsorshipData.how_it_works_title || 'How Your Sponsorship Works';
+            document.getElementById('how_it_works_title').value = sponsorshipData.how_it_works_title || '';
             document.getElementById('how_it_works_subtitle').value = sponsorshipData.how_it_works_subtitle || '';
             document.getElementById('sukrop_link').value = sponsorshipData.sukrop_link || 'https://sukrop.org/';
             

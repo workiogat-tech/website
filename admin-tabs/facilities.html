@@ -167,7 +167,7 @@ async function loadFacilitiesSettings() {
                 // Fallback to localStorage
                 if (typeof window.MediaStorage !== 'undefined') {
                     facilitiesSettings = window.MediaStorage.loadSettings('facilities-settings') || {};
-                    document.getElementById('facilities_page_title').value = facilitiesSettings.title || 'Our Facilities';
+                    document.getElementById('facilities_page_title').value = facilitiesSettings.title || '';
                     document.getElementById('facilities_page_subtitle').value = facilitiesSettings.subtitle || '';
                     document.getElementById('facilities_hero_image').value = facilitiesSettings.hero_image || '';
                     updateFacilitiesHeroPreview(facilitiesSettings.hero_image || '');
@@ -186,7 +186,7 @@ async function loadFacilitiesSettings() {
                     facilitiesSettings = window.MediaStorage.loadSettings('facilities-settings') || {};
                 }
             }
-            document.getElementById('facilities_page_title').value = facilitiesSettings.title || 'Our Facilities';
+            document.getElementById('facilities_page_title').value = facilitiesSettings.title || '';
             document.getElementById('facilities_page_subtitle').value = facilitiesSettings.subtitle || '';
             document.getElementById('facilities_hero_image').value = facilitiesSettings.hero_image || '';
             updateFacilitiesHeroPreview(facilitiesSettings.hero_image || '');
@@ -194,7 +194,7 @@ async function loadFacilitiesSettings() {
             // Fallback to localStorage
             if (typeof window.MediaStorage !== 'undefined') {
                 facilitiesSettings = window.MediaStorage.loadSettings('facilities-settings') || {};
-                document.getElementById('facilities_page_title').value = facilitiesSettings.title || 'Our Facilities';
+                document.getElementById('facilities_page_title').value = facilitiesSettings.title || '';
                 document.getElementById('facilities_page_subtitle').value = facilitiesSettings.subtitle || '';
                 document.getElementById('facilities_hero_image').value = facilitiesSettings.hero_image || '';
                 updateFacilitiesHeroPreview(facilitiesSettings.hero_image || '');
@@ -205,7 +205,7 @@ async function loadFacilitiesSettings() {
         // Fallback to localStorage
         if (typeof window.MediaStorage !== 'undefined') {
             facilitiesSettings = window.MediaStorage.loadSettings('facilities-settings') || {};
-            document.getElementById('facilities_page_title').value = facilitiesSettings.title || 'Our Facilities';
+            document.getElementById('facilities_page_title').value = facilitiesSettings.title || '';
             document.getElementById('facilities_page_subtitle').value = facilitiesSettings.subtitle || '';
             document.getElementById('facilities_hero_image').value = facilitiesSettings.hero_image || '';
             updateFacilitiesHeroPreview(facilitiesSettings.hero_image || '');

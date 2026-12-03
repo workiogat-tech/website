@@ -85,7 +85,7 @@ $teachersSettings = $db->fetchOne("SELECT * FROM teachers_settings WHERE is_acti
                 <div class="form-group">
                     <label class="form-label">Page Title</label>
                     <input type="text" name="title" class="form-input" 
-                           value="<?php echo htmlspecialchars($teachersSettings['title'] ?? 'Our Teachers'); ?>"
+                           value="<?php echo htmlspecialchars($teachersSettings['title'] ?? ''); ?>"
                            placeholder="Our Teachers">
                 </div>
                 <div class="form-group">

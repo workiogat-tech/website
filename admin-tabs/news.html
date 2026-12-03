@@ -147,7 +147,7 @@ async function loadNewsSettings() {
             const data = await response.json();
             if (data.success && data.settings) {
                 newsSettings = data.settings;
-                document.getElementById('news_page_title').value = newsSettings.title || 'News & Updates';
+                document.getElementById('news_page_title').value = newsSettings.title || '';
                 document.getElementById('news_page_subtitle').value = newsSettings.subtitle || '';
                 document.getElementById('news_hero_image').value = newsSettings.hero_image || '';
                 updateNewsHeroPreview(newsSettings.hero_image || '');

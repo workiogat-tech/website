@@ -72,10 +72,9 @@
 
     function applyLogo(branding) {
         if (!branding) return;
-        var links = document.querySelectorAll('.logo-link');
-        if (!links.length) return;
         var name = branding.school_name || '';
         var logo = normalizeUrl(branding.logo || '');
+        var links = document.querySelectorAll('.logo-link');
         links.forEach(function (link) {
             if (logo) {
                 link.innerHTML = '<img src="' + logo + '" alt="' + (name || 'School logo') + '" class="logo-image">';
@@ -85,6 +84,20 @@
                 link.innerHTML = '';
             }
         });
+        var footerLink = document.querySelector('.footer-logo-link');
+        if (footerLink) {
+            var badge = footerLink.querySelector('.footer-badge');
+            var title = footerLink.querySelector('.footer-school-name');
+            if (logo) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'footer-badge';
+                    footerLink.insertBefore(badge, footerLink.firstChild);
+                }
+                badge.innerHTML = '<img src="' + logo + '" alt="' + (name || 'School logo') + '" class="footer-logo-image">';
+            }
+            if (title && name) title.textContent = name;
+        }
     }
 
     function applyColors(branding) {
@@ -125,7 +138,7 @@
     }
 
     function pullBranding() {
-        fetch('/api/public/header-data.php', { cache: 'no-store', credentials: 'same-origin' })
+        fetch('/api/public/header-data.php', { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (result) {
                 if (result && result.success && result.data && result.data.branding) {
@@ -136,6 +149,15 @@
     }
 
     pullBranding();
+
+    if (!/admin\.html|login\.html|admin\.php|login\.php/i.test(location.pathname || '')) {
+        if (!document.querySelector('script[src*="festive-animations.js"]')) {
+            var festiveScript = document.createElement('script');
+            festiveScript.src = '/js/festive-animations.js?v=20261203festive';
+            festiveScript.defer = true;
+            document.head.appendChild(festiveScript);
+        }
+    }
 
     if (window.__pageData && typeof window.__pageData.then === 'function') {
         window.__pageData.then(function (result) {

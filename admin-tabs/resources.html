@@ -230,10 +230,10 @@ window.initResourcesTab = async function() {
             var heroImage = document.getElementById('resources_hero_image');
             var sectionTitle = document.getElementById('section_title');
             var sectionSubtitle = document.getElementById('section_subtitle');
-            if (heroCaption) heroCaption.value = resources.hero_caption || 'Resources & Information';
-            if (heroTitle) heroTitle.value = resources.hero_title || 'Resources';
+            if (heroCaption) heroCaption.value = resources.hero_caption || '';
+            if (heroTitle) heroTitle.value = resources.hero_title || '';
             if (heroImage) heroImage.value = resources.hero_image || '';
-            if (sectionTitle) sectionTitle.value = resources.section_title || 'Resources & Information';
+            if (sectionTitle) sectionTitle.value = resources.section_title || '';
             if (sectionSubtitle) sectionSubtitle.value = resources.section_subtitle || '';
             window.updateResourcesHeroPreview(resources.hero_image || '');
             window.resourceSections = window.parseMaybeJson(resources.resource_detail_sections, []);

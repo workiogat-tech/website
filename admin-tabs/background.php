@@ -15,7 +15,7 @@ $background = $db->fetchOne("SELECT * FROM school_background_content WHERE is_ac
             <div class="form-group">
                 <label class="form-label">Page Title</label>
                 <input type="text" name="title" class="form-input" 
-                       value="<?php echo htmlspecialchars($background['title'] ?? 'School Background'); ?>"
+                       value="<?php echo htmlspecialchars($background['title'] ?? ''); ?>"
                        placeholder="School Background">
                 <small style="color: #6b7280; display: block; margin-top: 5px;">This appears as the main title in the hero section</small>
             </div>
@@ -23,7 +23,7 @@ $background = $db->fetchOne("SELECT * FROM school_background_content WHERE is_ac
             <div class="form-group">
                 <label class="form-label">Hero Caption (Subtitle)</label>
                 <input type="text" name="subtitle" class="form-input" 
-                       value="<?php echo htmlspecialchars($background['subtitle'] ?? 'Know Us Better'); ?>"
+                       value="<?php echo htmlspecialchars($background['subtitle'] ?? ''); ?>"
                        placeholder="Know Us Better">
                 <small style="color: #6b7280; display: block; margin-top: 5px;">This appears as the caption above the title in the hero section</small>
             </div>
@@ -59,7 +59,7 @@ $background = $db->fetchOne("SELECT * FROM school_background_content WHERE is_ac
                 <input type="text" name="history_title" class="form-input" 
                        value="<?php 
                        $historySection = !empty($background['history_section']) ? (is_string($background['history_section']) ? json_decode($background['history_section'], true) : $background['history_section']) : [];
-                       echo htmlspecialchars($historySection['title'] ?? 'Our History'); 
+                       echo htmlspecialchars($historySection['title'] ?? ''); 
                        ?>"
                        placeholder="Our History">
             </div>
@@ -68,9 +68,7 @@ $background = $db->fetchOne("SELECT * FROM school_background_content WHERE is_ac
                 <textarea name="history_content" class="form-input" rows="6" 
                           placeholder="SJS was founded in 1985 and is proudly celebrating 40 years of excellence in 2025..."><?php 
                 $historySection = !empty($background['history_section']) ? (is_string($background['history_section']) ? json_decode($background['history_section'], true) : $background['history_section']) : [];
-                echo htmlspecialchars($historySection['content'] ?? 'SJS was founded in 1985 and is proudly celebrating 40 years of excellence in 2025. The school sits on land donated by the Mukono Diocese Church of Uganda, under the leadership of the Late Archbishop Livingstone Mpalanyi Nkoyooyo, the first Bishop of Mukono.
-
-It began with just seven students at SJS Boarding Primary School, guided by Headteacher Mr. Mugwano Noah. The first Headteacher, Late Mr. Batte Abraham, worked alongside the first Board Chairperson, Rev. Canon Yusufu Tubwomwe, to lay the school\'s strong foundation.'); 
+                echo htmlspecialchars($historySection['content'] ?? ''); 
                 ?></textarea>
             </div>
             <div class="form-group">
@@ -102,14 +100,14 @@ It began with just seven students at SJS Boarding Primary School, guided by Head
             <div class="form-group">
                 <label class="form-label">Content Section Title</label>
                 <input type="text" name="content_title" id="content_title" class="form-input" 
-                       value="<?php echo htmlspecialchars($background['content_title'] ?? $background['subtitle'] ?? 'our history and foundation'); ?>"
+                       value="<?php echo htmlspecialchars($background['content_title'] ?? $background['subtitle'] ?? ''); ?>"
                        placeholder="our history and foundation">
                 <small style="color: #6b7280; display: block; margin-top: 5px;">This is the title for the main content section (different from hero subtitle)</small>
             </div>
             <div class="form-group">
                 <label class="form-label">Content Text</label>
                 <textarea name="content" class="form-input" rows="6" 
-                          placeholder="SJS was established with a clear mission to provide quality, holistic education..."><?php echo htmlspecialchars($background['content'] ?? 'SJS was established with a clear mission to provide quality, holistic education that nurtures academic excellence, discipline, and moral values. From its humble beginnings, the school has grown through commitment, student support, and a passion for shaping young minds. Today, SJS stands as a trusted institution dedicated to developing confident, responsible, and well-rounded learners.'); ?></textarea>
+                          placeholder="SJS was established with a clear mission to provide quality, holistic education..."><?php echo htmlspecialchars($background['content'] ?? ''); ?></textarea>
             </div>
             <div class="form-group">
                 <label class="form-label">Content Section Image</label>

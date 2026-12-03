@@ -19,7 +19,7 @@ $branding = $db->fetchOne("SELECT * FROM branding WHERE is_active = 1 ORDER BY c
                        name="school_name" 
                        class="form-input" 
                        style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                       value="<?php echo htmlspecialchars($branding['school_name'] ?? 'SJS ACADEMY'); ?>" 
+                       value="<?php echo htmlspecialchars($branding['school_name'] ?? ''); ?>" 
                        placeholder="SJS ACADEMY"
                        onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                        onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">
@@ -32,7 +32,7 @@ $branding = $db->fetchOne("SELECT * FROM branding WHERE is_active = 1 ORDER BY c
                        name="tagline" 
                        class="form-input" 
                        style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                       value="<?php echo htmlspecialchars($branding['tagline'] ?? 'Shaping Tomorrows Leaders Today'); ?>" 
+                       value="<?php echo htmlspecialchars($branding['tagline'] ?? ''); ?>" 
                        placeholder="Shaping Tomorrows Leaders Today"
                        onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                        onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">

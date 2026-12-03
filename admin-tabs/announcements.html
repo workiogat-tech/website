@@ -110,7 +110,7 @@ async function loadAnnouncementsSettings() {
             const data = await response.json();
             if (data.success && data.settings) {
                 announcementsSettings = data.settings;
-                document.getElementById('announcements_page_title').value = announcementsSettings.title || 'Announcements';
+                document.getElementById('announcements_page_title').value = announcementsSettings.title || '';
                 document.getElementById('announcements_page_subtitle').value = announcementsSettings.subtitle || '';
                 document.getElementById('announcements_hero_image').value = announcementsSettings.hero_image || '';
                 updateAnnouncementsHeroPreview(announcementsSettings.hero_image || '');

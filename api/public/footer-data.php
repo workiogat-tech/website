@@ -4,6 +4,7 @@
  */
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
+header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
 
 ob_start();
 ini_set('display_errors', 0);
@@ -28,6 +29,20 @@ try {
             $quickLinks = json_decode($footerContent['quick_links'], true) ?: [];
         }
     }
+
+    $hours = [];
+    try {
+        $hours = $db->fetchAll("SELECT * FROM footer_hours WHERE is_active = 1 ORDER BY order_index ASC") ?: [];
+    } catch (Exception $e) {
+        $hours = [];
+    }
+    if (!$quickLinks) {
+        try {
+            $quickLinks = $db->fetchAll("SELECT * FROM footer_quick_links WHERE is_active = 1 ORDER BY order_index ASC") ?: [];
+        } catch (Exception $e) {
+            $quickLinks = [];
+        }
+    }
     
     ob_clean();
     echo json_encode([
@@ -37,6 +52,7 @@ try {
             'socialMedia' => $socialMedia,
             'socialLinks' => $socialLinks,
             'quickLinks' => $quickLinks,
+            'hours' => $hours,
             'branding' => $branding,
             'contactInfo' => $contactInfo
         ]

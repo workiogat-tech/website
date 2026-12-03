@@ -62,14 +62,14 @@ if (!empty($peopleContent['people'])) {
             <div class="form-group">
                 <label class="form-label">Page Title</label>
                 <input type="text" name="title" class="form-input" 
-                       value="<?php echo htmlspecialchars($peopleContent['title'] ?? 'People Behind This School'); ?>"
+                       value="<?php echo htmlspecialchars($peopleContent['title'] ?? ''); ?>"
                        placeholder="People Behind This School">
             </div>
             
             <div class="form-group">
                 <label class="form-label">Page Subtitle</label>
                 <input type="text" name="subtitle" class="form-input" 
-                       value="<?php echo htmlspecialchars($peopleContent['subtitle'] ?? 'Meet the Visionaries and Leaders'); ?>"
+                       value="<?php echo htmlspecialchars($peopleContent['subtitle'] ?? ''); ?>"
                        placeholder="Meet the Visionaries and Leaders">
             </div>
             
@@ -115,7 +115,7 @@ if (!empty($peopleContent['people'])) {
             <div class="form-group">
                 <label class="form-label">Main Content Write-up</label>
                 <textarea name="content" class="form-input" rows="6" 
-                          placeholder="Enter the main content that will be displayed on the page..."><?php echo htmlspecialchars($peopleContent['content'] ?? 'SJS is founded and guided by a team of dedicated educators, administrators, and community leaders who believe in quality education. Their combined experience, commitment, and shared vision focus on nurturing disciplined, knowledgeable, and responsible learners. Together, they work tirelessly to ensure SJS provides a supportive and inspiring learning environment for every child.'); ?></textarea>
+                          placeholder="Enter the main content that will be displayed on the page..."><?php echo htmlspecialchars($peopleContent['content'] ?? ''); ?></textarea>
                 <small style="color: #6b7280; font-style: italic; display: block; margin-top: 5px;">This is the main write-up that will be displayed on the page.</small>
             </div>
         </div>

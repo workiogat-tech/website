@@ -110,7 +110,7 @@ if (empty($resourceDetailSections)) {
             <div class="form-group">
                 <label class="form-label">Hero Caption</label>
                 <input type="text" name="hero_caption" class="form-input" 
-                       value="<?php echo htmlspecialchars($resourcesContent['hero_caption'] ?? 'Resources & Information'); ?>"
+                       value="<?php echo htmlspecialchars($resourcesContent['hero_caption'] ?? ''); ?>"
                        placeholder="Resources & Information">
                 <small style="color: #6b7280; display: block; margin-top: 5px;">This appears as the caption above the main title in the hero section</small>
             </div>
@@ -118,7 +118,7 @@ if (empty($resourceDetailSections)) {
             <div class="form-group">
                 <label class="form-label">Hero Title</label>
                 <input type="text" name="hero_title" class="form-input" 
-                       value="<?php echo htmlspecialchars($resourcesContent['hero_title'] ?? 'Resources'); ?>"
+                       value="<?php echo htmlspecialchars($resourcesContent['hero_title'] ?? ''); ?>"
                        placeholder="Resources">
                 <small style="color: #6b7280; display: block; margin-top: 5px;">This appears as the main title in the hero section</small>
             </div>
@@ -153,7 +153,7 @@ if (empty($resourceDetailSections)) {
             <div class="form-group">
                 <label class="form-label">Section Title</label>
                 <input type="text" name="section_title" class="form-input" 
-                       value="<?php echo htmlspecialchars($resourcesContent['section_title'] ?? 'Resources & Information'); ?>"
+                       value="<?php echo htmlspecialchars($resourcesContent['section_title'] ?? ''); ?>"
                        placeholder="Resources & Information">
                 <small style="color: #6b7280; display: block; margin-top: 5px;">Main section title that appears above the resource sections</small>
             </div>
@@ -161,7 +161,7 @@ if (empty($resourceDetailSections)) {
             <div class="form-group">
                 <label class="form-label">Section Subtitle</label>
                 <textarea name="section_subtitle" class="form-input" rows="2" 
-                          placeholder="Access important documents, policies, and resources to support your child's education."><?php echo htmlspecialchars($resourcesContent['section_subtitle'] ?? 'Access important documents, policies, and resources to support your child\'s education.'); ?></textarea>
+                          placeholder="Access important documents, policies, and resources to support your child's education."><?php echo htmlspecialchars($resourcesContent['section_subtitle'] ?? ''); ?></textarea>
                 <small style="color: #6b7280; display: block; margin-top: 5px;">Subtitle/description that appears below the section title</small>
             </div>
         </div>
@@ -439,11 +439,11 @@ document.getElementById('resourcesForm').addEventListener('submit', function(e) 
     // Prepare form data
     const formData = new FormData(this);
     const data = {
-        hero_caption: formData.get('hero_caption') || 'Resources & Information',
-        hero_title: formData.get('hero_title') || 'Resources',
+        hero_caption: formData.get('hero_caption') || '',
+        hero_title: formData.get('hero_title') || '',
         hero_image: formData.get('hero_image') || '',
-        section_title: formData.get('section_title') || 'Resources & Information',
-        section_subtitle: formData.get('section_subtitle') || 'Access important documents, policies, and resources to support your child\'s education.',
+        section_title: formData.get('section_title') || '',
+        section_subtitle: formData.get('section_subtitle') || '',
         resource_detail_sections: sections
     };
     

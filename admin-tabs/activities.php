@@ -131,7 +131,7 @@ try {
                            name="title" 
                            class="form-input" 
                            style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                           value="<?php echo htmlspecialchars($activitiesSettings['title'] ?? 'Events'); ?>"
+                           value="<?php echo htmlspecialchars($activitiesSettings['title'] ?? ''); ?>"
                            placeholder="Events"
                            onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                            onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">
@@ -142,7 +142,7 @@ try {
                            name="subtitle" 
                            class="form-input" 
                            style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                           value="<?php echo htmlspecialchars($activitiesSettings['subtitle'] ?? 'Upcoming Events'); ?>"
+                           value="<?php echo htmlspecialchars($activitiesSettings['subtitle'] ?? ''); ?>"
                            placeholder="Upcoming Events"
                            onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                            onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">

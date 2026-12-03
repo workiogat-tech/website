@@ -128,12 +128,12 @@ async function loadBackgroundData() {
             const data = await response.json();
             backgroundData = data || {};
             
-            document.getElementById('background_title').value = backgroundData.title || 'School Background';
-            document.getElementById('background_subtitle').value = backgroundData.subtitle || 'Know Us Better';
+            document.getElementById('background_title').value = backgroundData.title || '';
+            document.getElementById('background_subtitle').value = backgroundData.subtitle || '';
             document.getElementById('background_hero_image').value = backgroundData.hero_image || '';
             
             const historySection = backgroundData.history_section ? (typeof backgroundData.history_section === 'string' ? JSON.parse(backgroundData.history_section) : backgroundData.history_section) : {};
-            document.getElementById('history_title').value = historySection.title || 'Our History';
+            document.getElementById('history_title').value = historySection.title || '';
             document.getElementById('history_content').value = historySection.content || '';
             document.getElementById('background_history_image').value = backgroundData.history_image || '';
             

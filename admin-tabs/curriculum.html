@@ -67,7 +67,7 @@ async function loadCurriculum() {
                 curriculumPrograms = data.data.programs || [];
                 programIndex = curriculumPrograms.length;
                 
-                document.getElementById('curriculum_page_title').value = curriculumData.page_title || 'Curriculum';
+                document.getElementById('curriculum_page_title').value = curriculumData.page_title || '';
                 document.getElementById('curriculum_page_subtitle').value = curriculumData.page_subtitle || '';
                 document.getElementById('curriculum_intro_text').value = curriculumData.intro_text || '';
                 document.getElementById('curriculum_hero_image').value = curriculumData.hero_image || '';
@@ -79,7 +79,7 @@ async function loadCurriculum() {
                 curriculumPrograms = data.programs || [];
                 programIndex = curriculumPrograms.length;
                 
-                document.getElementById('curriculum_page_title').value = curriculumData.page_title || curriculumData.title || 'Curriculum';
+                document.getElementById('curriculum_page_title').value = curriculumData.page_title || curriculumData.title || '';
                 document.getElementById('curriculum_page_subtitle').value = curriculumData.page_subtitle || curriculumData.subtitle || '';
                 document.getElementById('curriculum_intro_text').value = curriculumData.intro_text || curriculumData.content || '';
                 document.getElementById('curriculum_hero_image').value = curriculumData.hero_image || '';

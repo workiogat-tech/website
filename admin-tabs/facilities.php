@@ -89,7 +89,7 @@ $facilitiesSettings = $db->fetchOne("SELECT * FROM facilities_settings WHERE is_
                 <div class="form-group">
                     <label class="form-label">Page Title</label>
                     <input type="text" name="title" class="form-input" 
-                           value="<?php echo htmlspecialchars($facilitiesSettings['title'] ?? 'Our Facilities'); ?>"
+                           value="<?php echo htmlspecialchars($facilitiesSettings['title'] ?? ''); ?>"
                            placeholder="Our Facilities">
                 </div>
                 <div class="form-group">
@@ -119,7 +119,7 @@ $facilitiesSettings = $db->fetchOne("SELECT * FROM facilities_settings WHERE is_
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label class="form-label">Section Title</label>
                     <input type="text" name="title" class="form-input" 
-                           value="<?php echo htmlspecialchars($facilitiesSettings['title'] ?? 'World-Class Facilities'); ?>"
+                           value="<?php echo htmlspecialchars($facilitiesSettings['title'] ?? ''); ?>"
                            placeholder="World-Class Facilities">
                 </div>
                 <div class="form-group">

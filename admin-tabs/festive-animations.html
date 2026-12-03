@@ -3,116 +3,320 @@
         <span style="font-size: 28px;">❄️</span>
         <span>Festive Animations Control</span>
     </h2>
-    
-    <form method="POST" action="api/content/festive-animations.php" id="festiveForm" onsubmit="return handleAdminFormSubmit(event, this);">
-        
-        <!-- Animation Settings Section -->
+
+    <form method="POST" action="api/content/festive-animations.php" id="festiveForm" onsubmit="return handleFestiveFormSubmit(event, this);">
+
         <div style="background: linear-gradient(135deg, #e0f2fe, #dbeafe); padding: 25px; border-radius: 12px; border: 2px solid #0ea5e9; margin-bottom: 30px;">
             <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 24px;">❄️</span>
                 <span>Animation Settings</span>
             </h3>
-            
-            <!-- Enable Toggle -->
+
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: white; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 <div>
                     <label style="font-size: 18px; font-weight: 600; color: #111827; display: block; margin-bottom: 5px;">Enable Festive Animations</label>
                     <p style="font-size: 14px; color: #6b7280; margin: 0;">Activate snowflake animations that fall across all website pages</p>
                 </div>
-                <label style="position: relative; display: inline-block; width: 60px; height: 34px;">
-                    <input type="checkbox" 
-                           name="enabled" 
-                           id="enableAnimations"
-                           style="opacity: 0; width: 0; height: 0;"
-                           onchange="updatePreview();">
-                    <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px;">
-                        <span style="position: absolute; content: ''; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%;"></span>
-                    </span>
+                <label class="toggle-switch">
+                    <input type="checkbox" name="enabled" id="enableAnimations" onchange="updatePreview();">
+                    <span class="toggle-slider"></span>
                 </label>
             </div>
-            
-            <!-- Opacity Slider -->
+
             <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
                     <label style="font-size: 16px; font-weight: 600; color: #111827;">Opacity</label>
                     <span id="opacityValue" style="background: #0ea5e9; color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">90%</span>
                 </div>
-                <input type="range" 
-                       name="opacity" 
-                       id="opacitySlider"
-                       min="0" 
-                       max="100" 
-                       value="90"
-                       style="width: 100%;"
-                       oninput="document.getElementById('opacityValue').textContent = this.value + '%'; updatePreview();">
-                <input type="hidden" name="opacity" id="opacityHidden" value="0.9">
+                <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Control animation transparency (0% = invisible, 100% = fully visible)</p>
+                <input type="range" id="opacitySlider" min="0" max="100" step="1" value="90"
+                       style="width: 100%; height: 8px; border-radius: 4px; background: #e5e7eb; outline: none; -webkit-appearance: none;"
+                       oninput="document.getElementById('opacityValue').textContent=this.value+'%'; document.getElementById('opacityInput').value=this.value/100; updatePreview();">
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #6b7280;">
+                    <span>0%</span><span>50%</span><span>100%</span>
+                </div>
+                <input type="hidden" name="opacity" id="opacityInput" value="0.9">
             </div>
-            
-            <!-- Speed Slider -->
+
             <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
-                    <label style="font-size: 16px; font-weight: 600; color: #111827;">Speed</label>
-                    <span id="speedValue" style="background: #0ea5e9; color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">60%</span>
+                    <label style="font-size: 16px; font-weight: 600; color: #111827;">Animation Speed</label>
+                    <span id="speedValue" style="background: #0ea5e9; color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">0.6x</span>
                 </div>
-                <input type="range" 
-                       name="speed" 
-                       id="speedSlider"
-                       min="0" 
-                       max="100" 
-                       value="60"
-                       style="width: 100%;"
-                       oninput="document.getElementById('speedValue').textContent = this.value + '%'; updatePreview();">
-                <input type="hidden" name="speed" id="speedHidden" value="0.6">
+                <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Control how fast the animations fall (0.5x = slow, 2.0x = fast)</p>
+                <input type="range" name="speed" id="speedSlider" min="0.5" max="2.0" step="0.1" value="0.6"
+                       style="width: 100%; height: 8px; border-radius: 4px; background: #e5e7eb; outline: none; -webkit-appearance: none;"
+                       oninput="document.getElementById('speedValue').textContent=parseFloat(this.value).toFixed(1)+'x'; updatePreview();">
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #6b7280;">
+                    <span>0.5x (Slow)</span><span>1.0x (Normal)</span><span>2.0x (Fast)</span>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                    <label style="font-size: 16px; font-weight: 600; color: #111827;">Snowflake Size</label>
+                    <span id="sizeValue" style="background: #9370DB; color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">2.0x</span>
+                </div>
+                <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Control the size of the snowflakes (0.5x = small, 2.0x = large)</p>
+                <input type="range" name="size" id="sizeSlider" min="0.5" max="2.0" step="0.1" value="2.0"
+                       style="width: 100%; height: 8px; border-radius: 4px; background: #e5e7eb; outline: none; -webkit-appearance: none;"
+                       oninput="document.getElementById('sizeValue').textContent=parseFloat(this.value).toFixed(1)+'x'; updatePreview();">
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #6b7280;">
+                    <span>0.5x (Small)</span><span>1.0x (Normal)</span><span>2.0x (Large)</span>
+                </div>
+            </div>
+
+            <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                    <label style="font-size: 16px; font-weight: 600; color: #111827;">Intensity</label>
+                    <span id="intensityValue" style="background: #22c55e; color: white; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600;">100%</span>
+                </div>
+                <p style="font-size: 13px; color: #6b7280; margin-bottom: 15px;">Control the density and brightness of animations (0% = sparse/dim, 100% = dense/bright)</p>
+                <input type="range" id="intensitySlider" min="0" max="100" step="1" value="100"
+                       style="width: 100%; height: 8px; border-radius: 4px; background: #e5e7eb; outline: none; -webkit-appearance: none;"
+                       oninput="document.getElementById('intensityValue').textContent=this.value+'%'; document.getElementById('intensityInput').value=this.value/100; updatePreview();">
+                <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #6b7280;">
+                    <span>0% (Low)</span><span>50% (Medium)</span><span>100% (High)</span>
+                </div>
+                <input type="hidden" name="intensity" id="intensityInput" value="1">
             </div>
         </div>
-        
+
+        <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 25px; border-radius: 12px; border: 2px solid #f59e0b; margin-bottom: 30px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 15px;">Color Mix</h3>
+            <p style="font-size: 14px; color: #6b7280; margin-bottom: 20px;">Select colors for the snowflakes. Multiple colors will be randomly mixed.</p>
+            <div id="colorOptionsGrid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;"></div>
+            <div style="background: white; padding: 15px; border-radius: 10px;">
+                <div style="font-size: 14px; font-weight: 600; color: #111827; margin-bottom: 10px;">
+                    Selected Colors (<span id="selectedCount">0</span>):
+                </div>
+                <div id="selectedColorsDisplay" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+            </div>
+            <input type="hidden" name="colors" id="colorsInput" value="[]">
+        </div>
+
+        <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding: 25px; border-radius: 12px; border: 2px solid #0ea5e9; margin-bottom: 30px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 24px;">❄️</span>
+                <span>Live Preview</span>
+            </h3>
+            <p style="font-size: 14px; color: #6b7280; margin-bottom: 15px;">Save to apply. Navigate to any page to see the animations in action.</p>
+            <div id="previewStatus" style="padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #ef4444;">
+                <p style="margin: 0; font-weight: 600; color: #111827;">
+                    <span style="color: #ef4444;">●</span> Animations are currently <strong>inactive</strong>
+                </p>
+            </div>
+        </div>
+
         <div style="display: flex; gap: 12px; margin-top: 30px;">
             <button type="submit" class="btn btn-primary" style="flex: 1; padding: 12px 24px; font-size: 16px; font-weight: 600;">
-                💾 Save Animation Settings
+                💾 Save Settings
             </button>
         </div>
     </form>
 </div>
 
+<style>
+.toggle-switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+.toggle-slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+.toggle-switch input:checked + .toggle-slider { background-color: #0ea5e9; }
+.toggle-switch input:checked + .toggle-slider:before { transform: translateX(26px); }
+input[type="range"] { -webkit-appearance: none; appearance: none; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #0ea5e9; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #0ea5e9; cursor: pointer; border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+#sizeSlider::-webkit-slider-thumb, #sizeSlider::-moz-range-thumb { background: #9370DB; }
+#intensitySlider::-webkit-slider-thumb, #intensitySlider::-moz-range-thumb { background: #22c55e; }
+.color-option:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important; }
+@media (max-width: 768px) {
+    #colorOptionsGrid { grid-template-columns: repeat(2, 1fr) !important; }
+}
+</style>
+
 <script>
-(async function() {
-    try {
-        const response = await fetch('api/content/festive-animations.php');
-        if (response.ok) {
-            const data = await response.json();
-            if (data.success && data.festive) {
-                const festive = data.festive;
-                document.getElementById('enableAnimations').checked = festive.enabled || false;
-                const opacity = Math.round((festive.opacity || 0.9) * 100);
-                document.getElementById('opacitySlider').value = opacity;
-                document.getElementById('opacityValue').textContent = opacity + '%';
-                document.getElementById('opacityHidden').value = festive.opacity || 0.9;
-                
-                const speed = Math.round((festive.speed || 0.6) * 100);
-                document.getElementById('speedSlider').value = speed;
-                document.getElementById('speedValue').textContent = speed + '%';
-                document.getElementById('speedHidden').value = festive.speed || 0.6;
+(function() {
+    var availableColors = [
+        { name: 'White', value: '#FFFFFF' },
+        { name: 'Light Blue', value: '#87CEEB' },
+        { name: 'Sky Blue', value: '#87CEFA' },
+        { name: 'Cyan', value: '#00CED1' },
+        { name: 'Purple', value: '#9370DB' },
+        { name: 'Pink', value: '#FF69B4' },
+        { name: 'Green', value: '#90EE90' },
+        { name: 'Yellow', value: '#FFD700' }
+    ];
+    var selectedColors = [];
+
+    function parseColors(value) {
+        if (!value) return [];
+        if (Array.isArray(value)) return value.filter(Boolean);
+        if (typeof value === 'string') {
+            try {
+                var parsed = JSON.parse(value);
+                return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+            } catch (e) {
+                return [];
             }
         }
-    } catch (error) {
-        console.error('Error loading festive animations:', error);
+        return [];
     }
+
+    function num(value, fallback) {
+        var n = parseFloat(value);
+        return isNaN(n) ? fallback : n;
+    }
+
+    window.toggleColor = function(colorValue, element) {
+        var index = selectedColors.indexOf(colorValue);
+        var nameEl = element.querySelector('.color-name');
+        var name = nameEl ? nameEl.textContent : colorValue;
+        if (index > -1) {
+            selectedColors.splice(index, 1);
+            element.style.borderColor = '#e5e7eb';
+            element.style.boxShadow = 'none';
+            element.querySelector('.color-status').innerHTML = '';
+        } else {
+            selectedColors.push(colorValue);
+            element.style.borderColor = colorValue;
+            element.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
+            element.querySelector('.color-status').innerHTML = '<div style="font-size: 12px; color: #22c55e; font-weight: 600;">✓ Selected</div>';
+        }
+        document.getElementById('colorsInput').value = JSON.stringify(selectedColors);
+        updateSelectedColorsDisplay();
+        updatePreview();
+    };
+
+    function updateSelectedColorsDisplay() {
+        var display = document.getElementById('selectedColorsDisplay');
+        var count = document.getElementById('selectedCount');
+        if (count) count.textContent = selectedColors.length;
+        if (!display) return;
+        display.innerHTML = '';
+        selectedColors.forEach(function(color) {
+            var div = document.createElement('div');
+            div.style.cssText = 'width: 30px; height: 30px; border-radius: 50%; background: ' + color + '; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
+            display.appendChild(div);
+        });
+    }
+
+    window.updatePreview = function() {
+        var enabled = document.getElementById('enableAnimations').checked;
+        var statusDiv = document.getElementById('previewStatus');
+        if (!statusDiv) return;
+        if (enabled) {
+            statusDiv.style.borderLeftColor = '#22c55e';
+            statusDiv.querySelector('p').innerHTML = '<span style="color: #22c55e;">●</span> Animations are currently <strong>active</strong> across all pages';
+        } else {
+            statusDiv.style.borderLeftColor = '#ef4444';
+            statusDiv.querySelector('p').innerHTML = '<span style="color: #ef4444;">●</span> Animations are currently <strong>inactive</strong>';
+        }
+    };
+
+    function renderColorOptions() {
+        var grid = document.getElementById('colorOptionsGrid');
+        if (!grid) return;
+        grid.innerHTML = availableColors.map(function(color) {
+            var isSelected = selectedColors.indexOf(color.value) !== -1;
+            return '<div class="color-option" style="background: white; padding: 15px; border-radius: 12px; border: 2px solid ' + (isSelected ? color.value : '#e5e7eb') + '; cursor: pointer; transition: all 0.3s; ' + (isSelected ? 'box-shadow: 0 4px 12px rgba(0,0,0,0.15);' : '') + '" onclick="toggleColor(\'' + color.value + '\', this);">' +
+                '<div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">' +
+                '<div style="width: 60px; height: 60px; border-radius: 50%; background: ' + color.value + '; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.2);"></div>' +
+                '<div style="text-align: center;">' +
+                '<div class="color-name" style="font-weight: 600; color: #111827; margin-bottom: 4px;">' + color.name + '</div>' +
+                '<div class="color-status">' + (isSelected ? '<div style="font-size: 12px; color: #22c55e; font-weight: 600;">✓ Selected</div>' : '') + '</div>' +
+                '</div></div></div>';
+        }).join('');
+        document.getElementById('colorsInput').value = JSON.stringify(selectedColors);
+        updateSelectedColorsDisplay();
+    }
+
+    function applySettings(festive) {
+        if (!festive) return;
+        var enabled = festive.enabled == 1 || festive.enabled === true || festive.enabled === '1' || festive.enabled === 'true';
+        document.getElementById('enableAnimations').checked = enabled;
+
+        var opacity = Math.round(num(festive.opacity, 0.9) * 100);
+        document.getElementById('opacitySlider').value = opacity;
+        document.getElementById('opacityValue').textContent = opacity + '%';
+        document.getElementById('opacityInput').value = (opacity / 100).toFixed(2);
+
+        var speed = num(festive.speed, 0.6);
+        document.getElementById('speedSlider').value = speed;
+        document.getElementById('speedValue').textContent = speed.toFixed(1) + 'x';
+
+        var size = num(festive.size, 2.0);
+        document.getElementById('sizeSlider').value = size;
+        document.getElementById('sizeValue').textContent = size.toFixed(1) + 'x';
+
+        var intensity = Math.round(num(festive.intensity, 1) * 100);
+        document.getElementById('intensitySlider').value = intensity;
+        document.getElementById('intensityValue').textContent = intensity + '%';
+        document.getElementById('intensityInput').value = (intensity / 100).toFixed(2);
+
+        selectedColors = parseColors(festive.colors);
+        renderColorOptions();
+        updatePreview();
+    }
+
+    fetch('api/content/festive-animations.php', { cache: 'no-store', credentials: 'same-origin' })
+        .then(function(response) { return response.ok ? response.json() : null; })
+        .then(function(data) {
+            var festive = data && (data.festive || data);
+            if (festive && (festive.enabled !== undefined || festive.opacity !== undefined || festive.colors)) {
+                applySettings(festive);
+            } else {
+                selectedColors = ['#FFFFFF', '#87CEEB'];
+                renderColorOptions();
+                updatePreview();
+            }
+        })
+        .catch(function() {
+            selectedColors = ['#FFFFFF', '#87CEEB'];
+            renderColorOptions();
+            updatePreview();
+        });
+
+    window.handleFestiveFormSubmit = function(event, form) {
+        event.preventDefault();
+        var payload = {
+            enabled: document.getElementById('enableAnimations').checked ? '1' : '0',
+            opacity: document.getElementById('opacityInput').value,
+            speed: document.getElementById('speedSlider').value,
+            size: document.getElementById('sizeSlider').value,
+            intensity: document.getElementById('intensityInput').value,
+            colors: selectedColors
+        };
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+        })
+        .then(function(response) { return response.json(); })
+        .then(function(result) {
+            if (result.success) {
+                var successMsg = document.createElement('div');
+                successMsg.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #22c55e; color: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 10000; font-weight: 600;';
+                successMsg.textContent = '✓ Settings saved! Animations will start immediately.';
+                document.body.appendChild(successMsg);
+                setTimeout(function() { successMsg.remove(); }, 3000);
+                if (window.reloadFestiveAnimations) window.reloadFestiveAnimations();
+                if (typeof BroadcastChannel !== 'undefined') {
+                    var channel = new BroadcastChannel('festive-animations');
+                    channel.postMessage({ action: 'reload' });
+                }
+            } else {
+                alert('Error: ' + (result.error || 'Failed to save settings'));
+            }
+        })
+        .catch(function() {
+            alert('Error saving settings. Please try again.');
+        });
+        return false;
+    };
+
+    renderColorOptions();
+    updatePreview();
 })();
-
-function updatePreview() {
-    const enabled = document.getElementById('enableAnimations').checked;
-    const opacity = document.getElementById('opacitySlider').value;
-    const speed = document.getElementById('speedSlider').value;
-    
-    document.getElementById('opacityHidden').value = (opacity / 100).toFixed(2);
-    document.getElementById('speedHidden').value = (speed / 100).toFixed(2);
-}
-
-document.getElementById('opacitySlider')?.addEventListener('input', function() {
-    document.getElementById('opacityHidden').value = (this.value / 100).toFixed(2);
-});
-
-document.getElementById('speedSlider')?.addEventListener('input', function() {
-    document.getElementById('speedHidden').value = (this.value / 100).toFixed(2);
-});
 </script>

@@ -147,7 +147,7 @@ if ($method === 'GET') {
         $existing = $db->fetchOne("SELECT * FROM testimonials_settings WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1") ?: [];
         $record = [
             'hero_image' => $existing['hero_image'] ?? null,
-            'title' => $existing['title'] ?? 'Testimonials',
+            'title' => $existing['title'] ?? '',
             'subtitle' => $existing['subtitle'] ?? '',
             'enable_slider' => testimonialsSliderFlag($existing['enable_slider'] ?? 1),
             'slide_direction' => (($existing['slide_direction'] ?? '') === 'right') ? 'right' : 'left',

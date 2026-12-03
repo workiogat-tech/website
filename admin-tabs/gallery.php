@@ -107,13 +107,13 @@ try {
                 <div class="form-group">
                     <label class="form-label">Page Title</label>
                     <input type="text" name="title" class="form-input" 
-                           value="<?php echo htmlspecialchars($gallerySettings['title'] ?? 'School Gallery'); ?>"
+                           value="<?php echo htmlspecialchars($gallerySettings['title'] ?? ''); ?>"
                            placeholder="School Gallery">
                 </div>
                 <div class="form-group">
                     <label class="form-label">Page Subtitle</label>
                     <input type="text" name="subtitle" class="form-input" 
-                           value="<?php echo htmlspecialchars($gallerySettings['subtitle'] ?? 'Photos and Memories'); ?>"
+                           value="<?php echo htmlspecialchars($gallerySettings['subtitle'] ?? ''); ?>"
                            placeholder="Photos and Memories">
                 </div>
             </div>

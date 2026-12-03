@@ -51,7 +51,7 @@ try {
                                id="about_hero_caption"
                                class="form-input" 
                                style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                               value="<?php echo htmlspecialchars($about['hero_caption'] ?? 'Know Us Better'); ?>"
+                               value="<?php echo htmlspecialchars($about['hero_caption'] ?? ''); ?>"
                                placeholder="Know Us Better"
                                onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                                onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">
@@ -66,7 +66,7 @@ try {
                                id="about_title"
                                class="form-input" 
                                style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                               value="<?php echo htmlspecialchars($about['title'] ?? 'About SJS Academy'); ?>"
+                               value="<?php echo htmlspecialchars($about['title'] ?? ''); ?>"
                                placeholder="About SJS Academy"
                                onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                                onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">
@@ -82,7 +82,7 @@ try {
                                   style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; resize: vertical; transition: all 0.2s;"
                                   placeholder="We are dedicated to providing quality education and nurturing young minds."
                                   onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
-                                  onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($about['content'] ?? 'We are dedicated to providing quality education and nurturing young minds.'); ?></textarea>
+                                  onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($about['content'] ?? ''); ?></textarea>
                     </div>
                     
                     <!-- Header Image (for PageHero) -->
@@ -172,7 +172,7 @@ try {
                                id="mission_title"
                                class="form-input" 
                                style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                               value="<?php echo htmlspecialchars($about['mission_title'] ?? 'Our Mission'); ?>"
+                               value="<?php echo htmlspecialchars($about['mission_title'] ?? ''); ?>"
                                placeholder="Our Mission"
                                onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                                onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">
@@ -188,7 +188,7 @@ try {
                                   style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; resize: vertical; transition: all 0.2s;"
                                   placeholder="To provide a nurturing and challenging educational environment..."
                                   onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
-                                  onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($about['mission_content'] ?? 'To provide a nurturing and challenging educational environment that empowers students to achieve academic excellence, develop critical thinking skills, and become responsible global citizens.'); ?></textarea>
+                                  onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($about['mission_content'] ?? ''); ?></textarea>
                     </div>
                     
                     <!-- Mission Paragraph 2 -->
@@ -201,7 +201,7 @@ try {
                                   style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; resize: vertical; transition: all 0.2s;"
                                   placeholder="We believe in holistic education..."
                                   onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
-                                  onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($about['mission_paragraph2'] ?? 'We believe in holistic education that balances academic rigor with character development, creativity, and social responsibility. Our dedicated faculty and state-of-the-art facilities create an environment where every student can thrive.'); ?></textarea>
+                                  onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'"><?php echo htmlspecialchars($about['mission_paragraph2'] ?? ''); ?></textarea>
                     </div>
                     
                     <!-- Mission Section Image -->
@@ -375,7 +375,7 @@ try {
                                id="why_choose_title"
                                class="form-input" 
                                style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
-                               value="<?php echo htmlspecialchars($whyChooseContent['title'] ?? 'Why Choose SJS'); ?>"
+                               value="<?php echo htmlspecialchars($whyChooseContent['title'] ?? ''); ?>"
                                placeholder="Why Choose SJS"
                                onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                                onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">

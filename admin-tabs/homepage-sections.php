@@ -81,7 +81,7 @@ try {
             </div>
             <div class="form-group">
                 <label class="form-label">Button Text</label>
-                <input type="text" name="button_text" class="form-input" value="<?php echo htmlspecialchars($academicsContent['button_text'] ?? 'Learn More About Our Curriculum'); ?>" placeholder="Learn More About Our Curriculum">
+                <input type="text" name="button_text" class="form-input" value="<?php echo htmlspecialchars($academicsContent['button_text'] ?? ''); ?>" placeholder="Learn More About Our Curriculum">
             </div>
             <button type="submit" class="btn btn-primary">💾 Save Academics Content</button>
         </form>
@@ -94,7 +94,7 @@ try {
             <input type="hidden" name="section_type" value="vision-mission">
             <div class="form-group">
                 <label class="form-label">Vision Title</label>
-                <input type="text" name="vision_title" class="form-input" value="<?php echo htmlspecialchars($visionMissionContent['vision_title'] ?? 'OUR VISION'); ?>">
+                <input type="text" name="vision_title" class="form-input" value="<?php echo htmlspecialchars($visionMissionContent['vision_title'] ?? ''); ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Vision Text</label>
@@ -106,7 +106,7 @@ try {
             </div>
             <div class="form-group">
                 <label class="form-label">Mission Title</label>
-                <input type="text" name="mission_title" class="form-input" value="<?php echo htmlspecialchars($visionMissionContent['mission_title'] ?? 'OUR MISSION'); ?>">
+                <input type="text" name="mission_title" class="form-input" value="<?php echo htmlspecialchars($visionMissionContent['mission_title'] ?? ''); ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Mission Text</label>
@@ -118,7 +118,7 @@ try {
             </div>
             <div class="form-group">
                 <label class="form-label">Core Values Title</label>
-                <input type="text" name="core_values_title" class="form-input" value="<?php echo htmlspecialchars($visionMissionContent['core_values_title'] ?? 'OUR CORE VALUES'); ?>">
+                <input type="text" name="core_values_title" class="form-input" value="<?php echo htmlspecialchars($visionMissionContent['core_values_title'] ?? ''); ?>">
             </div>
             <div class="form-group">
                 <label class="form-label">Core Values Icon (Emoji)</label>
@@ -169,7 +169,7 @@ try {
             <div class="form-group">
                 <label class="form-label">Section Title</label>
                 <input type="text" name="title" class="form-input" 
-                       value="<?php echo htmlspecialchars($whyChooseContent['title'] ?? 'Why Choose SJS'); ?>" 
+                       value="<?php echo htmlspecialchars($whyChooseContent['title'] ?? ''); ?>" 
                        placeholder="Why Choose SJS">
             </div>
             

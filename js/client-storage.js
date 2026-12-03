@@ -199,13 +199,13 @@ if (typeof window.ClientStorage === 'undefined') {
     about: {
         async get() {
             const data = ClientStorage.get(ClientStorage.KEYS.ABOUT_CONTENT, {
-                title: 'About SJS Academy',
+                title: '',
                 content: '',
                 image: '',
                 hero_image: '',
                 about_image_2: '',
-                hero_caption: 'Know Us Better',
-                mission_title: 'Our Mission',
+                hero_caption: '',
+                mission_title: '',
                 mission_content: '',
                 mission_paragraph2: '',
                 core_values: [],

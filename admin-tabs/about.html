@@ -336,17 +336,17 @@ async function loadAboutData() {
         const payload = response.ok ? await response.json() : {};
         aboutData = (payload && !payload.error && !Array.isArray(payload)) ? payload : {};
             
-            document.getElementById('about_hero_caption').value = aboutData.hero_caption || 'Know Us Better';
-            document.getElementById('about_title').value = aboutData.title || 'About SJS Academy';
+            document.getElementById('about_hero_caption').value = aboutData.hero_caption || '';
+            document.getElementById('about_title').value = aboutData.title || '';
             document.getElementById('about_content').value = aboutData.content || '';
             document.getElementById('about_hero_image').value = aboutData.hero_image || '';
             document.getElementById('about_image').value = aboutData.image || '';
             document.getElementById('about_image_2').value = aboutData.about_image_2 || '';
-            document.getElementById('mission_title').value = aboutData.mission_title || 'Our Mission';
+            document.getElementById('mission_title').value = aboutData.mission_title || '';
             document.getElementById('mission_content').value = aboutData.mission_content || '';
             document.getElementById('mission_paragraph2').value = aboutData.mission_paragraph2 || '';
             document.getElementById('vision_text').value = aboutData.vision_text || '';
-            document.getElementById('why_choose_title').value = aboutData.why_choose_title || 'Why Choose SJS';
+            document.getElementById('why_choose_title').value = aboutData.why_choose_title || '';
             document.getElementById('why_choose_image').value = aboutData.why_choose_image || '';
             
             updateImagePreview(aboutData.hero_image || '', 'heroImagePreview');

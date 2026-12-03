@@ -10,7 +10,7 @@ const HomepageLoader = {
         try {
             let fresh = window.__heroFast ? await window.__heroFast : null;
             if (!fresh || !Array.isArray(fresh.slides)) {
-                const response = await fetch('/api/public/hero-slides.php', { cache: 'no-store' });
+                const response = await fetch('/api/public/hero-slides.php');
                 fresh = response.ok ? await response.json() : null;
             }
             if (fresh && Array.isArray(fresh.slides)) {
@@ -41,7 +41,7 @@ const HomepageLoader = {
     fetchHomepage() {
         if (!this._homepagePromise) {
             const early = window.__pageData;
-            this._homepagePromise = early || fetch('/api/public/homepage-data.php?fresh=columns', { cache: 'no-store' })
+            this._homepagePromise = early || fetch('/api/public/homepage-data.php')
                 .then(response => response.ok ? response.json() : null)
                 .catch(() => null);
         }
@@ -61,7 +61,7 @@ const HomepageLoader = {
         const seen = {};
         (urls || []).forEach((url, index) => {
             const src = this.heroDisplayUrl(url);
-            if (!src || seen[src] || String(src).indexOf('data:') === 0 || index > 2) return;
+            if (!src || seen[src] || String(src).indexOf('data:') === 0 || index > 0) return;
             seen[src] = true;
             const link = document.createElement('link');
             link.rel = 'preload';
@@ -78,6 +78,7 @@ const HomepageLoader = {
         img.alt = '';
         img.decoding = 'async';
         img.fetchPriority = eager ? 'high' : 'auto';
+        img.loading = eager ? 'eager' : 'lazy';
         img.dataset.full = url;
         img.src = this.heroDisplayUrl(url);
         img.onerror = function () {
@@ -109,7 +110,7 @@ const HomepageLoader = {
                 slide_mode: data.slide_mode || 'marquee',
                 slide_direction: data.slide_direction || 'left',
                 slide_interval_ms: data.slide_interval_ms || 5000,
-                background_size: data.background_size || 'contain',
+                background_size: data.background_size || 'cover',
                 background_position: data.background_position || 'center',
                 image_scale: data.image_scale || 1,
                 headline: data.headline || '',
@@ -128,7 +129,7 @@ const HomepageLoader = {
         return savedSlides === freshSlides
             && Number(saved.image_scale || 1) === Number(fresh.image_scale || 1)
             && Number(saved.slide_interval_ms || 5000) === Number(fresh.slide_interval_ms || 5000)
-            && (saved.background_size || 'contain') === (fresh.background_size || 'contain')
+            && (saved.background_size || 'cover') === (fresh.background_size || 'cover')
             && (saved.background_position || 'center') === (fresh.background_position || 'center')
             && (saved.slide_direction || 'left') === (fresh.slide_direction || 'left')
             && (saved.slide_mode || 'marquee') === (fresh.slide_mode || 'marquee')
@@ -242,7 +243,7 @@ const HomepageLoader = {
         const slideDirection = data.slide_direction || 'left';
         const slideInterval = Math.min(20000, Math.max(250, parseInt(data.slide_interval_ms || 5000, 10) || 5000));
         const photoFit = {
-            size: data.background_size || 'contain',
+            size: data.background_size || 'cover',
             position: data.background_position || 'center',
             scale: parseFloat(data.image_scale || 1) || 1
         };
@@ -317,7 +318,7 @@ const HomepageLoader = {
     slideWidth(container, item) {
         const frameW = Math.max(container.clientWidth || 0, 1);
         const frameH = Math.max(container.clientHeight || 0, 1);
-        const fit = container.dataset.backgroundSize || 'contain';
+        const fit = container.dataset.backgroundSize || 'cover';
         const img = item.querySelector('img');
         if (fit === 'contain' && img && img.naturalWidth > 0 && img.naturalHeight > 0) {
             return Math.max(1, Math.round(frameH * img.naturalWidth / img.naturalHeight));
@@ -511,7 +512,7 @@ const HomepageLoader = {
                                   loading="lazy"
                                   decoding="async"
                                   onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'three-column-placeholder\\'><span>🖼️</span><p>Image not found</p></div>';"
-                                  style="width: 100%; height: 100%; object-fit: cover;">` :
+                                  style="width:100%;height:100%;object-fit:cover;object-position:center center;">` :
                             `<div class="three-column-placeholder">
                                 <span>🖼️</span>
                                 <p>No image set</p>
