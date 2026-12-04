@@ -240,7 +240,8 @@
 
         function staffInitials(name) {
             const parts = String(name || '').replace(/\./g, '').split(/\s+/).filter(Boolean)
-                .filter(function (word) { return !/^(dr|mr|mrs|ms|prof)$/i.test(word); });
+                .map(function (word) { return word.replace(/^[^A-Za-z]+/, ''); })
+                .filter(function (word) { return word && !/^(dr|mr|mrs|ms|prof)$/i.test(word); });
             if (!parts.length) return '?';
             if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
             const second = (parts.length > 2 && parts[0].toLowerCase() !== 'stallion') ? parts[1] : parts[parts.length - 1];
@@ -256,26 +257,32 @@
         }
 
         function mergeStaff(fromDatabase, directory) {
-            const byName = {};
-            const source = directory && directory.length ? directory : staffDirectory;
-            source.forEach(function (person) {
-                byName[staffKey(person.name)] = Object.assign({}, person);
+            const usingDirectory = Array.isArray(directory) && directory.length;
+            const source = usingDirectory ? directory : staffDirectory;
+            const people = source.map(function (person) { return Object.assign({}, person); });
+            const nameCounts = {};
+            people.forEach(function (person) {
+                const key = staffKey(person.name);
+                if (!key) return;
+                nameCounts[key] = (nameCounts[key] || 0) + 1;
             });
             (fromDatabase || []).forEach(function (person) {
                 const key = staffKey(person.name);
                 if (!key || key === 'katera') return;
-                if (byName[key]) {
-                    byName[key] = Object.assign({}, byName[key], {
-                        position: person.position || byName[key].position,
-                        bio: person.bio || byName[key].bio,
-                        image: person.image || byName[key].image,
-                        department: person.department || byName[key].department
-                    });
-                } else {
-                    byName[key] = person;
+                if (nameCounts[key] === 1) {
+                    const match = people.find(function (item) { return staffKey(item.name) === key; });
+                    if (!match) return;
+                    match.position = person.position || match.position;
+                    match.bio = person.bio || match.bio;
+                    match.image = person.image || match.image;
+                    match.department = person.department || match.department;
+                    return;
                 }
+                if (nameCounts[key]) return;
+                people.push(person);
+                nameCounts[key] = 1;
             });
-            return Object.keys(byName).map(function (key) { return byName[key]; });
+            return people;
         }
 
         function staffAvatar(person) {
