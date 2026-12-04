@@ -13,8 +13,7 @@ const HomepageLoader = {
                 const response = await fetch('/api/public/hero-slides.php');
                 fresh = response.ok ? await response.json() : null;
             }
-            if (fresh && Array.isArray(fresh.slides)) {
-                if (!fresh.slides.length) fresh.background_image = '';
+            if (fresh && Array.isArray(fresh.slides) && fresh.slides.length) {
                 this.renderHero(fresh);
                 this.writeHeroCache(fresh);
                 return;
@@ -274,7 +273,7 @@ const HomepageLoader = {
                 duplicatedSlides.forEach((slide, index) => {
                     const slideItem = document.createElement('div');
                     slideItem.className = 'hero-slide-item';
-                    slideItem.appendChild(this.photoElement(slide, index < uniqueSlides.length, photoFit));
+                    slideItem.appendChild(this.photoElement(slide, index < 2, photoFit));
                     marqueeDiv.appendChild(slideItem);
                 });
                 sliderContainer.appendChild(marqueeDiv);

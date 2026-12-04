@@ -138,6 +138,13 @@
     }
 
     function pullBranding() {
+        try {
+            var saved = JSON.parse(sessionStorage.getItem('sjs_header_json') || 'null');
+            if (saved && saved.d && saved.d.data && saved.d.data.branding && Date.now() - saved.t < 300000) {
+                useBranding(saved.d.data.branding);
+                return;
+            }
+        } catch (e) {}
         fetch('/api/public/header-data.php', { credentials: 'same-origin' })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (result) {
@@ -153,7 +160,7 @@
     if (!/admin\.html|login\.html|admin\.php|login\.php/i.test(location.pathname || '')) {
         if (!document.querySelector('script[src*="festive-animations.js"]')) {
             var festiveScript = document.createElement('script');
-            festiveScript.src = '/js/festive-animations.js?v=20261204snow';
+            festiveScript.src = '/js/festive-animations.js?v=20261204fast';
             festiveScript.defer = true;
             document.head.appendChild(festiveScript);
         }

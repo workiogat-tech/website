@@ -60,7 +60,7 @@ try {
 }
 
 header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-cache');
+header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
 echo $html;
 
 function embedPageImages($db, $html, $page) {

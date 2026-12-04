@@ -23,6 +23,17 @@
                 </label>
             </div>
 
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: white; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <div>
+                    <label style="font-size: 18px; font-weight: 600; color: #111827; display: block; margin-bottom: 5px;">Fireworks</label>
+                    <p style="font-size: 14px; color: #6b7280; margin: 0;">Rockets rise from the bottom of the page and burst in the sky. Turn this on, save, then refresh the site.</p>
+                </div>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="enableFireworks" onchange="updatePreview();">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
             <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
                     <label style="font-size: 16px; font-weight: 600; color: #111827;">Opacity</label>
@@ -144,7 +155,23 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         { name: 'Purple', value: '#9370DB' },
         { name: 'Pink', value: '#FF69B4' },
         { name: 'Green', value: '#90EE90' },
-        { name: 'Yellow', value: '#FFD700' }
+        { name: 'Yellow', value: '#FFD700' },
+        { name: 'Red', value: '#E53935' },
+        { name: 'Orange', value: '#FF6D00' },
+        { name: 'Gold', value: '#C9A227' },
+        { name: 'Silver', value: '#B0B7C3' },
+        { name: 'Magenta', value: '#E040FB' },
+        { name: 'Lime', value: '#76FF03' },
+        { name: 'Royal Blue', value: '#2962FF' },
+        { name: 'Coral', value: '#FF6F61' },
+        { name: 'Rose', value: '#F06292' },
+        { name: 'Teal', value: '#009688' },
+        { name: 'Indigo', value: '#3949AB' },
+        { name: 'Amber', value: '#FFB300' },
+        { name: 'Crimson', value: '#C2185B' },
+        { name: 'Peach', value: '#FFAB91' },
+        { name: 'Mint', value: '#69F0AE' },
+        { name: 'Violet', value: '#7C4DFF' }
     ];
     var selectedColors = [];
 
@@ -200,13 +227,31 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         });
     }
 
+    function unpackColors(value) {
+        var raw = value;
+        var fireworks = false;
+        if (typeof raw === 'string' && raw.trim()) {
+            try { raw = JSON.parse(raw); } catch (e) { raw = []; }
+        }
+        if (raw && !Array.isArray(raw) && typeof raw === 'object') {
+            fireworks = raw.fireworks == 1 || raw.fireworks === true || raw.fireworks === '1';
+            raw = raw.palette || raw.colors || [];
+        }
+        return {
+            colors: Array.isArray(raw) ? raw.filter(Boolean) : [],
+            fireworks: fireworks
+        };
+    }
+
     window.updatePreview = function() {
         var enabled = document.getElementById('enableAnimations').checked;
+        var fireworks = document.getElementById('enableFireworks').checked;
         var statusDiv = document.getElementById('previewStatus');
         if (!statusDiv) return;
         if (enabled) {
+            var extra = fireworks ? ' Snow and fireworks are on.' : ' Snow is on.';
             statusDiv.style.borderLeftColor = '#22c55e';
-            statusDiv.querySelector('p').innerHTML = '<span style="color: #22c55e;">●</span> Animations are currently <strong>active</strong> across all pages';
+            statusDiv.querySelector('p').innerHTML = '<span style="color: #22c55e;">●</span> Animations are currently <strong>active</strong> across all pages.' + extra;
         } else {
             statusDiv.style.borderLeftColor = '#ef4444';
             statusDiv.querySelector('p').innerHTML = '<span style="color: #ef4444;">●</span> Animations are currently <strong>inactive</strong>';
@@ -253,7 +298,10 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         document.getElementById('intensityValue').textContent = intensity + '%';
         document.getElementById('intensityInput').value = (intensity / 100).toFixed(2);
 
-        selectedColors = parseColors(festive.colors);
+        var packed = unpackColors(festive.colors);
+        selectedColors = packed.colors;
+        if (festive.fireworks == 1 || festive.fireworks === true || festive.fireworks === '1') packed.fireworks = true;
+        document.getElementById('enableFireworks').checked = packed.fireworks;
         renderColorOptions();
         updatePreview();
     }
@@ -284,7 +332,10 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
             speed: document.getElementById('speedSlider').value,
             size: document.getElementById('sizeSlider').value,
             intensity: document.getElementById('intensityInput').value,
-            colors: selectedColors
+            colors: {
+                palette: selectedColors,
+                fireworks: document.getElementById('enableFireworks').checked ? 1 : 0
+            }
         };
 
         fetch(form.action, {

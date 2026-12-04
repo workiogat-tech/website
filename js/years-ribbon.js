@@ -67,10 +67,24 @@
     }
 
     function start() {
+        try {
+            var saved = JSON.parse(sessionStorage.getItem('sjs_ribbon_json') || 'null');
+            if (saved && saved.t && saved.d && Date.now() - saved.t < 300000) {
+                paintFrom(saved.d);
+                return;
+            }
+        } catch (e) {}
         fetch('api/content/teachers-settings.php', { credentials: 'same-origin' })
             .then(function (response) { return response.ok ? response.json() : null; })
             .then(function (data) {
                 if (!data) return;
+                try { sessionStorage.setItem('sjs_ribbon_json', JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+                paintFrom(data);
+            })
+            .catch(function () {});
+    }
+
+    function paintFrom(data) {
                 var style = data.staff_style || {};
                 if (typeof style === 'string' && style.trim()) {
                     try { style = JSON.parse(style); } catch (error) { style = {}; }
@@ -78,8 +92,6 @@
                 if (!style || typeof style !== 'object') style = {};
                 if (chosenPages(style).indexOf(pageName()) === -1) return;
                 paint(style);
-            })
-            .catch(function () {});
     }
 
     if (document.body) start();

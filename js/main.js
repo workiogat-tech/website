@@ -381,13 +381,10 @@ window.refreshScrollReveal = function () {
                 window.__revealObserver.unobserve(entry.target);
             });
         }, { threshold: 0.05, rootMargin: '0px 0px -24px 0px' });
-        const main = document.querySelector('main');
-        if (main && window.MutationObserver) {
-            let timer = 0;
-            new MutationObserver(function () {
-                clearTimeout(timer);
-                timer = setTimeout(window.refreshScrollReveal, 400);
-            }).observe(main, { childList: true, subtree: true });
+        if (!window.__revealLater) {
+            window.__revealLater = true;
+            setTimeout(window.refreshScrollReveal, 900);
+            setTimeout(window.refreshScrollReveal, 2200);
         }
     }
     nodes.forEach(function (pair) {
@@ -474,8 +471,23 @@ function applySavedAppearance() {
     }
 
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    fetch('/api/content/website-colors.php', { credentials: 'same-origin' })
-        .then(function (response) { return response.ok ? response.json() : null; })
+    function readApiCache(key) {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+            if (saved && saved.t && saved.d && Date.now() - saved.t < 300000) return saved.d;
+        } catch (e) {}
+        return null;
+    }
+    function writeApiCache(key, data) {
+        try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+    }
+    const cachedColors = readApiCache('sjs_colors_json');
+    const colorRequest = cachedColors
+        ? Promise.resolve(cachedColors)
+        : fetch('/api/content/website-colors.php', { credentials: 'same-origin' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (payload) { if (payload) writeApiCache('sjs_colors_json', payload); return payload; });
+    colorRequest
         .then(function (payload) {
             const rows = payload && Array.isArray(payload.data) ? payload.data : (Array.isArray(payload) ? payload : []);
             const byName = {};
@@ -549,8 +561,13 @@ function applySavedAppearance() {
         })
         .catch(function () {});
 
-    fetch('/api/content/button-settings.php', { credentials: 'same-origin' })
-        .then(function (response) { return response.ok ? response.json() : null; })
+    const cachedButtons = readApiCache('sjs_buttons_json');
+    const buttonRequest = cachedButtons
+        ? Promise.resolve(cachedButtons)
+        : fetch('/api/content/button-settings.php', { credentials: 'same-origin' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (payload) { if (payload) writeApiCache('sjs_buttons_json', payload); return payload; });
+    buttonRequest
         .then(function (payload) {
             const settings = payload && payload.settings;
             if (!settings || !settings.primary_button_color) return;

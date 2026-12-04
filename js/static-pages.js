@@ -543,11 +543,7 @@ const StaticPages = {
                     const saved = sessionStorage.getItem(key);
                     if (saved) {
                         const parsed = JSON.parse(saved);
-                        if (parsed && parsed.t && Date.now() - parsed.t < 60000) {
-                            fetch(url).then((r) => r.ok ? r.json() : null).then((fresh) => {
-                                if (!fresh) return;
-                                try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: fresh })); } catch (e) {}
-                            }).catch(() => {});
+                        if (parsed && parsed.t && Date.now() - parsed.t < 300000) {
                             return Promise.resolve(parsed.d);
                         }
                     }
