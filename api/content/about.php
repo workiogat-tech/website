@@ -164,7 +164,7 @@ if ($method === 'GET') {
                 $values[] = $statisticsJson;
             } elseif ($key !== 'id' && $key !== 'is_active' && in_array($key, $allowedFields)) {
                 $fields[] = $key;
-                $values[] = ($value === '' || $value === null) ? null : $value;
+                $values[] = ($value === null) ? '' : $value;
             }
         }
         

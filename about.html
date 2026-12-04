@@ -105,9 +105,9 @@
             
             if (data.aboutContent) {
                 const hero = document.getElementById('page-hero');
-                if (hero && data.aboutContent.hero_caption) {
+                if (hero) {
                     const caption = hero.querySelector('.page-hero-caption');
-                    if (caption) caption.textContent = data.aboutContent.hero_caption;
+                    if (caption) caption.textContent = String(data.aboutContent.hero_caption || '').trim();
                 }
                 if (hero && data.aboutContent.title) {
                     const title = hero.querySelector('.page-hero-title');

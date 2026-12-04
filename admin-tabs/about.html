@@ -16,10 +16,10 @@
                                class="form-input" 
                                style="width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s;"
                                value=""
-                               placeholder="Know Us Better"
+                               placeholder="Leave blank to hide this line"
                                onfocus="this.style.borderColor='#9333ea'; this.style.boxShadow='0 0 0 3px rgba(147, 51, 234, 0.1)'"
                                onblur="this.style.borderColor='#d1d5db'; this.style.boxShadow='none'">
-                        <small style="color: #6b7280; display: block; margin-top: 5px;">This appears as the caption above the title in the hero section</small>
+                        <small style="color: #6b7280; display: block; margin-top: 5px;">This is the small line above the title. Clear it and save, and that line is removed. The gray hint is not the saved text.</small>
                     </div>
                     
                     <!-- Section Title -->
@@ -336,7 +336,7 @@ async function loadAboutData() {
         const payload = response.ok ? await response.json() : {};
         aboutData = (payload && !payload.error && !Array.isArray(payload)) ? payload : {};
             
-            document.getElementById('about_hero_caption').value = aboutData.hero_caption || '';
+            document.getElementById('about_hero_caption').value = String(aboutData.hero_caption || '').trim();
             document.getElementById('about_title').value = aboutData.title || '';
             document.getElementById('about_content').value = aboutData.content || '';
             document.getElementById('about_hero_image').value = aboutData.hero_image || '';
