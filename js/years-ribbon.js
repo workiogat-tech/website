@@ -31,7 +31,7 @@
         if (document.getElementById('years-ribbon-css')) return;
         var style = document.createElement('style');
         style.id = 'years-ribbon-css';
-        style.textContent = '.years-ribbon{position:fixed;top:148px;right:0;width:150px;height:150px;overflow:hidden;pointer-events:none;z-index:40}.years-ribbon span{position:absolute;display:block;width:210px;right:-48px;top:32px;padding:8px 0;text-align:center;transform:rotate(45deg);background:var(--ribbon-bg,#e8b423);color:var(--ribbon-color,#1a2744);font-family:var(--ribbon-font,Inter,sans-serif);font-size:var(--ribbon-size,13px);font-weight:var(--ribbon-weight,800);letter-spacing:.14em;line-height:1.15;text-transform:uppercase;box-shadow:0 4px 10px rgba(15,23,42,.18)}.years-ribbon.is-left{right:auto;left:0}.years-ribbon.is-left span{right:auto;left:-48px;transform:rotate(-45deg)}@media (max-width:680px){.years-ribbon{top:76px;width:124px;height:124px}}';
+        style.textContent = '.years-ribbon{position:absolute;top:148px;right:0;width:150px;height:150px;overflow:hidden;pointer-events:none;z-index:40;opacity:1;transition:opacity .4s ease}.years-ribbon.is-gone{opacity:0}.years-ribbon span{position:absolute;display:block;width:210px;right:-48px;top:32px;padding:8px 0;text-align:center;transform:rotate(45deg);background:var(--ribbon-bg,#e8b423);color:var(--ribbon-color,#1a2744);font-family:var(--ribbon-font,Inter,sans-serif);font-size:var(--ribbon-size,13px);font-weight:var(--ribbon-weight,800);letter-spacing:.14em;line-height:1.15;text-transform:uppercase;box-shadow:0 4px 10px rgba(15,23,42,.18)}.years-ribbon.is-left{right:auto;left:0}.years-ribbon.is-left span{right:auto;left:-48px;transform:rotate(-45deg)}@media (max-width:680px){.years-ribbon{top:76px;width:124px;height:124px}}';
         document.head.appendChild(style);
     }
 
@@ -47,6 +47,12 @@
         label.textContent = text;
         ribbon.appendChild(label);
         document.body.appendChild(ribbon);
+        window.setTimeout(function () {
+            ribbon.classList.add('is-gone');
+            window.setTimeout(function () {
+                if (ribbon.parentNode) ribbon.parentNode.removeChild(ribbon);
+            }, 400);
+        }, 3000);
         var root = document.documentElement;
         var background = color(style.ribbon_bg);
         var ink = color(style.ribbon_color);
