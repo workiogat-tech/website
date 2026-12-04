@@ -320,7 +320,7 @@ const StaticPages = {
         const officeTitle = details.office_heading || 'Head Office';
         const contactTitle = details.contact_heading || 'Contact Us';
         const linksTitle = details.links_heading || 'Quick Links';
-        const connectTitle = details.connect_heading || 'Connect With Us';
+        const connectTitle = details.connect_heading || 'Social Media';
         const hoursRows = (Array.isArray(this.hours) && this.hours.length) ? this.hours : [];
         const hoursHtml = hoursRows.map(row => {
             const day = row.day_range || row.day || row.category || '';
@@ -329,6 +329,7 @@ const StaticPages = {
             return `<li><span class="hours-day">${esc(day)}</span><span class="hours-time">${esc(time)}</span></li>`;
         }).join('');
         let social = Array.isArray(this.socialMedia) ? this.socialMedia.slice() : [];
+        social = social.filter(item => item && item.is_active !== 0 && item.is_active !== '0' && item.is_active !== false);
         if (!social.length && this.footerContent && this.footerContent.social_links) {
             try {
                 const extra = typeof this.footerContent.social_links === 'string'
@@ -337,7 +338,24 @@ const StaticPages = {
                 if (Array.isArray(extra)) social = extra;
             } catch (e) {}
         }
-        const socialHtml = social.map(item => this.socialButton(item)).join('');
+        if (!social.length) {
+            social = [
+                { platform: 'Facebook' },
+                { platform: 'Instagram' },
+                { platform: 'YouTube' },
+                { platform: 'X' }
+            ];
+        }
+        const socialHtml = social.map(item => {
+            const name = String((item && (item.platform || item.name || item.label)) || 'Social').trim();
+            const rawUrl = String((item && (item.url || item.link || item.href)) || '').trim();
+            const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
+            if (!name) return '';
+            if (url) {
+                return `<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a></li>`;
+            }
+            return `<li><span class="footer-social-row">${esc(name)}</span></li>`;
+        }).join('');
         const addressHtml = esc(campusAddress).replace(/\n/g, '<br>');
         const phoneLinks = phones.map(phone => `<a href="tel:${esc(phone.replace(/\s/g, ''))}">${esc(phone)}</a>`).join('');
         const emailLinks = emails.map(email => `<a href="mailto:${esc(email)}">${esc(email)}</a>`).join('');
@@ -360,7 +378,6 @@ const StaticPages = {
                                 </a>
                                 ${tagline ? `<p class="footer-tagline">${esc(tagline)}</p>` : ''}
                                 ${about ? `<p class="footer-about">${esc(about)}</p>` : ''}
-                                ${socialHtml ? `<p class="footer-connect-label">${esc(connectTitle)}</p><div class="footer-social" aria-label="${esc(connectTitle)}">${socialHtml}</div>` : ''}
                             </div>
                             ${(campusAddress || poBox || hoursHtml) ? `<div class="footer-column footer-panel">
                                 <h4>${esc(officeTitle)}</h4>
@@ -375,6 +392,10 @@ const StaticPages = {
                                 <h4>${esc(contactTitle)}</h4>
                                 <div class="footer-contact-groups">${contactGroups}</div>
                             </div>` : ''}
+                            <div class="footer-column footer-panel">
+                                <h4>${esc(connectTitle)}</h4>
+                                <ul class="footer-links footer-explore" aria-label="${esc(connectTitle)}">${socialHtml}</ul>
+                            </div>
                             <div class="footer-column footer-panel">
                                 <h4>${esc(linksTitle)}</h4>
                                 <ul class="footer-links footer-explore">${linkHtml}</ul>

@@ -79,7 +79,7 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label">Social title</label>
-                    <input type="text" class="form-input" id="footer_connect_heading" value="Connect With Us">
+                    <input type="text" class="form-input" id="footer_connect_heading" value="Social Media">
                 </div>
             </div>
             <button type="submit" class="btn btn-primary">💾 Save Changes</button>
@@ -115,7 +115,7 @@
     
     <!-- Social Media Section -->
     <div id="footer-social-section" class="footer-section-content" style="display: none;">
-        <p style="margin-bottom: 20px; color: #666;">Manage social media links in the <a href="?tab=social-media" style="color: #2563eb; text-decoration: underline;">Social Media</a> tab. They appear under the school name in the footer.</p>
+        <p style="margin-bottom: 20px; color: #666;">The footer has a Social Media card beside Quick Links. Add each handle in the <a href="?tab=social-media" style="color: #2563eb; text-decoration: underline;">Social Media</a> tab. The platform name is the line people see, and the URL is where that line opens. The card title can be changed with <strong>Social title</strong> under Basic Content.</p>
     </div>
 </div>
 
@@ -248,7 +248,7 @@ function prepareFooterDetails(event, form) {
         emails: footerDetailValue('footer_emails'),
         whatsapp: footerDetailValue('footer_whatsapp'),
         links_heading: footerDetailValue('footer_links_heading') || 'Quick Links',
-        connect_heading: footerDetailValue('footer_connect_heading') || 'Connect With Us'
+        connect_heading: footerDetailValue('footer_connect_heading') || 'Social Media'
     };
     document.getElementById('footer_details_json').value = JSON.stringify(details);
     return handleAdminFormSubmit(event, form);
