@@ -20,14 +20,68 @@
     
     <!-- Basic Content Section -->
     <div id="footer-basic-section" class="footer-section-content">
-        <form method="POST" action="api/content/footer.php" id="footerForm" onsubmit="return handleAdminFormSubmit(event, this);">
+        <form method="POST" action="api/content/footer.php" id="footerForm" onsubmit="return prepareFooterDetails(event, this);">
+            <input type="hidden" name="footer_details" id="footer_details_json" value="">
             <div class="form-group">
                 <label class="form-label">Copyright Text</label>
                 <input type="text" name="copyright_text" class="form-input" id="copyright_text"
                        placeholder="© ZION SCHOOLS. All rights reserved.">
                 <p style="font-size: 12px; color: #6b7280; margin: 8px 0 0;">This is the white text in the dark maroon bar at the very bottom of every page.</p>
             </div>
-            
+            <div class="form-group">
+                <label class="form-label">Credit line</label>
+                <input type="text" class="form-input" id="footer_credit" placeholder="Designed and Maintained by …">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Short description</label>
+                <textarea class="form-input" id="footer_about" rows="3" placeholder="A short note under the school name."></textarea>
+            </div>
+            <h3 style="margin: 22px 0 12px; font-size: 18px;">Head office</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Section title</label>
+                    <input type="text" class="form-input" id="footer_office_heading" value="Head Office">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Campus name</label>
+                    <input type="text" class="form-input" id="footer_campus_name" placeholder="Main campus">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Campus address</label>
+                <textarea class="form-input" id="footer_campus_address" rows="3" placeholder="One line per part of the address"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">P.O. Box</label>
+                <input type="text" class="form-input" id="footer_po_box" placeholder="P.O. Box 0000, Kampala">
+            </div>
+            <h3 style="margin: 22px 0 12px; font-size: 18px;">Contact block</h3>
+            <div class="form-group">
+                <label class="form-label">Section title</label>
+                <input type="text" class="form-input" id="footer_contact_heading" value="Contact Us">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone numbers</label>
+                <textarea class="form-input" id="footer_phones" rows="3" placeholder="One number per line"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email addresses</label>
+                <textarea class="form-input" id="footer_emails" rows="3" placeholder="One email per line"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">WhatsApp number</label>
+                <input type="text" class="form-input" id="footer_whatsapp" placeholder="+256 700 000000">
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                <div class="form-group">
+                    <label class="form-label">Links title</label>
+                    <input type="text" class="form-input" id="footer_links_heading" value="Quick Links">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Social title</label>
+                    <input type="text" class="form-input" id="footer_connect_heading" value="Connect With Us">
+                </div>
+            </div>
             <button type="submit" class="btn btn-primary">💾 Save Changes</button>
         </form>
     </div>
@@ -134,6 +188,7 @@ async function loadFooterData() {
                 footerData = footer;
                 const copyright = document.getElementById('copyright_text');
                 if (copyright) copyright.value = footer.copyright_text || '';
+                applyFooterDetails(footer.footer_details);
             }
         }
         if (linksResponse.ok) {
@@ -149,6 +204,54 @@ async function loadFooterData() {
     } catch (error) {
         console.error('Error loading footer data:', error);
     }
+}
+
+function footerDetailValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+}
+
+function applyFooterDetails(raw) {
+    let data = raw;
+    if (typeof data === 'string' && data.trim()) {
+        try { data = JSON.parse(data); } catch (error) { data = {}; }
+    }
+    if (!data || typeof data !== 'object') data = {};
+    const set = function (id, value) {
+        const el = document.getElementById(id);
+        if (el && value) el.value = value;
+    };
+    set('footer_credit', data.credit);
+    set('footer_about', data.about);
+    set('footer_office_heading', data.office_heading);
+    set('footer_campus_name', data.campus_name);
+    set('footer_campus_address', data.campus_address);
+    set('footer_po_box', data.po_box);
+    set('footer_contact_heading', data.contact_heading);
+    set('footer_phones', data.phones);
+    set('footer_emails', data.emails);
+    set('footer_whatsapp', data.whatsapp);
+    set('footer_links_heading', data.links_heading);
+    set('footer_connect_heading', data.connect_heading);
+}
+
+function prepareFooterDetails(event, form) {
+    const details = {
+        credit: footerDetailValue('footer_credit'),
+        about: footerDetailValue('footer_about'),
+        office_heading: footerDetailValue('footer_office_heading') || 'Head Office',
+        campus_name: footerDetailValue('footer_campus_name'),
+        campus_address: footerDetailValue('footer_campus_address'),
+        po_box: footerDetailValue('footer_po_box'),
+        contact_heading: footerDetailValue('footer_contact_heading') || 'Contact Us',
+        phones: footerDetailValue('footer_phones'),
+        emails: footerDetailValue('footer_emails'),
+        whatsapp: footerDetailValue('footer_whatsapp'),
+        links_heading: footerDetailValue('footer_links_heading') || 'Quick Links',
+        connect_heading: footerDetailValue('footer_connect_heading') || 'Connect With Us'
+    };
+    document.getElementById('footer_details_json').value = JSON.stringify(details);
+    return handleAdminFormSubmit(event, form);
 }
 
 function showFooterSection(section, btn) {
