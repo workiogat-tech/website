@@ -8296,10 +8296,18 @@ main .content-loaded {
     font-size: 15px;
 }
 
+.site-footer a,
+.site-footer a:link,
+.site-footer a:visited,
+.site-footer a:hover,
+.site-footer a:active {
+    color: #fff !important;
+}
+
 .site-footer .footer-campus p,
 .site-footer .footer-campus a {
     margin: 0;
-    color: rgba(255, 255, 255, 0.86);
+    color: rgba(255, 255, 255, 0.92) !important;
     font-size: 14px;
     line-height: 1.5;
     text-decoration: none;
@@ -8356,9 +8364,11 @@ main .content-loaded {
     text-transform: uppercase;
 }
 
-.site-footer .footer-contact-group a {
+.site-footer .footer-contact-group a,
+.site-footer .footer-contact-group a:link,
+.site-footer .footer-contact-group a:visited {
     display: block;
-    color: #fff;
+    color: #fff !important;
     font-size: 14px;
     line-height: 1.45;
     text-decoration: none;
@@ -8408,8 +8418,10 @@ main .content-loaded {
     margin-bottom: 0 !important;
 }
 
-.site-footer .footer-links a {
-    color: rgba(255, 255, 255, 0.92);
+.site-footer .footer-links a,
+.site-footer .footer-links a:link,
+.site-footer .footer-links a:visited {
+    color: #fff !important;
     text-decoration: none;
 }
 

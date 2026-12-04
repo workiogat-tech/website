@@ -310,7 +310,7 @@ const StaticPages = {
         const schoolName = branding.school_name || '';
         const tagline = branding.tagline || '';
         const about = details.about || '';
-        const campusName = details.campus_name || 'Main campus';
+        const campusName = details.campus_name || (contact.address ? 'Main campus' : '');
         const campusAddress = details.campus_address || contact.address || '';
         const poBox = details.po_box || '';
         const phones = this.footerLines(details.phones || contact.phone || '');
@@ -347,7 +347,6 @@ const StaticPages = {
             emailLinks ? `<div class="footer-contact-group"><span class="footer-contact-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg></span><div><span class="footer-kicker">Email us</span>${emailLinks}</div></div>` : '',
             whatsapp ? `<div class="footer-contact-group"><span class="footer-contact-mark is-whatsapp" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.7 15l-1 3.8 3.9-1A10 10 0 1 0 12 2zm5.7 14.1c-.2.7-1.3 1.2-2.1 1.4-.6.1-1.3.2-3.8-.8-3.2-1.3-5.3-4.5-5.4-4.7-.2-.2-1.4-1.9-1.4-3.6s.9-2.5 1.2-2.8c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.3.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1.9.8 1.7 1.1 2 .1.2-.2.5-.6.8-.4l1.7.8c.3.1.4.2.5.4 0 .4-.2 1.3-.8 1.9z"/></svg></span><div><span class="footer-kicker">WhatsApp us</span><a href="https://wa.me/${esc(whatsappDigits.replace('+', ''))}" target="_blank" rel="noopener noreferrer">${esc(whatsapp)}</a></div></div>` : ''
         ].join('');
-        const contactBody = contactGroups || `<div class="footer-contact-group"><span class="footer-contact-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><div><span class="footer-kicker">Visit</span><a href="contact.html">Contact the school</a></div></div>`;
 
         return `
             <footer class="site-footer">
@@ -363,19 +362,19 @@ const StaticPages = {
                                 ${about ? `<p class="footer-about">${esc(about)}</p>` : ''}
                                 ${socialHtml ? `<p class="footer-connect-label">${esc(connectTitle)}</p><div class="footer-social" aria-label="${esc(connectTitle)}">${socialHtml}</div>` : ''}
                             </div>
-                            <div class="footer-column footer-panel">
+                            ${(campusAddress || poBox || hoursHtml) ? `<div class="footer-column footer-panel">
                                 <h4>${esc(officeTitle)}</h4>
-                                <div class="footer-campus">
-                                    <strong>${esc(campusName)}</strong>
-                                    ${campusAddress ? `<p>${addressHtml}</p>` : `<p><a href="contact.html">Get directions</a></p>`}
-                                </div>
+                                ${(campusName || campusAddress) ? `<div class="footer-campus">
+                                    ${campusName ? `<strong>${esc(campusName)}</strong>` : ''}
+                                    ${campusAddress ? `<p>${addressHtml}</p>` : ''}
+                                </div>` : ''}
                                 ${poBox ? `<p class="footer-pobox">${esc(poBox)}</p>` : ''}
                                 ${hoursHtml ? `<ul class="footer-links footer-hours">${hoursHtml}</ul>` : ''}
-                            </div>
-                            <div class="footer-column footer-panel">
+                            </div>` : ''}
+                            ${contactGroups ? `<div class="footer-column footer-panel">
                                 <h4>${esc(contactTitle)}</h4>
-                                <div class="footer-contact-groups">${contactBody}</div>
-                            </div>
+                                <div class="footer-contact-groups">${contactGroups}</div>
+                            </div>` : ''}
                             <div class="footer-column footer-panel">
                                 <h4>${esc(linksTitle)}</h4>
                                 <ul class="footer-links footer-explore">${linkHtml}</ul>
