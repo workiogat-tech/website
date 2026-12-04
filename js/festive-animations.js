@@ -86,6 +86,17 @@
         document.body.appendChild(animationContainer);
     }
     
+    function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+    }
+
+    function targetCount(settings) {
+        const area = Math.max(window.innerWidth * window.innerHeight, 320 * 480);
+        const full = Math.round(area / 22000);
+        const intensity = clamp(num(settings.intensity, 1), 0, 1);
+        return Math.max(2, Math.round(full * intensity));
+    }
+
     // Start animations
     function startAnimations() {
         if (!currentSettings || !currentSettings.enabled) {
@@ -94,63 +105,64 @@
         
         createContainer();
         clearInterval(animationInterval);
+        animationContainer.innerHTML = '';
         
         const settings = currentSettings;
         const colors = settings.colors && settings.colors.length > 0 ? settings.colors : ['#FFFFFF'];
+        const count = targetCount(settings);
         
-        // Calculate number of snowflakes based on intensity and screen size
-        const baseDensity = (window.innerWidth * window.innerHeight) / 15000;
-        const count = Math.max(1, Math.floor(baseDensity * settings.intensity));
-        
-        // Create initial snowflakes
         for (let i = 0; i < count; i++) {
-            createSnowflake(settings, colors);
+            createSnowflake(settings, colors, true);
         }
         
-        // Create new snowflakes periodically
-        animationInterval = setInterval(() => {
-            if (animationContainer && currentSettings && currentSettings.enabled) {
-                createSnowflake(settings, colors);
+        animationInterval = setInterval(function () {
+            if (!animationContainer || !currentSettings || !currentSettings.enabled) return;
+            const goal = targetCount(currentSettings);
+            while (animationContainer.childElementCount < goal) {
+                createSnowflake(currentSettings, colors, false);
             }
-        }, 1000 / settings.speed);
+            while (animationContainer.childElementCount > goal) {
+                animationContainer.removeChild(animationContainer.lastChild);
+            }
+        }, 700);
     }
     
     // Create a single snowflake
-    function createSnowflake(settings, colors) {
+    function createSnowflake(settings, colors, spread) {
         if (!animationContainer) {
             return;
         }
         
         const snowflake = document.createElement('div');
-        snowflake.innerHTML = '❄';
+        snowflake.textContent = '❄';
         
         const color = colors[Math.floor(Math.random() * colors.length)];
-        const baseSize = (Math.random() * 8 + 4) * settings.size;
-        const left = Math.random() * 100;
-        const duration = (Math.random() * 3 + 2) * (2 / settings.speed);
-        const delay = Math.random() * 5;
+        const size = clamp(num(settings.size, 1), 0.5, 2);
+        const speed = clamp(num(settings.speed, 1), 0.5, 2);
+        const opacity = clamp(num(settings.opacity, 1), 0, 1);
+        const px = Math.round((28 + Math.random() * 20) * size);
+        const duration = (9 + Math.random() * 4) / speed;
+        const drift = Math.round(Math.random() * 140 - 70);
+        const delay = spread ? Math.random() * duration : Math.random() * 0.4;
         
         snowflake.style.cssText = `
             position: absolute;
-            left: ${left}%;
-            top: -50px;
-            font-size: ${baseSize}px;
+            left: ${Math.random() * 100}%;
+            top: -12vh;
+            font-size: ${px}px;
+            line-height: 1;
             color: ${color};
-            opacity: ${settings.opacity};
-            animation: festive-snowfall ${duration}s linear infinite;
-            animation-delay: ${delay}s;
+            opacity: ${opacity};
+            --flake-opacity: ${opacity};
+            --flake-drift: ${drift}px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            animation: festive-snowfall ${duration.toFixed(2)}s linear infinite;
+            animation-delay: -${delay.toFixed(2)}s;
             user-select: none;
             pointer-events: none;
         `;
         
         animationContainer.appendChild(snowflake);
-        
-        // Remove snowflake after animation completes
-        setTimeout(() => {
-            if (snowflake.parentNode) {
-                snowflake.parentNode.removeChild(snowflake);
-            }
-        }, (duration + delay) * 1000);
     }
     
     // Stop animations
@@ -168,12 +180,15 @@
         style.textContent = `
             @keyframes festive-snowfall {
                 0% {
-                    transform: translateY(-100vh) rotate(0deg);
-                    opacity: 1;
+                    transform: translate3d(0, -12vh, 0) rotate(0deg);
+                    opacity: var(--flake-opacity, 1);
+                }
+                88% {
+                    opacity: var(--flake-opacity, 1);
                 }
                 100% {
-                    transform: translateY(100vh) rotate(360deg);
-                    opacity: 0.3;
+                    transform: translate3d(var(--flake-drift, 40px), 112vh, 0) rotate(360deg);
+                    opacity: 0;
                 }
             }
         `;
