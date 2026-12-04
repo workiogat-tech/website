@@ -84,26 +84,41 @@ if ($method === 'GET') {
             throw new Exception('No data provided');
         }
         
-        // Allowed fields
-        $allowedFields = ['hero_image', 'title', 'subtitle'];
-        
-        // Filter and validate input
+        // Allowed fields. Earlier values are kept when a form only sends part of the row.
+        $allowedFields = ['hero_image', 'title', 'subtitle', 'staff_style', 'staff_directory'];
+        $existing = $db->fetchOne("SELECT * FROM teachers_settings WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
+        $merged = [];
+        if ($existing) {
+            foreach ($allowedFields as $key) {
+                if (array_key_exists($key, $existing) && $existing[$key] !== null && $existing[$key] !== '') {
+                    $merged[$key] = $existing[$key];
+                }
+            }
+        }
+
+        foreach ($input as $key => $value) {
+            if ($key === 'id' || $key === 'is_active' || !in_array($key, $allowedFields, true)) {
+                continue;
+            }
+            if (($key === 'staff_style' || $key === 'staff_directory') && is_array($value)) {
+                $value = json_encode($value);
+            }
+            if (($key === 'staff_style' || $key === 'staff_directory') && is_string($value) && strlen($value) > 100000) {
+                throw new Exception('Staff settings are too large');
+            }
+            $merged[$key] = ($value === '' || $value === null) ? null : $value;
+        }
+
         $fields = ['is_active'];
         $values = [1];
-        
-        foreach ($input as $key => $value) {
-            if ($key !== 'id' && $key !== 'is_active' && in_array($key, $allowedFields)) {
-                $fields[] = $key;
-                $values[] = ($value === '' || $value === null) ? null : $value;
-            }
+        foreach ($merged as $key => $value) {
+            $fields[] = $key;
+            $values[] = $value;
         }
         
         if (count($fields) <= 1) {
             throw new Exception('No valid fields to save');
         }
-        
-        // Get existing content to update or create new
-        $existing = $db->fetchOne("SELECT * FROM teachers_settings WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
         
         if ($existing) {
             // Update existing - deactivate old, create new active one

@@ -264,11 +264,32 @@ const StaticPages = {
         }).join('');
     },
     
+    footerEscape(text) {
+        return String(text == null ? '' : text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    },
+
+    footerDetails() {
+        const raw = this.footerContent && this.footerContent.footer_details;
+        if (!raw) return {};
+        if (typeof raw === 'object') return raw;
+        try { return JSON.parse(raw) || {}; } catch (error) { return {}; }
+    },
+
+    footerLines(value) {
+        return String(value || '').split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    },
+
     // Render footer HTML
     renderFooter() {
         const branding = this.branding;
-        const contact = this.contactInfo;
-        
+        const contact = this.contactInfo || {};
+        const details = this.footerDetails();
+        const esc = (value) => this.footerEscape(value);
+
         const links = (this.quickLinks && this.quickLinks.length) ? this.quickLinks : [
             { label: 'About Us', url: 'about.html' },
             { label: 'Contact', url: 'contact.html' },
@@ -276,10 +297,10 @@ const StaticPages = {
             { label: 'Events', url: 'events.html' }
         ];
         const linkHtml = links.map(link => {
-            if (typeof link === 'string') return `<li><a href="#">${link}</a></li>`;
+            if (typeof link === 'string') return `<li><a href="#">${esc(link)}</a></li>`;
             const label = link.label || link.title || link.name || 'Link';
             const url = this.pageUrl(link.url || link.href || '#');
-            return `<li><a href="${url}">${label}</a></li>`;
+            return `<li><a href="${esc(url)}">${esc(label)}</a></li>`;
         }).join('');
         const copyright = (this.footerContent && this.footerContent.copyright_text)
             ? this.footerContent.copyright_text
@@ -288,12 +309,24 @@ const StaticPages = {
         const logo = branding.logo || '';
         const schoolName = branding.school_name || '';
         const tagline = branding.tagline || '';
+        const about = details.about || '';
+        const campusName = details.campus_name || 'Main campus';
+        const campusAddress = details.campus_address || contact.address || '';
+        const poBox = details.po_box || '';
+        const phones = this.footerLines(details.phones || contact.phone || '');
+        const emails = this.footerLines(details.emails || contact.email || '');
+        const whatsapp = String(details.whatsapp || '').trim();
+        const credit = String(details.credit || '').trim();
+        const officeTitle = details.office_heading || 'Head Office';
+        const contactTitle = details.contact_heading || 'Contact Us';
+        const linksTitle = details.links_heading || 'Quick Links';
+        const connectTitle = details.connect_heading || 'Connect With Us';
         const hoursRows = (Array.isArray(this.hours) && this.hours.length) ? this.hours : [];
         const hoursHtml = hoursRows.map(row => {
             const day = row.day_range || row.day || row.category || '';
             const time = row.hours || row.time || '';
             if (!day && !time) return '';
-            return `<li><span class="hours-day">${day}</span><span class="hours-time">${time}</span></li>`;
+            return `<li><span class="hours-day">${esc(day)}</span><span class="hours-time">${esc(time)}</span></li>`;
         }).join('');
         let social = Array.isArray(this.socialMedia) ? this.socialMedia.slice() : [];
         if (!social.length && this.footerContent && this.footerContent.social_links) {
@@ -305,11 +338,16 @@ const StaticPages = {
             } catch (e) {}
         }
         const socialHtml = social.map(item => this.socialButton(item)).join('');
-        const contactRows = [
-            contact.address ? `<li><span class="footer-contact-icon" aria-hidden="true"></span><span>${contact.address}</span></li>` : '',
-            contact.phone ? `<li><span class="footer-contact-icon" aria-hidden="true"></span><a href="tel:${contact.phone}">${contact.phone}</a></li>` : '',
-            contact.email ? `<li><span class="footer-contact-icon" aria-hidden="true"></span><a href="mailto:${contact.email}">${contact.email}</a></li>` : ''
+        const addressHtml = esc(campusAddress).replace(/\n/g, '<br>');
+        const phoneLinks = phones.map(phone => `<a href="tel:${esc(phone.replace(/\s/g, ''))}">${esc(phone)}</a>`).join('');
+        const emailLinks = emails.map(email => `<a href="mailto:${esc(email)}">${esc(email)}</a>`).join('');
+        const whatsappDigits = whatsapp.replace(/[^\d+]/g, '');
+        const contactGroups = [
+            phoneLinks ? `<div class="footer-contact-group"><span class="footer-contact-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6A2 2 0 0 1 22 16.9z"/></svg></span><div><span class="footer-kicker">Call us</span>${phoneLinks}</div></div>` : '',
+            emailLinks ? `<div class="footer-contact-group"><span class="footer-contact-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="m4 6 8 7 8-7"/></svg></span><div><span class="footer-kicker">Email us</span>${emailLinks}</div></div>` : '',
+            whatsapp ? `<div class="footer-contact-group"><span class="footer-contact-mark is-whatsapp" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.7 15l-1 3.8 3.9-1A10 10 0 1 0 12 2zm5.7 14.1c-.2.7-1.3 1.2-2.1 1.4-.6.1-1.3.2-3.8-.8-3.2-1.3-5.3-4.5-5.4-4.7-.2-.2-1.4-1.9-1.4-3.6s.9-2.5 1.2-2.8c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.3.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1.9.8 1.7 1.1 2 .1.2-.2.5-.6.8-.4l1.7.8c.3.1.4.2.5.4 0 .4-.2 1.3-.8 1.9z"/></svg></span><div><span class="footer-kicker">WhatsApp us</span><a href="https://wa.me/${esc(whatsappDigits.replace('+', ''))}" target="_blank" rel="noopener noreferrer">${esc(whatsapp)}</a></div></div>` : ''
         ].join('');
+        const contactBody = contactGroups || `<div class="footer-contact-group"><span class="footer-contact-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><div><span class="footer-kicker">Visit</span><a href="contact.html">Contact the school</a></div></div>`;
 
         return `
             <footer class="site-footer">
@@ -318,36 +356,43 @@ const StaticPages = {
                         <div class="footer-grid">
                             <div class="footer-column footer-brand-col">
                                 <a href="index.html" class="footer-logo-link">
-                                    ${logo ? `<span class="footer-badge"><img src="${logo}" alt="${schoolName || 'School logo'}" class="footer-logo-image"></span>` : ''}
-                                    ${schoolName ? `<span class="footer-school-name">${schoolName}</span>` : ''}
+                                    ${logo ? `<span class="footer-badge"><img src="${esc(logo)}" alt="${esc(schoolName || 'School logo')}" class="footer-logo-image"></span>` : ''}
+                                    ${schoolName ? `<span class="footer-school-name">${esc(schoolName)}</span>` : ''}
                                 </a>
-                                ${tagline ? `<p class="footer-tagline">${tagline}</p>` : ''}
-                                ${contactRows ? `<ul class="footer-contact-list">${contactRows}</ul>` : ''}
-                                <a class="footer-cta" href="contact.html">Contact Us</a>
+                                ${tagline ? `<p class="footer-tagline">${esc(tagline)}</p>` : ''}
+                                ${about ? `<p class="footer-about">${esc(about)}</p>` : ''}
+                                ${socialHtml ? `<p class="footer-connect-label">${esc(connectTitle)}</p><div class="footer-social" aria-label="${esc(connectTitle)}">${socialHtml}</div>` : ''}
                             </div>
-                            ${hoursHtml ? `<div class="footer-column footer-panel">
-                                <h4>Hours</h4>
-                                <ul class="footer-links footer-hours">${hoursHtml}</ul>
-                            </div>` : ''}
                             <div class="footer-column footer-panel">
-                                <h4>Explore</h4>
-                                <ul class="footer-links footer-explore">${linkHtml}</ul>
+                                <h4>${esc(officeTitle)}</h4>
+                                <div class="footer-campus">
+                                    <strong>${esc(campusName)}</strong>
+                                    ${campusAddress ? `<p>${addressHtml}</p>` : `<p><a href="contact.html">Get directions</a></p>`}
+                                </div>
+                                ${poBox ? `<p class="footer-pobox">${esc(poBox)}</p>` : ''}
+                                ${hoursHtml ? `<ul class="footer-links footer-hours">${hoursHtml}</ul>` : ''}
                             </div>
-                            <div class="footer-column footer-panel footer-connect">
-                                <h4>Stay connected</h4>
-                                <p class="footer-subscribe-lead">Get school news and events in your inbox.</p>
+                            <div class="footer-column footer-panel">
+                                <h4>${esc(contactTitle)}</h4>
+                                <div class="footer-contact-groups">${contactBody}</div>
+                            </div>
+                            <div class="footer-column footer-panel">
+                                <h4>${esc(linksTitle)}</h4>
+                                <ul class="footer-links footer-explore">${linkHtml}</ul>
                                 <form class="footer-subscribe" id="footerSubscribeForm">
                                     <label class="sr-only" for="footerSubscribeEmail">Email address</label>
                                     <input id="footerSubscribeEmail" type="email" name="email" placeholder="Your email" required>
                                     <button type="submit">Subscribe</button>
                                 </form>
-                                ${socialHtml ? `<div class="footer-social" aria-label="Social media">${socialHtml}</div>` : ''}
                             </div>
                         </div>
                     </div>
                 </div>
-                ${copyright ? `<div class="footer-bottom">
-                    <div class="container"><p>${copyright}</p></div>
+                ${(copyright || credit) ? `<div class="footer-bottom">
+                    <div class="container">
+                        ${copyright ? `<p>${esc(copyright)}</p>` : ''}
+                        ${credit ? `<p class="footer-credit">${esc(credit)}</p>` : ''}
+                    </div>
                 </div>` : ''}
             </footer>
             <div id="newsletterModal" class="newsletter-modal" style="display: none;">

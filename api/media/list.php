@@ -90,7 +90,8 @@ try {
     }
 
     try {
-        $media = $db->fetchAll("SELECT m.id, m.filename, m.original_name, m.file_path, m.file_size, m.section_id,
+        $db->query("ALTER TABLE media ADD COLUMN IF NOT EXISTS category VARCHAR(100)");
+        $media = $db->fetchAll("SELECT m.id, m.filename, m.original_name, m.file_path, m.file_size, m.section_id, m.category,
                                        ms.name as section_name, ms.color as section_color
                                 FROM media m
                                 LEFT JOIN media_sections ms ON m.section_id = ms.id
@@ -152,6 +153,7 @@ try {
             'section_id' => $item['section_id'] ?? null,
             'section_name' => $item['section_name'] ?? null,
             'section_color' => $item['section_color'] ?? null,
+            'category' => $item['category'] ?? '',
         ];
     }
 

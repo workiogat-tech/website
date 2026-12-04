@@ -263,7 +263,46 @@ class Database {
         $this->ensureAdmissionContentColumns();
         $this->ensureImageUrlColumns();
         $this->ensureContactMapColumns();
+        $this->ensureTeachersSettingsColumns();
+        $this->ensureFooterColumns();
         $ready = true;
+    }
+
+    private function ensureFooterColumns(): void {
+        $table = $this->conn->query("SELECT to_regclass('public.footer_content')")->fetchColumn();
+        if (!$table) {
+            return;
+        }
+        $have = $this->conn->query(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'footer_content'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        if (!in_array('footer_details', $have, true)) {
+            try {
+                $this->conn->exec("ALTER TABLE footer_content ADD COLUMN footer_details TEXT");
+            } catch (PDOException $e) {
+                error_log('footer_content footer_details add failed: ' . $e->getMessage());
+            }
+        }
+    }
+
+    private function ensureTeachersSettingsColumns(): void {
+        $table = $this->conn->query("SELECT to_regclass('public.teachers_settings')")->fetchColumn();
+        if (!$table) {
+            return;
+        }
+        $have = $this->conn->query(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'teachers_settings'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        foreach (['staff_style', 'staff_directory'] as $column) {
+            if (in_array($column, $have, true)) {
+                continue;
+            }
+            try {
+                $this->conn->exec("ALTER TABLE teachers_settings ADD COLUMN {$column} TEXT");
+            } catch (PDOException $e) {
+                error_log("teachers_settings {$column} add failed: " . $e->getMessage());
+            }
+        }
     }
 
     private function ensureContactMapColumns(): void {

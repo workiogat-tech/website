@@ -1,0 +1,81 @@
+(function () {
+    var fonts = {
+        Inter: "'Inter', sans-serif",
+        Arial: 'Arial, sans-serif',
+        Georgia: 'Georgia, serif',
+        'Times New Roman': "'Times New Roman', serif",
+        Verdana: 'Verdana, sans-serif',
+        'Trebuchet MS': "'Trebuchet MS', sans-serif",
+        'Courier New': "'Courier New', monospace"
+    };
+
+    function pageName() {
+        var name = (location.pathname.split('/').pop() || 'index.html').split('?')[0].toLowerCase();
+        return name || 'index.html';
+    }
+
+    function color(value) {
+        var text = String(value || '').trim();
+        return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(text) ? text : '';
+    }
+
+    function chosenPages(style) {
+        if (String(style.ribbon_enabled) === '0') return [];
+        if (Array.isArray(style.ribbon_pages)) {
+            return style.ribbon_pages.map(function (page) { return String(page).toLowerCase(); });
+        }
+        return ['teachers.html'];
+    }
+
+    function ensureCss() {
+        if (document.getElementById('years-ribbon-css')) return;
+        var style = document.createElement('style');
+        style.id = 'years-ribbon-css';
+        style.textContent = '.years-ribbon{position:fixed;top:148px;right:0;width:150px;height:150px;overflow:hidden;pointer-events:none;z-index:40}.years-ribbon span{position:absolute;display:block;width:210px;right:-48px;top:32px;padding:8px 0;text-align:center;transform:rotate(45deg);background:var(--ribbon-bg,#e8b423);color:var(--ribbon-color,#1a2744);font-family:var(--ribbon-font,Inter,sans-serif);font-size:var(--ribbon-size,13px);font-weight:var(--ribbon-weight,800);letter-spacing:.14em;line-height:1.15;text-transform:uppercase;box-shadow:0 4px 10px rgba(15,23,42,.18)}.years-ribbon.is-left{right:auto;left:0}.years-ribbon.is-left span{right:auto;left:-48px;transform:rotate(-45deg)}@media (max-width:680px){.years-ribbon{top:76px;width:124px;height:124px}}';
+        document.head.appendChild(style);
+    }
+
+    function paint(style) {
+        if (document.querySelector('.years-ribbon')) return;
+        var text = String(style.ribbon_text || '10 YEARS').trim();
+        if (!text || !document.body) return;
+        ensureCss();
+        var ribbon = document.createElement('div');
+        ribbon.className = 'years-ribbon' + (style.ribbon_corner === 'left' ? ' is-left' : '');
+        ribbon.setAttribute('aria-hidden', 'true');
+        var label = document.createElement('span');
+        label.textContent = text;
+        ribbon.appendChild(label);
+        document.body.appendChild(ribbon);
+        var root = document.documentElement;
+        var background = color(style.ribbon_bg);
+        var ink = color(style.ribbon_color);
+        if (background) root.style.setProperty('--ribbon-bg', background);
+        if (ink) root.style.setProperty('--ribbon-color', ink);
+        if (fonts[style.ribbon_font]) root.style.setProperty('--ribbon-font', fonts[style.ribbon_font]);
+        var size = parseInt(style.ribbon_size, 10);
+        if (size >= 8 && size <= 28) root.style.setProperty('--ribbon-size', size + 'px');
+        if (/^[1-9]00$/.test(String(style.ribbon_weight || ''))) {
+            root.style.setProperty('--ribbon-weight', String(style.ribbon_weight));
+        }
+    }
+
+    function start() {
+        fetch('api/content/teachers-settings.php', { credentials: 'same-origin' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (data) {
+                if (!data) return;
+                var style = data.staff_style || {};
+                if (typeof style === 'string' && style.trim()) {
+                    try { style = JSON.parse(style); } catch (error) { style = {}; }
+                }
+                if (!style || typeof style !== 'object') style = {};
+                if (chosenPages(style).indexOf(pageName()) === -1) return;
+                paint(style);
+            })
+            .catch(function () {});
+    }
+
+    if (document.body) start();
+    else document.addEventListener('DOMContentLoaded', start);
+})();

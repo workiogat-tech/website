@@ -232,7 +232,35 @@ def attach_lists(table, row):
     return row
 
 
+def gallery_images_payload():
+    sections = supabase("media_sections", limit=50, order="id.asc")
+    gallery_ids = [
+        section.get("id")
+        for section in sections
+        if str(section.get("name") or "").strip().lower() == "gallery"
+    ]
+    rows = supabase("media", limit=200, order="id.desc")
+    images = []
+    for row in rows:
+        if gallery_ids and row.get("section_id") not in gallery_ids:
+            continue
+        path = row.get("file_path") or row.get("file_url") or row.get("filename") or ""
+        if not path:
+            continue
+        images.append({
+            "id": row.get("id"),
+            "file_path": path,
+            "file_url": path,
+            "filename": row.get("filename") or "",
+            "original_name": row.get("original_name") or row.get("filename") or "Gallery Image",
+            "category": row.get("category") or "",
+        })
+    return {"success": True, "images": images}
+
+
 def api_response(path):
+    if path in ("/api/content/gallery-images.php", "/api/content/gallery-images"):
+        return gallery_images_payload()
     if path in ("/api/public/header-data.php", "/api/public/header-data"):
         return header_payload()
     if path in ("/api/public/footer-data.php", "/api/public/footer-data"):

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Meet Our Staff</title>
-    <link rel="stylesheet" href="css/style.css?v=20261203slide85">
+    <link rel="stylesheet" href="css/style.css?v=20261204ribbon">
     <script src="js/branding-boot.js?v=20261203fast"></script>
 </head>
 <body>
@@ -22,7 +22,7 @@
             </div>
         </section>
 
-        <section class="teachers-section section-padding bg-white">
+        <section class="teachers-section staff-page section-padding bg-white">
             <div class="container">
                 <div class="section-header text-center">
                     <h2 class="section-title"></h2>
@@ -35,7 +35,7 @@
     
     <div id="footer-placeholder"></div>
     
-    <script src="js/static-pages.js?v=20261203fast"></script>
+    <script src="js/static-pages.js?v=20261204footer"></script>
     <script src="js/page-data-loader.js?v=20261203fast"></script>
     <script>
         (async function() {
@@ -62,71 +62,22 @@
                 }
             }
             
-            // Render teachers
-            if (data.teachers && data.teachers.length > 0) {
-                let teachersHtml = '<div class="teachers-grid">';
-                data.teachers.forEach(teacher => {
-                    const imageUrl = normalizeMediaUrl(teacher.image || '');
-                    const initial = escapeHtml((teacher.name || '?').charAt(0).toUpperCase());
-                    teachersHtml += `
-                        <div class="teacher-card">
-                            <div class="teacher-image-wrapper">
-                                ${imageUrl ? `
-                                    <img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(teacher.name)}" class="teacher-image" 
-                                         onload="this.parentElement.querySelector('.teacher-loading').style.display='none'; this.parentElement.querySelector('.teacher-fallback').style.display='none';" 
-                                         onerror="this.style.display='none'; this.parentElement.querySelector('.teacher-loading').style.display='none'; this.parentElement.querySelector('.teacher-fallback').style.display='flex';">
-                                    <div class="teacher-loading" style="display: flex;">
-                                        <div class="loading-spinner"></div>
-                                    </div>
-                                    <div class="teacher-fallback" style="display: none;">${initial}</div>
-                                ` : `
-                                    <div class="teacher-fallback" style="display: flex;">${initial}</div>
-                                `}
-                            </div>
-                            <div class="teacher-name-bar">
-                                <h3 class="teacher-name">${escapeHtml((teacher.name || '').toUpperCase())}</h3>
-                                ${teacher.position ? `<p class="teacher-position">${escapeHtml((teacher.position || '').toUpperCase())}</p>` : ''}
-                            </div>
-                            <div class="teacher-details">
-                                <div class="teacher-detail-item">
-                                    <svg class="detail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <polyline points="12 6 12 12 16 14"></polyline>
-                                    </svg>
-                                    <span>Years of Experience: ${escapeHtml(teacher.years_experience || '5')}</span>
-                                </div>
-                                <div class="teacher-detail-item">
-                                    <svg class="detail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
-                                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-                                        <path d="M6 12v5c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2v-5"></path>
-                                    </svg>
-                                    <span>Subject: ${escapeHtml(teacher.department || 'SST')}</span>
-                                </div>
-                                ${teacher.email ? `
-                                    <div class="teacher-detail-item">
-                                        <svg class="detail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2">
-                                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                            <polyline points="22,6 12,13 2,6"></polyline>
-                                        </svg>
-                                        <span>Email: ${escapeHtml(teacher.email)}</span>
-                                    </div>
-                                ` : ''}
-                                ${teacher.phone ? `
-                                    <div class="teacher-detail-item">
-                                        <svg class="detail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2">
-                                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-                                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-                                        </svg>
-                                        <span>Contact: ${escapeHtml(teacher.phone)}</span>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        </div>
-                    `;
-                });
-                teachersHtml += '</div>';
-                container.innerHTML = teachersHtml;
+            const hero = document.querySelector('.page-hero-section');
+            if (hero && !(data.teachersSettings && data.teachersSettings.hero_image)) {
+                hero.style.display = 'none';
             }
+            const header = document.querySelector('.teachers-section .section-header');
+            if (header && !header.textContent.trim()) header.style.display = 'none';
+
+            const savedDirectory = parseDirectory(data.teachersSettings && data.teachersSettings.staff_directory);
+            if (savedDirectory) {
+                pageTeamOrder = savedDirectory.teamOrder;
+                pageHeadings = savedDirectory.headings;
+            }
+            const staff = mergeStaff(data.teachers || [], savedDirectory ? savedDirectory.people : null);
+            const style = parseStaffStyle(data.teachersSettings && data.teachersSettings.staff_style);
+            applyStaffStyle(style);
+            container.innerHTML = renderStaff(staff, style);
         })();
         
         function normalizeMediaUrl(url) {
@@ -138,13 +89,253 @@
             return '/' + value.replace(/^\.?\//, '');
         }
 
+        const STAFF_FONTS = {
+            Inter: "'Inter', sans-serif",
+            Arial: 'Arial, sans-serif',
+            Georgia: 'Georgia, serif',
+            'Times New Roman': "'Times New Roman', serif",
+            Verdana: 'Verdana, sans-serif',
+            'Trebuchet MS': "'Trebuchet MS', sans-serif",
+            'Courier New': "'Courier New', monospace"
+        };
+
+        function staffStyleDefaults() {
+            return {
+                ribbon_enabled: '1',
+                ribbon_text: '10 YEARS',
+                ribbon_corner: 'right',
+                ribbon_bg: '#e8b423',
+                ribbon_color: '#1a2744',
+                ribbon_font: 'Inter',
+                ribbon_size: '13',
+                ribbon_weight: '800'
+            };
+        }
+
+        function parseStaffStyle(value) {
+            let raw = value;
+            if (typeof raw === 'string' && raw.trim()) {
+                try { raw = JSON.parse(raw); } catch (error) { raw = {}; }
+            }
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+            return Object.assign(staffStyleDefaults(), raw);
+        }
+
+        function cssColor(value) {
+            const text = String(value || '').trim();
+            return /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(text) ? text : '';
+        }
+
+        function applyStaffStyle(style) {
+            const page = document.querySelector('.teachers-section.staff-page');
+            if (!page || !style) return;
+            const setColor = function (name, value) {
+                const color = cssColor(value);
+                if (color) page.style.setProperty(name, color);
+            };
+            const setFont = function (name, value) {
+                if (STAFF_FONTS[value]) page.style.setProperty(name, STAFF_FONTS[value]);
+            };
+            setColor('--ribbon-bg', style.ribbon_bg);
+            setColor('--ribbon-color', style.ribbon_color);
+            setFont('--ribbon-font', style.ribbon_font);
+            const size = parseInt(style.ribbon_size, 10);
+            if (size >= 8 && size <= 28) page.style.setProperty('--ribbon-size', size + 'px');
+            if (/^[1-9]00$/.test(String(style.ribbon_weight || ''))) {
+                page.style.setProperty('--ribbon-weight', String(style.ribbon_weight));
+            }
+            setColor('--staff-heading-color', style.heading_color);
+            setFont('--staff-heading-font', style.heading_font);
+            setColor('--staff-name-color', style.name_color);
+            setFont('--staff-name-font', style.name_font);
+            setColor('--staff-role-color', style.role_color);
+            setFont('--staff-role-font', style.role_font);
+            setColor('--staff-avatar-bg', style.avatar_bg);
+            setColor('--staff-avatar-color', style.avatar_color);
+            setColor('--staff-team-avatar-bg', style.team_avatar_bg);
+            setColor('--staff-team-avatar-color', style.team_avatar_color);
+        }
+
+        function yearsRibbon(style) {
+            const settings = parseStaffStyle(style);
+            if (String(settings.ribbon_enabled) === '0') return '';
+            const text = String(settings.ribbon_text || '').trim();
+            if (!text) return '';
+            const side = settings.ribbon_corner === 'left' ? ' is-left' : '';
+            return '<div class="years-ribbon' + side + '"><span>' + escapeHtml(text) + '</span></div>';
+        }
+
         function escapeHtml(text) {
             if (!text) return '';
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
+
+        let pageTeamOrder = null;
+        let pageHeadings = {};
+
+        function parseDirectory(value) {
+            let raw = value;
+            if (typeof raw === 'string' && raw.trim()) {
+                try { raw = JSON.parse(raw); } catch (error) { return null; }
+            }
+            if (Array.isArray(raw)) raw = { people: raw };
+            if (!raw || typeof raw !== 'object' || !Array.isArray(raw.people)) return null;
+            const people = raw.people.map(function (person) {
+                const name = String(person && person.name || '').trim();
+                if (!name) return null;
+                const group = person.group === 'leadership' || person.group === 'admin' || person.group === 'team' ? person.group : 'team';
+                return {
+                    id: String(person.id || ''),
+                    name: name,
+                    position: String(person.position || '').trim(),
+                    bio: String(person.bio || '').trim(),
+                    image: String(person.image || '').trim(),
+                    group: group,
+                    alsoTeam: person.alsoTeam === true || person.alsoTeam === 1 || person.alsoTeam === '1'
+                };
+            }).filter(Boolean);
+            if (!people.length) return null;
+            return {
+                people: people,
+                teamOrder: Array.isArray(raw.team_order) ? raw.team_order.map(String) : null,
+                headings: {
+                    leadership_title: String(raw.leadership_title || '').trim(),
+                    admin_title: String(raw.admin_title || '').trim(),
+                    team_title: String(raw.team_title || '').trim(),
+                    team_lead: String(raw.team_lead || '').trim()
+                }
+            };
+        }
+
+        const staffDirectory = [
+            { name: 'Dr. Emma Nakuyima Mugerwa', position: 'Director', bio: 'A visionary leader integrating practical skills and academic excellence.', group: 'leadership' },
+            { name: 'Richard Yiga Mugejjera', position: 'Headteacher', bio: 'Committed to fostering a disciplined and innovative learning environment.', group: 'leadership' },
+            { name: 'Paska Candiru', position: 'Finance & Administration', group: 'admin' },
+            { name: 'Peter Kyakuswadde', position: 'Administrative Assistant', group: 'admin' },
+            { name: 'Harriet Nayiga', position: 'Projects in Charge', group: 'admin' },
+            { name: 'Bridget Namugalu', position: 'Library in Charge', group: 'admin', alsoTeam: true },
+            { name: 'James Oledria', position: 'Head of Social Studies', group: 'admin', alsoTeam: true },
+            { name: 'Nathan Ssebunnya', position: 'Head of English', group: 'admin' },
+            { name: 'Dominic Ssentongo', position: 'Head of Science', group: 'admin', alsoTeam: true },
+            { name: 'Boaz Twinamasiko', position: 'Head of Mathematics', group: 'admin' },
+            { name: 'Otete Stallone', position: 'Head of Lower Primary', group: 'admin' },
+            { name: 'Esther Nalutaaya', position: 'Head of Nursery School', group: 'admin' },
+            { name: 'Bernad Kawooya', group: 'team' },
+            { name: 'Emmanuel Acai', group: 'team' },
+            { name: 'Lillian Birungi', group: 'team' },
+            { name: 'Gideon Twesigomwe', group: 'team' },
+            { name: 'Proscovia Nankanja', group: 'team' },
+            { name: 'Derrick Muhumuza', group: 'team' },
+            { name: 'Norah Mukonda', group: 'team' },
+            { name: 'Stallion Kocas Otete', group: 'team' },
+            { name: 'Ann Mary Musubika', group: 'team' },
+            { name: 'Carol Nabitandikwa', group: 'team' }
+        ];
+
+        function staffKey(name) {
+            return String(name || '').trim().toLowerCase().replace(/\./g, '');
+        }
+
+        function staffInitials(name) {
+            const parts = String(name || '').replace(/\./g, '').split(/\s+/).filter(Boolean)
+                .filter(function (word) { return !/^(dr|mr|mrs|ms|prof)$/i.test(word); });
+            if (!parts.length) return '?';
+            if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+            const second = (parts.length > 2 && parts[0].toLowerCase() !== 'stallion') ? parts[1] : parts[parts.length - 1];
+            return (parts[0].charAt(0) + second.charAt(0)).toUpperCase();
+        }
+
+        function staffGroup(person) {
+            if (person.group) return person.group;
+            const role = ((person.position || '') + ' ' + (person.department || '')).toLowerCase();
+            if (/director|headteacher|head teacher|principal|deputy/.test(role)) return 'leadership';
+            if (/head of|hod|finance|admin|library|project|assistant|bursar|in charge|nursery|lower primary/.test(role)) return 'admin';
+            return 'team';
+        }
+
+        function mergeStaff(fromDatabase, directory) {
+            const byName = {};
+            const source = directory && directory.length ? directory : staffDirectory;
+            source.forEach(function (person) {
+                byName[staffKey(person.name)] = Object.assign({}, person);
+            });
+            (fromDatabase || []).forEach(function (person) {
+                const key = staffKey(person.name);
+                if (!key || key === 'katera') return;
+                if (byName[key]) {
+                    byName[key] = Object.assign({}, byName[key], {
+                        position: person.position || byName[key].position,
+                        bio: person.bio || byName[key].bio,
+                        image: person.image || byName[key].image,
+                        department: person.department || byName[key].department
+                    });
+                } else {
+                    byName[key] = person;
+                }
+            });
+            return Object.keys(byName).map(function (key) { return byName[key]; });
+        }
+
+        function staffAvatar(person) {
+            const imageUrl = normalizeMediaUrl(person.image || '');
+            const letters = escapeHtml(staffInitials(person.name));
+            if (!imageUrl) return '<div class="staff-avatar" aria-hidden="true">' + letters + '</div>';
+            return '<div class="staff-avatar"><img src="' + escapeHtml(imageUrl) + '" alt="" onerror="this.replaceWith(document.createTextNode(\'' + letters + '\'))"></div>';
+        }
+
+        function renderStaff(people, style) {
+            const leadership = [];
+            const admin = [];
+            const team = [];
+            people.forEach(function (person) {
+                const group = staffGroup(person);
+                if (group === 'leadership') leadership.push(person);
+                else if (group === 'admin') admin.push(person);
+                else team.push(person);
+                if (person.alsoTeam) team.push(person);
+            });
+            const leaderCards = leadership.map(function (person) {
+                return '<article class="staff-leader">' + staffAvatar(person) +
+                    '<h3>' + escapeHtml(person.name) + '</h3>' +
+                    (person.position ? '<p class="staff-role">' + escapeHtml(person.position) + '</p>' : '') +
+                    (person.bio ? '<p class="staff-bio">' + escapeHtml(person.bio) + '</p>' : '') +
+                    '</article>';
+            }).join('');
+            const adminCards = admin.map(function (person) {
+                return '<article class="staff-admin-card">' + staffAvatar(person) +
+                    '<h3>' + escapeHtml(person.name) + '</h3>' +
+                    (person.position ? '<p class="staff-role">' + escapeHtml(person.position) + '</p>' : '') +
+                    '</article>';
+            }).join('');
+            const builtinTeamOrder = ['James Oledria', 'Bernad Kawooya', 'Dominic Ssentongo', 'Bridget Namugalu', 'Emmanuel Acai', 'Lillian Birungi', 'Gideon Twesigomwe', 'Proscovia Nankanja', 'Derrick Muhumuza', 'Norah Mukonda', 'Stallion Kocas Otete', 'Ann Mary Musubika', 'Carol Nabitandikwa'];
+            const customTeamOrder = pageTeamOrder && pageTeamOrder.length;
+            const teamOrder = customTeamOrder ? pageTeamOrder : builtinTeamOrder;
+            team.sort(function (a, b) {
+                const left = teamOrder.indexOf(customTeamOrder ? a.id : a.name);
+                const right = teamOrder.indexOf(customTeamOrder ? b.id : b.name);
+                return (left < 0 ? 999 : left) - (right < 0 ? 999 : right);
+            });
+            const teamCards = team.map(function (person) {
+                return '<figure class="staff-person">' + staffAvatar(person) +
+                    '<figcaption>' + escapeHtml(person.name) + '</figcaption></figure>';
+            }).join('');
+            const leadershipTitle = pageHeadings.leadership_title || 'School Leadership';
+            const adminTitle = pageHeadings.admin_title || 'Administration & HODs';
+            const teamTitle = pageHeadings.team_title || 'The Team Behind Our Success';
+            const teamLead = pageHeadings.team_lead || 'Meet our dedicated teachers, dorm mothers, chefs, cleaners, and gardeners.';
+            return '<div class="staff-block">' +
+                '<h2 class="staff-heading">' + escapeHtml(leadershipTitle) + '</h2><div class="staff-heading-line"></div>' +
+                '<div class="staff-leadership">' + leaderCards + '</div></div>' +
+                '<div class="staff-band"><div class="staff-band-inner"><h2 class="staff-heading staff-admin-heading">' + escapeHtml(adminTitle) + '</h2>' +
+                '<div class="staff-admin">' + adminCards + '</div></div></div>' +
+                '<div class="staff-block"><h2 class="staff-heading staff-team-heading">' + escapeHtml(teamTitle) + '</h2>' +
+                '<p class="staff-team-lead">' + escapeHtml(teamLead) + '</p>' +
+                '<div class="staff-team">' + teamCards + '</div></div>';
+        }
     </script>
 <script src="js/main.js?v=20261203fast"></script>
+<script src="js/years-ribbon.js?v=20261204pages"></script>
 </body>
 </html>

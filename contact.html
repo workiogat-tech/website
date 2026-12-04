@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Contact Us</title>
-    <link rel="stylesheet" href="css/style.css?v=20261203slide85">
+    <link rel="stylesheet" href="css/style.css?v=20261204place">
     <script src="js/branding-boot.js?v=20261203fast"></script>
 </head>
 <body>
@@ -14,8 +14,9 @@
     <main id="page-content"></main>
     <div id="footer-placeholder"></div>
 
-    <script src="js/static-pages.js?v=20261203fast"></script>
+    <script src="js/static-pages.js?v=20261204footer"></script>
     <script src="js/main.js?v=20261203fast"></script>
+<script src="js/years-ribbon.js?v=20261204pages"></script>
     <script>
         async function loadContactPage() {
             try {
@@ -65,12 +66,16 @@
                 }
                 return src;
             }
+            const namedPlace = String((map && map.map_query) || address || '').trim();
+            if (namedPlace) {
+                return 'https://maps.google.com/maps?q=' + encodeURIComponent(namedPlace) + '&z=' + zoom + '&output=embed';
+            }
             const latitude = parseFloat(map && map.latitude);
             const longitude = parseFloat(map && map.longitude);
             if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
                 return 'https://maps.google.com/maps?q=' + encodeURIComponent(latitude + ',' + longitude) + '&z=' + zoom + '&output=embed';
             }
-            const query = (map && map.map_query) || address || fallbackQuery;
+            const query = fallbackQuery;
             if (query) {
                 return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&z=' + zoom + '&output=embed';
             }
@@ -94,9 +99,16 @@
             const mapHeading = data.map_heading || '';
             schoolName = (map && map.marker_title) || schoolName || '';
             const mapSrc = schoolMapSrc(data.map_embed, map, address, schoolName);
-            const directionsQuery = (map && map.map_query) || address || ((Number.isFinite(parseFloat(map.latitude)) && Number.isFinite(parseFloat(map.longitude))) ? (map.latitude + ',' + map.longitude) : schoolName);
-            const directions = mapSrc
-                ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(directionsQuery))
+            const place = String((map && map.map_query) || address || '').trim();
+            const latitude = parseFloat(map && map.latitude);
+            const longitude = parseFloat(map && map.longitude);
+            const destination = place || (Number.isFinite(latitude) && Number.isFinite(longitude) ? (latitude + ',' + longitude) : schoolName);
+            const directions = destination
+                ? ('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(destination) + '&travelmode=driving')
+                : '';
+            const sameAsAddress = place.replace(/\s+/g, ' ').trim().toLowerCase() === address.replace(/\s+/g, ' ').trim().toLowerCase();
+            const placeLine = place && !sameAsAddress
+                ? '<p class="hq-place"><span>Place</span>' + escapeHtml(place) + '</p>'
                 : '';
             const heroImage = data.hero_image || '';
             const heroStyle = heroImage
@@ -152,6 +164,7 @@
                             ${visitTitle ? '<h2>' + escapeHtml(visitTitle) + '</h2>' : ''}
                             ${hours ? '<p><strong style="color:#fff;">Hours</strong><br>' + escapeHtml(hours).replace(/\n/g, '<br>') + '</p>' : ''}
                             ${address ? '<p>' + escapeHtml(address) + '</p>' : ''}
+                            ${!address && place ? '<p>' + escapeHtml(place) + '</p>' : ''}
                             ${phone ? '<p><a href="tel:' + escapeHtml(phone) + '">' + escapeHtml(phone) + '</a></p>' : ''}
                             ${email ? '<p><a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + '</a></p>' : ''}
                             ${directions ? '<p style="margin-top:20px;"><a class="hq-directions" href="' + directions + '" target="_blank" rel="noopener noreferrer">Get Directions</a></p>' : ''}
@@ -165,6 +178,7 @@
                                 ${mapHeading ? '<p class="eyebrow">' + escapeHtml(mapHeading) + '</p>' : ''}
                                 <h3>${escapeHtml(schoolName || pageTitle)}</h3>
                                 ${address ? '<address>' + escapeHtml(address).replace(/\n/g, '<br>') + '</address>' : ''}
+                                ${placeLine}
                                 ${map && map.marker_description ? '<p>' + escapeHtml(map.marker_description) + '</p>' : ''}
                                 ${directions ? '<a class="hq-directions" href="' + directions + '" target="_blank" rel="noopener noreferrer">Get Directions</a>' : ''}
                             </div>

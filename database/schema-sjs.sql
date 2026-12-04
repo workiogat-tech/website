@@ -98,6 +98,7 @@ CREATE TABLE footer_content (
     copyright_text TEXT,
     social_links JSON,
     quick_links JSON,
+    footer_details TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -138,6 +139,8 @@ CREATE TABLE teachers_settings (
     hero_image VARCHAR(500),
     title VARCHAR(200) DEFAULT 'Our Teachers',
     subtitle TEXT,
+    staff_style TEXT,
+    staff_directory TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

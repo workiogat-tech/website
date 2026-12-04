@@ -79,32 +79,41 @@ if ($method === 'GET') {
             }
         }
         
-        // Allowed fields
-        $allowedFields = ['copyright_text', 'social_links', 'quick_links'];
-        
-        // Filter and validate input
-        $fields = ['is_active'];
-        $values = [1];
-        
+        if (isset($input['footer_details']) && is_array($input['footer_details'])) {
+            $input['footer_details'] = json_encode($input['footer_details']);
+        }
+
+        $allowedFields = ['copyright_text', 'social_links', 'quick_links', 'footer_details'];
+        $existing = $db->fetchOne("SELECT * FROM footer_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
+        $merged = [];
+        if ($existing) {
+            foreach ($allowedFields as $key) {
+                if (array_key_exists($key, $existing) && $existing[$key] !== null && $existing[$key] !== '') {
+                    $merged[$key] = $existing[$key];
+                }
+            }
+        }
+
         foreach ($input as $key => $value) {
             if ($key === 'social_links') {
-                $fields[] = 'social_links';
-                $values[] = $socialLinksJson;
+                $merged['social_links'] = $socialLinksJson;
             } elseif ($key === 'quick_links') {
-                $fields[] = 'quick_links';
-                $values[] = $quickLinksJson;
-            } elseif ($key !== 'id' && $key !== 'is_active' && in_array($key, $allowedFields)) {
-                $fields[] = $key;
-                $values[] = ($value === '' || $value === null) ? null : $value;
+                $merged['quick_links'] = $quickLinksJson;
+            } elseif ($key !== 'id' && $key !== 'is_active' && in_array($key, $allowedFields, true)) {
+                $merged[$key] = ($value === '' || $value === null) ? null : $value;
             }
+        }
+
+        $fields = ['is_active'];
+        $values = [1];
+        foreach ($merged as $key => $value) {
+            $fields[] = $key;
+            $values[] = $value;
         }
         
         if (count($fields) <= 1) {
             throw new Exception('No valid fields to save');
         }
-        
-        // Get existing content to update or create new
-        $existing = $db->fetchOne("SELECT * FROM footer_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
         
         if ($existing) {
             // Update existing - deactivate old, create new active one

@@ -483,25 +483,34 @@ const PageDataLoader = {
             // Load gallery settings from localStorage
             const gallerySettings = await this.loadDb('gallery');
             
-            // Load gallery images from localStorage
-            const allMedia = window.MediaStorage.loadMedia();
-            const sections = window.MediaStorage.loadSections();
-            
-            // Find Gallery section
-            const gallerySection = sections.find(s => 
-                s.name && s.name.toLowerCase() === 'gallery'
-            );
-            
+            // Load gallery images from the database, then fall back to saved browser photos.
             let galleryImages = [];
-            if (gallerySection) {
-                // Filter images by gallery section
-                galleryImages = allMedia.filter(item => 
-                    item.section_id == gallerySection.id || 
-                    (item.section_name && item.section_name.toLowerCase() === 'gallery')
+            try {
+                const imageResponse = await fetch('/api/content/gallery-images.php', { cache: 'no-store' });
+                if (imageResponse.ok) {
+                    const imagePayload = await imageResponse.json();
+                    if (imagePayload && Array.isArray(imagePayload.images)) {
+                        galleryImages = imagePayload.images;
+                    }
+                }
+            } catch (imageError) {
+                galleryImages = [];
+            }
+
+            if (!galleryImages.length) {
+                const allMedia = window.MediaStorage.loadMedia();
+                const sections = window.MediaStorage.loadSections();
+                const gallerySection = sections.find(s =>
+                    s.name && s.name.toLowerCase() === 'gallery'
                 );
-            } else {
-                // If no gallery section, show all images
-                galleryImages = allMedia;
+                if (gallerySection) {
+                    galleryImages = allMedia.filter(item =>
+                        item.section_id == gallerySection.id ||
+                        (item.section_name && item.section_name.toLowerCase() === 'gallery')
+                    );
+                } else {
+                    galleryImages = allMedia;
+                }
             }
             
             // Return data in the expected format
@@ -518,7 +527,8 @@ const PageDataLoader = {
                         file_path: imageUrl,
                         file_url: imageUrl,
                         filename: img.filename || img.original_name || '',
-                        original_name: img.original_name || img.filename || 'Gallery Image'
+                        original_name: img.original_name || img.filename || 'Gallery Image',
+                        category: img.category || ''
                     };
                 }).filter(img => img.file_path && img.file_path.trim())
             };

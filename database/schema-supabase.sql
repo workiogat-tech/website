@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS footer_content (
     copyright_text TEXT,
     social_links TEXT,
     quick_links TEXT,
+    footer_details TEXT,
     is_active SMALLINT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -140,6 +141,8 @@ CREATE TABLE IF NOT EXISTS teachers_settings (
     hero_image VARCHAR(500),
     title VARCHAR(200) DEFAULT 'Our Teachers',
     subtitle TEXT,
+    staff_style TEXT,
+    staff_directory TEXT,
     is_active SMALLINT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

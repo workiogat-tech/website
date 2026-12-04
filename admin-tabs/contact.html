@@ -35,10 +35,11 @@
 
         <div style="background:#f8fafc;border:2px solid #1d4ed8;border-radius:14px;padding:22px;margin-bottom:20px;">
             <h3 style="margin:0 0 6px;font-size:18px;">Map</h3>
-            <p style="color:#334155;font-size:14px;line-height:1.55;margin:0 0 16px;">Type the place Google Maps should show. Use the same search you would type into Google Maps, for example <strong>Zion Schools, Kampala</strong> or a full street address. You can also paste an embed code or enter coordinates.</p>
+            <p style="color:#334155;font-size:14px;line-height:1.55;margin:0 0 16px;">Type the school’s actual place the way it appears on Google Maps. Get Directions opens turn-by-turn directions to this name, and the map searches for it.</p>
             <div class="form-group">
-                <label class="form-label">Map search (what Google Maps should find)</label>
-                <input type="text" name="map_query" class="form-input" id="map_query" placeholder="School name and city, or full address" oninput="previewSchoolMap()">
+                <label class="form-label">Actual place name</label>
+                <input type="text" name="map_query" class="form-input" id="map_query" placeholder="Zion Schools, Katali" oninput="previewSchoolMap()">
+                <p style="font-size:12px;color:#6b7280;margin:6px 0 0;">Include the area or street, for example <strong>Zion Schools, Katali</strong>. This is the destination visitors are sent to.</p>
                 <button type="button" class="btn" style="margin-top:8px;background:#e2e8f0;" onclick="document.getElementById('map_query').value = document.getElementById('contact_address').value; previewSchoolMap();">Use the address above</button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;">
@@ -188,13 +189,13 @@ function schoolMapSrc() {
         }
         return src;
     }
+    if (query) {
+        return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&z=' + zoom + '&output=embed';
+    }
     const latitude = parseFloat((document.getElementById('latitude') || {}).value);
     const longitude = parseFloat((document.getElementById('longitude') || {}).value);
     if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
         return 'https://maps.google.com/maps?q=' + encodeURIComponent(latitude + ',' + longitude) + '&z=' + zoom + '&output=embed';
-    }
-    if (query) {
-        return 'https://maps.google.com/maps?q=' + encodeURIComponent(query) + '&z=' + zoom + '&output=embed';
     }
     return '';
 }

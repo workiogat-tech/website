@@ -56,6 +56,179 @@
             </button>
         </form>
     </div>
+
+    <div style="background: linear-gradient(135deg, #fff7ed, #fef3c7); padding: 25px; border-radius: 12px; border: 2px solid #d4a017; margin-bottom: 30px;">
+        <h3 style="font-size: 20px; font-weight: 600; color: #333; margin: 0 0 8px;">Years of existence banner</h3>
+        <p style="color: #57534e; font-size: 14px; margin: 0 0 18px;">Choose which pages show this corner ribbon, then set the wording, corner, colors, and fonts. The same controls style the staff headings, names, roles, and initials.</p>
+        <form method="POST" action="api/content/teachers-settings.php" id="teachersStyleForm" onsubmit="return prepareStaffStyle(event, this);">
+            <input type="hidden" name="staff_style" id="staff_style_json" value="">
+            <div style="display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 22px; align-items: start;">
+                <div>
+                    <div id="yearsRibbonDemo" style="position: relative; overflow: hidden; height: 170px; border-radius: 16px; background: linear-gradient(#ffffff 0 22px, #1d4ed8 22px 52px, #ffffff 52px 74px, #1d4ed8 74px); box-shadow: 0 10px 24px rgba(15,23,42,0.12);">
+                        <span id="yearsRibbonDemoBand" style="position: absolute; display: block; width: 190px; right: -46px; top: 28px; padding: 8px 0; text-align: center; transform: rotate(45deg); background: #e8b423; color: #1a2744; font-weight: 800; letter-spacing: 0.12em; font-size: 13px;">10 YEARS</span>
+                    </div>
+                    <p style="font-size: 12px; color: #78716c; margin: 8px 0 0;">Preview of the corner ribbon.</p>
+                </div>
+                <div>
+                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 14px;">
+                        <input type="checkbox" id="ribbon_enabled" checked onchange="updateYearsPreview()"> Show the banner
+                    </label>
+                    <div style="margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
+                            <span class="form-label" style="margin: 0;">Show on these pages</span>
+                            <span>
+                                <button type="button" class="btn" style="padding: 4px 10px; background: #e2e8f0;" onclick="setRibbonPages(true)">All</button>
+                                <button type="button" class="btn" style="padding: 4px 10px; background: #e2e8f0;" onclick="setRibbonPages(false)">None</button>
+                            </span>
+                        </div>
+                        <div id="ribbonPages" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 6px 12px;"></div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
+                        <div class="form-group">
+                            <label class="form-label">Banner text</label>
+                            <input type="text" id="ribbon_text" class="form-input" value="10 YEARS" maxlength="24" oninput="updateYearsPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Corner</label>
+                            <select id="ribbon_corner" class="form-input" onchange="updateYearsPreview()">
+                                <option value="right">Top right</option>
+                                <option value="left">Top left</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Banner color</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="color" id="ribbon_bg_picker" value="#e8b423" oninput="syncColor('ribbon_bg', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                                <input type="text" id="ribbon_bg" class="form-input" value="#e8b423" oninput="syncColor('ribbon_bg_picker', this.value)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Banner text color</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="color" id="ribbon_color_picker" value="#1a2744" oninput="syncColor('ribbon_color', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                                <input type="text" id="ribbon_color" class="form-input" value="#1a2744" oninput="syncColor('ribbon_color_picker', this.value)">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Banner font</label>
+                            <select id="ribbon_font" class="form-input" onchange="updateYearsPreview()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Banner size (px)</label>
+                            <input type="number" id="ribbon_size" class="form-input" value="13" min="8" max="28" oninput="updateYearsPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Banner weight</label>
+                            <select id="ribbon_weight" class="form-input" onchange="updateYearsPreview()">
+                                <option value="500">Medium</option>
+                                <option value="600">Semi-bold</option>
+                                <option value="700">Bold</option>
+                                <option value="800" selected>Extra bold</option>
+                                <option value="900">Black</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h4 style="margin: 22px 0 12px; font-size: 16px;">Staff text and initials</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+                <div class="form-group">
+                    <label class="form-label">Heading color</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="heading_color_picker" value="#800020" oninput="syncColor('heading_color', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="heading_color" class="form-input" value="" placeholder="Site color">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Heading font</label>
+                    <select id="heading_font" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Name color</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="name_color_picker" value="#1f2937" oninput="syncColor('name_color', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="name_color" class="form-input" value="" placeholder="Default">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Name font</label>
+                    <select id="name_font" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role color</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="role_color_picker" value="#b45309" oninput="syncColor('role_color', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="role_color" class="form-input" value="" placeholder="Default">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role font</label>
+                    <select id="role_font" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initials circle</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="avatar_bg_picker" value="#800020" oninput="syncColor('avatar_bg', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="avatar_bg" class="form-input" value="" placeholder="Circle color">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initials text</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="avatar_color_picker" value="#ffffff" oninput="syncColor('avatar_color', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="avatar_color" class="form-input" value="" placeholder="Letter color">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Team circle</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="team_avatar_bg_picker" value="#e8eef6" oninput="syncColor('team_avatar_bg', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="team_avatar_bg" class="form-input" value="" placeholder="Circle color">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Team initials</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="color" id="team_avatar_color_picker" value="#800020" oninput="syncColor('team_avatar_color', this.value)" style="width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px;">
+                        <input type="text" id="team_avatar_color" class="form-input" value="" placeholder="Letter color">
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top: 18px; background: linear-gradient(135deg, #b45309, #d4a017);">Save banner and text styles</button>
+        </form>
+    </div>
+
+    <div style="background: #fff; border: 2px solid #1e3a5f; border-radius: 12px; padding: 25px; margin-bottom: 30px;">
+        <h3 style="font-size: 20px; font-weight: 600; color: #333; margin: 0 0 8px;">People on Meet Our Staff</h3>
+        <p style="color: #57534e; font-size: 14px; margin: 0 0 16px;">Change the section titles, names, roles, photos, and which group each person belongs to. The page keeps this layout after you save.</p>
+        <form method="POST" action="api/content/teachers-settings.php" id="staffPeopleForm" onsubmit="return saveStaffPeople(event, this);">
+            <input type="hidden" name="staff_directory" id="staff_directory_json" value="">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px;">
+                <div class="form-group">
+                    <label class="form-label">Leadership title</label>
+                    <input type="text" id="leadership_title" class="form-input" value="School Leadership">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Administration title</label>
+                    <input type="text" id="admin_title" class="form-input" value="Administration &amp; HODs">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Team title</label>
+                    <input type="text" id="team_title" class="form-input" value="The Team Behind Our Success">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Team subtitle</label>
+                    <input type="text" id="team_lead" class="form-input" value="Meet our dedicated teachers, dorm mothers, chefs, cleaners, and gardeners.">
+                </div>
+            </div>
+            <div id="staffPeopleEditor"></div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+                <button type="button" class="btn" style="background: #e2e8f0;" onclick="addStaffPerson()">Add person</button>
+                <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #1e3a5f, #334155);">Save staff page</button>
+            </div>
+        </form>
+    </div>
     
     <!-- Teachers List -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -117,6 +290,405 @@
 <script>
 let teachers = [];
 let teachersSettings = {};
+const STAFF_FONT_NAMES = ['', 'Inter', 'Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Courier New'];
+
+function fillFontSelect(id) {
+    const select = document.getElementById(id);
+    if (!select || select.options.length) return;
+    STAFF_FONT_NAMES.forEach(function (name) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name || 'Site font';
+        if (name) option.style.fontFamily = name;
+        select.appendChild(option);
+    });
+}
+
+function syncColor(targetId, value) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    if (target.type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(value)) return;
+    target.value = value;
+    updateYearsPreview();
+}
+
+function updateYearsPreview() {
+    const band = document.getElementById('yearsRibbonDemoBand');
+    if (!band) return;
+    const text = (document.getElementById('ribbon_text').value || '10 YEARS').trim();
+    const corner = document.getElementById('ribbon_corner').value;
+    const bg = document.getElementById('ribbon_bg').value || '#e8b423';
+    const color = document.getElementById('ribbon_color').value || '#1a2744';
+    const font = document.getElementById('ribbon_font').value || 'Inter';
+    const size = document.getElementById('ribbon_size').value || '13';
+    const weight = document.getElementById('ribbon_weight').value || '800';
+    const enabled = document.getElementById('ribbon_enabled').checked;
+    band.textContent = text || '10 YEARS';
+    band.style.background = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(bg) ? bg : '#e8b423';
+    band.style.color = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(color) ? color : '#1a2744';
+    band.style.fontFamily = font || 'Inter';
+    band.style.fontSize = Math.max(8, Math.min(28, parseInt(size, 10) || 13)) + 'px';
+    band.style.fontWeight = weight;
+    band.style.display = enabled ? 'block' : 'none';
+    if (corner === 'left') {
+        band.style.right = 'auto';
+        band.style.left = '-46px';
+        band.style.transform = 'rotate(-45deg)';
+    } else {
+        band.style.left = 'auto';
+        band.style.right = '-46px';
+        band.style.transform = 'rotate(45deg)';
+    }
+}
+
+function readStaffStyle() {
+    const value = function (id) { return (document.getElementById(id).value || '').trim(); };
+    return {
+        ribbon_enabled: document.getElementById('ribbon_enabled').checked ? '1' : '0',
+        ribbon_text: value('ribbon_text') || '10 YEARS',
+        ribbon_corner: value('ribbon_corner') === 'left' ? 'left' : 'right',
+        ribbon_bg: value('ribbon_bg'),
+        ribbon_color: value('ribbon_color'),
+        ribbon_font: value('ribbon_font'),
+        ribbon_size: value('ribbon_size'),
+        ribbon_weight: value('ribbon_weight'),
+        heading_color: value('heading_color'),
+        heading_font: value('heading_font'),
+        name_color: value('name_color'),
+        name_font: value('name_font'),
+        role_color: value('role_color'),
+        role_font: value('role_font'),
+        avatar_bg: value('avatar_bg'),
+        avatar_color: value('avatar_color'),
+        team_avatar_bg: value('team_avatar_bg'),
+        team_avatar_color: value('team_avatar_color'),
+        ribbon_pages: selectedRibbonPages()
+    };
+}
+
+const RIBBON_PAGES = [
+    ['index.html', 'Home'],
+    ['about.html', 'About'],
+    ['school-background.html', 'School Background'],
+    ['teachers.html', 'Meet Our Staff'],
+    ['testimonials.html', 'Testimonials'],
+    ['gallery.html', 'Gallery'],
+    ['events.html', 'Events'],
+    ['clubs.html', 'Clubs'],
+    ['facilities.html', 'Facilities'],
+    ['curriculum.html', 'Curriculum'],
+    ['admission.html', 'Admission'],
+    ['news.html', 'News'],
+    ['announcements.html', 'Announcements'],
+    ['activities.html', 'Activities'],
+    ['sponsorship.html', 'Sponsorship'],
+    ['give-back.html', 'Give Back'],
+    ['people-behind-school.html', 'People Behind the School'],
+    ['parents.html', 'Parents'],
+    ['resources.html', 'Resources'],
+    ['contact.html', 'Contact']
+];
+
+function renderRibbonPages(selected) {
+    const root = document.getElementById('ribbonPages');
+    if (!root) return;
+    const chosen = Array.isArray(selected) ? selected : ['teachers.html'];
+    root.innerHTML = RIBBON_PAGES.map(function (page) {
+        const on = chosen.indexOf(page[0]) >= 0;
+        return '<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#334155;"><input type="checkbox" class="ribbon-page" value="' + page[0] + '"' + (on ? ' checked' : '') + '> ' + page[1] + '</label>';
+    }).join('');
+}
+
+function setRibbonPages(on) {
+    document.querySelectorAll('.ribbon-page').forEach(function (box) { box.checked = !!on; });
+}
+
+function selectedRibbonPages() {
+    return Array.prototype.map.call(document.querySelectorAll('.ribbon-page:checked'), function (box) { return box.value; });
+}
+
+function applyStaffStyleForm(style) {
+    const data = style && typeof style === 'object' ? style : {};
+    const set = function (id, fallback) {
+        const el = document.getElementById(id);
+        if (el && data[id] !== undefined && data[id] !== null && data[id] !== '') el.value = data[id];
+        else if (el && fallback !== undefined && !el.value) el.value = fallback;
+    };
+    document.getElementById('ribbon_enabled').checked = String(data.ribbon_enabled || '1') !== '0';
+    renderRibbonPages(Array.isArray(data.ribbon_pages) ? data.ribbon_pages : ['teachers.html']);
+    set('ribbon_text', '10 YEARS');
+    set('ribbon_corner', 'right');
+    set('ribbon_bg', '#e8b423');
+    set('ribbon_color', '#1a2744');
+    set('ribbon_font', 'Inter');
+    set('ribbon_size', '13');
+    set('ribbon_weight', '800');
+    ['heading_color', 'heading_font', 'name_color', 'name_font', 'role_color', 'role_font', 'avatar_bg', 'avatar_color', 'team_avatar_bg', 'team_avatar_color'].forEach(function (id) {
+        set(id);
+    });
+    ['ribbon_bg', 'ribbon_color', 'heading_color', 'name_color', 'role_color', 'avatar_bg', 'avatar_color', 'team_avatar_bg', 'team_avatar_color'].forEach(function (id) {
+        const picker = document.getElementById(id + '_picker');
+        const text = document.getElementById(id);
+        if (picker && text && /^#[0-9a-fA-F]{6}$/.test(text.value)) picker.value = text.value;
+    });
+    updateYearsPreview();
+}
+
+function prepareStaffStyle(event, form) {
+    document.getElementById('staff_style_json').value = JSON.stringify(readStaffStyle());
+    return handleAdminFormSubmit(event, form);
+}
+
+const DEFAULT_TEAM_NAMES = ['James Oledria', 'Bernad Kawooya', 'Dominic Ssentongo', 'Bridget Namugalu', 'Emmanuel Acai', 'Lillian Birungi', 'Gideon Twesigomwe', 'Proscovia Nankanja', 'Derrick Muhumuza', 'Norah Mukonda', 'Stallion Kocas Otete', 'Ann Mary Musubika', 'Carol Nabitandikwa'];
+const DEFAULT_STAFF_PEOPLE = [
+    { name: 'Dr. Emma Nakuyima Mugerwa', position: 'Director', bio: 'A visionary leader integrating practical skills and academic excellence.', group: 'leadership' },
+    { name: 'Richard Yiga Mugejjera', position: 'Headteacher', bio: 'Committed to fostering a disciplined and innovative learning environment.', group: 'leadership' },
+    { name: 'Paska Candiru', position: 'Finance & Administration', group: 'admin' },
+    { name: 'Peter Kyakuswadde', position: 'Administrative Assistant', group: 'admin' },
+    { name: 'Harriet Nayiga', position: 'Projects in Charge', group: 'admin' },
+    { name: 'Bridget Namugalu', position: 'Library in Charge', group: 'admin', alsoTeam: true },
+    { name: 'James Oledria', position: 'Head of Social Studies', group: 'admin', alsoTeam: true },
+    { name: 'Nathan Ssebunnya', position: 'Head of English', group: 'admin' },
+    { name: 'Dominic Ssentongo', position: 'Head of Science', group: 'admin', alsoTeam: true },
+    { name: 'Boaz Twinamasiko', position: 'Head of Mathematics', group: 'admin' },
+    { name: 'Otete Stallone', position: 'Head of Lower Primary', group: 'admin' },
+    { name: 'Esther Nalutaaya', position: 'Head of Nursery School', group: 'admin' },
+    { name: 'Bernad Kawooya', group: 'team' },
+    { name: 'Emmanuel Acai', group: 'team' },
+    { name: 'Lillian Birungi', group: 'team' },
+    { name: 'Gideon Twesigomwe', group: 'team' },
+    { name: 'Proscovia Nankanja', group: 'team' },
+    { name: 'Derrick Muhumuza', group: 'team' },
+    { name: 'Norah Mukonda', group: 'team' },
+    { name: 'Stallion Kocas Otete', group: 'team' },
+    { name: 'Ann Mary Musubika', group: 'team' },
+    { name: 'Carol Nabitandikwa', group: 'team' }
+];
+let staffPeople = [];
+let staffTeamOrder = [];
+
+function newStaffId() {
+    return 'p' + Math.random().toString(36).slice(2, 9);
+}
+
+function escAttr(value) {
+    return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+function useDefaultStaff() {
+    staffPeople = DEFAULT_STAFF_PEOPLE.map(function (person) {
+        return {
+            id: newStaffId(),
+            name: person.name,
+            position: person.position || '',
+            bio: person.bio || '',
+            image: '',
+            group: person.group,
+            alsoTeam: !!person.alsoTeam
+        };
+    });
+    const idsByName = {};
+    staffPeople.forEach(function (person) { idsByName[person.name] = person.id; });
+    staffTeamOrder = DEFAULT_TEAM_NAMES.map(function (name) { return idsByName[name]; }).filter(Boolean);
+}
+
+function ensureTeamMembership(person) {
+    const onTeam = person.group === 'team' || person.alsoTeam;
+    const index = staffTeamOrder.indexOf(person.id);
+    if (onTeam && index < 0) staffTeamOrder.push(person.id);
+    if (!onTeam && index >= 0) staffTeamOrder.splice(index, 1);
+}
+
+function applySavedDirectory(raw) {
+    let data = raw;
+    if (typeof data === 'string' && data.trim()) {
+        try { data = JSON.parse(data); } catch (error) { data = null; }
+    }
+    if (Array.isArray(data)) data = { people: data };
+    if (!data || !Array.isArray(data.people) || !data.people.length) {
+        useDefaultStaff();
+        renderStaffEditor();
+        return;
+    }
+    staffPeople = data.people.map(function (person) {
+        const group = person.group === 'leadership' || person.group === 'admin' || person.group === 'team' ? person.group : 'team';
+        return {
+            id: String(person.id || newStaffId()),
+            name: person.name || '',
+            position: person.position || '',
+            bio: person.bio || '',
+            image: person.image || '',
+            group: group,
+            alsoTeam: person.alsoTeam === true || person.alsoTeam === 1 || person.alsoTeam === '1'
+        };
+    }).filter(function (person) { return person.name.trim(); });
+    const known = {};
+    staffPeople.forEach(function (person) { known[person.id] = true; ensureTeamMembership(person); });
+    const savedOrder = Array.isArray(data.team_order) ? data.team_order.map(String) : [];
+    staffTeamOrder = savedOrder.filter(function (id) { return known[id]; });
+    staffPeople.forEach(function (person) {
+        if ((person.group === 'team' || person.alsoTeam) && staffTeamOrder.indexOf(person.id) < 0) staffTeamOrder.push(person.id);
+    });
+    const setTitle = function (id, value, fallback) {
+        const input = document.getElementById(id);
+        if (input) input.value = value || fallback;
+    };
+    setTitle('leadership_title', data.leadership_title, 'School Leadership');
+    setTitle('admin_title', data.admin_title, 'Administration & HODs');
+    setTitle('team_title', data.team_title, 'The Team Behind Our Success');
+    setTitle('team_lead', data.team_lead, 'Meet our dedicated teachers, dorm mothers, chefs, cleaners, and gardeners.');
+    renderStaffEditor();
+}
+
+function peopleInGroup(group) {
+    const list = staffPeople.filter(function (person) { return person.group === group; });
+    if (group !== 'team') return list;
+    return list.slice().sort(function (a, b) {
+        const left = staffTeamOrder.indexOf(a.id);
+        const right = staffTeamOrder.indexOf(b.id);
+        return (left < 0 ? 999 : left) - (right < 0 ? 999 : right);
+    });
+}
+
+function updateStaffField(id, field, value) {
+    const person = staffPeople.find(function (item) { return item.id === id; });
+    if (!person) return;
+    if (field === 'alsoTeam') person.alsoTeam = !!value;
+    else person[field] = value;
+    if (field === 'group' && value !== 'admin') person.alsoTeam = false;
+    if (field === 'alsoTeam' || field === 'group') {
+        ensureTeamMembership(person);
+        renderStaffEditor();
+    }
+}
+
+function movePerson(id, direction) {
+    const person = staffPeople.find(function (item) { return item.id === id; });
+    if (!person) return;
+    if (person.group === 'team') {
+        moveTeamRow(id, direction);
+        return;
+    }
+    const ids = peopleInGroup(person.group).map(function (item) { return item.id; });
+    const index = ids.indexOf(id);
+    const next = index + direction;
+    if (index < 0 || next < 0 || next >= ids.length) return;
+    const first = staffPeople.findIndex(function (item) { return item.id === ids[index]; });
+    const second = staffPeople.findIndex(function (item) { return item.id === ids[next]; });
+    const swap = staffPeople[first];
+    staffPeople[first] = staffPeople[second];
+    staffPeople[second] = swap;
+    renderStaffEditor();
+}
+
+function moveTeamRow(id, direction) {
+    const index = staffTeamOrder.indexOf(id);
+    const next = index + direction;
+    if (index < 0 || next < 0 || next >= staffTeamOrder.length) return;
+    const swap = staffTeamOrder[index];
+    staffTeamOrder[index] = staffTeamOrder[next];
+    staffTeamOrder[next] = swap;
+    renderStaffEditor();
+}
+
+function removeStaffPerson(id) {
+    staffPeople = staffPeople.filter(function (person) { return person.id !== id; });
+    staffTeamOrder = staffTeamOrder.filter(function (item) { return item !== id; });
+    renderStaffEditor();
+}
+
+function addStaffPerson() {
+    const person = { id: newStaffId(), name: '', position: '', bio: '', image: '', group: 'team', alsoTeam: false };
+    staffPeople.push(person);
+    staffTeamOrder.push(person.id);
+    renderStaffEditor();
+}
+
+function staffCard(person) {
+    const imageId = 'staff_image_' + person.id;
+    return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:10px;">' +
+        '<div style="display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(140px,1fr) 150px;gap:8px;">' +
+        '<input class="form-input" placeholder="Name" value="' + escAttr(person.name) + '" oninput="updateStaffField(\'' + person.id + '\', \'name\', this.value)">' +
+        '<input class="form-input" placeholder="Role" value="' + escAttr(person.position) + '" oninput="updateStaffField(\'' + person.id + '\', \'position\', this.value)">' +
+        '<select class="form-input" onchange="updateStaffField(\'' + person.id + '\', \'group\', this.value)">' +
+        '<option value="leadership"' + (person.group === 'leadership' ? ' selected' : '') + '>Leadership</option>' +
+        '<option value="admin"' + (person.group === 'admin' ? ' selected' : '') + '>Administration</option>' +
+        '<option value="team"' + (person.group === 'team' ? ' selected' : '') + '>Team</option></select></div>' +
+        '<textarea class="form-input" rows="2" placeholder="Short note, shown on leadership cards" style="margin-top:8px;" oninput="updateStaffField(\'' + person.id + '\', \'bio\', this.value)">' + escAttr(person.bio) + '</textarea>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;">' +
+        '<input class="form-input" id="' + imageId + '" placeholder="Photo address" value="' + escAttr(person.image) + '" style="flex:1;min-width:160px;" oninput="updateStaffField(\'' + person.id + '\', \'image\', this.value)">' +
+        '<button type="button" class="btn" onclick="openMediaLibrary(\'' + imageId + '\')">Photo</button>' +
+        (person.group === 'admin' ? '<label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox"' + (person.alsoTeam ? ' checked' : '') + ' onchange="updateStaffField(\'' + person.id + '\', \'alsoTeam\', this.checked)"> Also on the team</label>' : '') +
+        '<button type="button" class="btn" onclick="movePerson(\'' + person.id + '\', -1)">Up</button>' +
+        '<button type="button" class="btn" onclick="movePerson(\'' + person.id + '\', 1)">Down</button>' +
+        '<button type="button" class="btn btn-danger" onclick="removeStaffPerson(\'' + person.id + '\')">Remove</button></div></div>';
+}
+
+function renderStaffEditor() {
+    const root = document.getElementById('staffPeopleEditor');
+    if (!root) return;
+    const sections = [
+        ['leadership', 'School leadership'],
+        ['admin', 'Administration and HODs'],
+        ['team', 'Team']
+    ];
+    const teamRows = staffTeamOrder.map(function (id) {
+        return staffPeople.find(function (person) { return person.id === id; });
+    }).filter(function (person) { return person && (person.group === 'team' || person.alsoTeam); });
+    root.innerHTML = sections.map(function (section) {
+        const cards = peopleInGroup(section[0]).map(staffCard).join('') || '<p style="color:#94a3b8;margin:0 0 12px;">No one in this group yet.</p>';
+        return '<h4 style="margin:16px 0 8px;font-size:15px;">' + section[1] + '</h4>' + cards;
+    }).join('') + '<h4 style="margin:16px 0 8px;font-size:15px;">Team row order</h4>' +
+        teamRows.map(function (person) {
+            const note = person.group === 'team' ? '' : ' <span style="color:#64748b;">(also under Administration)</span>';
+            return '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 12px;margin-bottom:6px;"><span>' + escAttr(person.name || 'Unnamed') + note + '</span><span><button type="button" class="btn" onclick="moveTeamRow(\'' + person.id + '\', -1)">Up</button> <button type="button" class="btn" onclick="moveTeamRow(\'' + person.id + '\', 1)">Down</button></span></div>';
+        }).join('');
+}
+
+function saveStaffPeople(event, form) {
+    const payload = {
+        leadership_title: document.getElementById('leadership_title').value.trim(),
+        admin_title: document.getElementById('admin_title').value.trim(),
+        team_title: document.getElementById('team_title').value.trim(),
+        team_lead: document.getElementById('team_lead').value.trim(),
+        people: staffPeople.filter(function (person) { return person.name.trim(); }).map(function (person) {
+            return {
+                id: person.id,
+                name: person.name.trim(),
+                position: String(person.position || '').trim(),
+                bio: String(person.bio || '').trim(),
+                image: String(person.image || '').trim(),
+                group: person.group,
+                alsoTeam: !!person.alsoTeam
+            };
+        }),
+        team_order: staffTeamOrder.filter(function (id) {
+            const person = staffPeople.find(function (item) { return item.id === id; });
+            return person && person.name.trim() && (person.group === 'team' || person.alsoTeam);
+        })
+    };
+    document.getElementById('staff_directory_json').value = JSON.stringify(payload);
+    return handleAdminFormSubmit(event, form);
+}
+
+window.handleAdminMediaPick = function (fieldId, imageUrl) {
+    if (String(fieldId).indexOf('staff_image_') !== 0) return false;
+    const id = String(fieldId).slice('staff_image_'.length);
+    const input = document.getElementById(fieldId);
+    if (input) input.value = imageUrl;
+    updateStaffField(id, 'image', imageUrl);
+    return true;
+};
+
+useDefaultStaff();
+renderStaffEditor();
+renderRibbonPages(['teachers.html']);
+
+['ribbon_font', 'heading_font', 'name_font', 'role_font'].forEach(fillFontSelect);
+if (document.getElementById('ribbon_font') && !document.getElementById('ribbon_font').value) {
+    document.getElementById('ribbon_font').value = 'Inter';
+}
+updateYearsPreview();
 
 (async function() {
     await loadTeachers();
@@ -152,6 +724,12 @@ async function loadTeachersSettings() {
             document.getElementById('teachers_page_subtitle').value = teachersSettings.subtitle || '';
             document.getElementById('teachers_hero_image').value = teachersSettings.hero_image || '';
             updateTeachersHeroPreview(teachersSettings.hero_image || '');
+            let staffStyle = teachersSettings.staff_style || {};
+            if (typeof staffStyle === 'string' && staffStyle.trim()) {
+                try { staffStyle = JSON.parse(staffStyle); } catch (parseError) { staffStyle = {}; }
+            }
+            applyStaffStyleForm(staffStyle);
+            applySavedDirectory(teachersSettings.staff_directory || null);
             if (Array.isArray(teachersSettings.teachers) && teachersSettings.teachers.length && !teachers.length) {
                 teachers = teachersSettings.teachers;
                 displayTeachers();

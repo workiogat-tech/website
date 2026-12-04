@@ -145,7 +145,13 @@ $contact = $db->fetchOne("SELECT * FROM contact_content WHERE is_active = 1 ORDE
 
     <?php $mapSettings = $db->fetchOne("SELECT * FROM map_settings WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1") ?? []; ?>
     <form method="POST" action="api/content/map-settings.php" id="mapForm" onsubmit="return handleAdminFormSubmit(event, this);" style="margin-top:24px;background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:18px;">
-        <h3 style="margin:0 0 8px;font-size:18px;">Or enter the coordinates</h3>
+        <h3 style="margin:0 0 8px;font-size:18px;">Actual place name</h3>
+        <p style="color:#57534e;font-size:14px;line-height:1.5;margin:0 0 14px;">Type the place the way it appears on Google Maps. Get Directions sends visitors there.</p>
+        <div class="form-group">
+            <label class="form-label">Place name</label>
+            <input type="text" name="map_query" class="form-input" placeholder="Zion Schools, Katali" value="<?php echo htmlspecialchars($mapSettings['map_query'] ?? ''); ?>">
+        </div>
+        <h3 style="margin:18px 0 8px;font-size:18px;">Or enter the coordinates</h3>
         <p style="color:#57534e;font-size:14px;line-height:1.5;margin:0 0 14px;">In Google Maps, right-click the school. The first line looks like <strong>-1.292100, 36.821900</strong>. The first number is latitude. The second is longitude. The Contact page uses this pin when no embed code is saved.</p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
             <div class="form-group">
