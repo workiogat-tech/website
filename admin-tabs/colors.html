@@ -10,13 +10,7 @@
         <h2>Colors</h2>
         <p style="margin-bottom: 12px; color: #57534e;">Branding sets the default school color. This screen stores a palette for each part of the site. A page uses its own primary color when one is saved.</p>
         <div style="background: #f5f5f4; border-radius: 10px; padding: 14px 16px; margin-bottom: 22px; color: #44403c; font-size: 14px; line-height: 1.5;">
-            <strong>Primary</strong> is headings and links.
-            <strong>Secondary</strong> is the darker shade.
-            <strong>Background</strong> is the page background.
-            <strong>Text</strong> is paragraph text.
-            <strong>Accent</strong> is highlights.
-            <strong>Hover</strong> is the color when a visitor hovers a button.
-            Choose a color, then click Save all colors.
+            Each card shows the words from the website. The words are painted with the color that changes them. A line that says <strong>No word uses this color</strong> does not change any wording. Choose a color, then click Save all colors.
         </div>
         
         <form id="colorsForm" action="api/content/website-colors.php" method="POST" onsubmit="return handleAdminFormSubmit(event, this);">
@@ -46,7 +40,18 @@
                 const result = await response.json();
                 
                 if (result.success) {
-                    renderColorsForm(result.data);
+                    const data = result.data || {};
+                    if (!data.colors || !Object.keys(data.colors).length) {
+                        const extra = await readJson('/api/content/website-colors.php');
+                        const rows = extra && (extra.colors || extra.data);
+                        if (Array.isArray(rows)) {
+                            data.colors = {};
+                            rows.forEach(function (row) {
+                                if (row && row.section_name) data.colors[row.section_name] = row;
+                            });
+                        }
+                    }
+                    renderColorsForm(data);
                 } else {
                     document.getElementById('colors-container').innerHTML = 
                         '<div style="padding: 20px; background: #fee; border: 2px solid #f00; border-radius: 8px; color: #c00;">Error loading colors data</div>';
@@ -58,25 +63,330 @@
             }
         }
 
+        const COLOR_FIELDS = {
+            primaryColor: ['primaryColor', 'primary_color', '#800020'],
+            secondaryColor: ['secondaryColor', 'secondary_color', '#6B0000'],
+            backgroundColor: ['backgroundColor', 'background_color', '#ffffff'],
+            textColor: ['textColor', 'text_color', '#1e293b'],
+            accentColor: ['accentColor', 'accent_color', '#800020'],
+            hoverColor: ['hoverColor', 'hover_color', '#6B0000']
+        };
+        const FALLBACK_SECTIONS = [
+            { name: 'header', label: 'Header', group: 'Site-wide' },
+            { name: 'footer', label: 'Footer', group: 'Site-wide' },
+            { name: 'buttons', label: 'Buttons', group: 'Site-wide' },
+            { name: 'index', label: 'Homepage', group: 'Homepage' },
+            { name: 'hero', label: 'Hero', group: 'Homepage' },
+            { name: 'about-section', label: 'About', group: 'Homepage' },
+            { name: 'school-life', label: 'School Life', group: 'Homepage' },
+            { name: 'academics', label: 'Academics', group: 'Homepage' },
+            { name: 'sports', label: 'Sports', group: 'Homepage' },
+            { name: 'vision-mission', label: 'Vision and Mission', group: 'Homepage' },
+            { name: 'core-values', label: 'Core Values', group: 'Homepage' },
+            { name: 'why-choose', label: 'Why Choose Us', group: 'Homepage' },
+            { name: 'join-section', label: 'Join', group: 'Homepage' },
+            { name: 'about', label: 'About', group: 'Pages' },
+            { name: 'activities', label: 'Activities', group: 'Pages' },
+            { name: 'admission', label: 'Admission', group: 'Pages' },
+            { name: 'announcements', label: 'Announcements', group: 'Pages' },
+            { name: 'clubs', label: 'Clubs', group: 'Pages' },
+            { name: 'contact', label: 'Contact', group: 'Pages' },
+            { name: 'curriculum', label: 'Curriculum', group: 'Pages' },
+            { name: 'events', label: 'Events', group: 'Pages' },
+            { name: 'facilities', label: 'Facilities', group: 'Pages' },
+            { name: 'gallery', label: 'Gallery', group: 'Pages' },
+            { name: 'give-back', label: 'Give Back', group: 'Pages' },
+            { name: 'news', label: 'News', group: 'Pages' },
+            { name: 'parents', label: 'Parents', group: 'Pages' },
+            { name: 'people-behind-school', label: 'Our People', group: 'Pages' },
+            { name: 'resources', label: 'Resources', group: 'Pages' },
+            { name: 'school-background', label: 'Background', group: 'Pages' },
+            { name: 'sponsorship', label: 'Sponsorship', group: 'Pages' },
+            { name: 'teachers', label: 'Teachers', group: 'Pages' },
+            { name: 'testimonials', label: 'Testimonials', group: 'Pages' }
+        ];
+        const PAGE_SOURCES = {
+            about: '/api/content/about.php',
+            activities: '/api/content/activities-settings.php',
+            admission: '/api/content/admission.php',
+            announcements: '/api/content/announcements-settings.php',
+            clubs: '/api/content/clubs.php',
+            contact: '/api/content/contact.php',
+            curriculum: '/api/content/curriculum.php',
+            events: '/api/content/activities-settings.php',
+            facilities: '/api/content/facilities-settings.php',
+            gallery: '/api/content/gallery-settings.php',
+            'give-back': '/api/content/giveback.php',
+            news: '/api/content/news-settings.php',
+            parents: '/api/content/parents.php',
+            'people-behind-school': '/api/content/people-behind-school.php',
+            resources: '/api/content/resources.php',
+            'school-background': '/api/content/school-background.php',
+            sponsorship: '/api/content/sponsorship.php',
+            teachers: '/api/content/teachers-settings.php',
+            testimonials: '/api/content/testimonials-settings.php'
+        };
+        const siteWords = {};
+
+        function clipWords(value, max) {
+            const text = String(value || '').replace(/\s+/g, ' ').trim();
+            if (!text || text.indexOf('data:') === 0) return '';
+            return text.length > max ? text.slice(0, max - 1).trim() + '…' : text;
+        }
+
+        function wordLine(field, role, samples, kind) {
+            const list = [];
+            (samples || []).forEach(function (sample) {
+                const text = clipWords(sample, 80);
+                if (text && list.indexOf(text) === -1 && list.length < 4) list.push(text);
+            });
+            return { field: field, role: role, samples: list, kind: kind || 'text' };
+        }
+
+        function unusedLine(field) {
+            return wordLine(field, 'Not used', [], 'text');
+        }
+
+        function pageSpec(label, titles, paragraphs, buttons, banner) {
+            return {
+                note: 'On the ' + label + ' page. The photo banner title stays white.',
+                extra: (banner || []).slice(0, 2).map(function (sample) {
+                    return { samples: [sample], role: 'Photo banner. Stays white.', color: '#ffffff', bg: '#4a1020' };
+                }),
+                lines: [
+                    wordLine('primaryColor', 'Headings and links', titles.length ? titles : [label]),
+                    wordLine('textColor', 'Paragraphs', paragraphs.length ? paragraphs : ['The paragraphs on this page']),
+                    wordLine('backgroundColor', 'Page background', [], 'text'),
+                    wordLine('secondaryColor', 'Button when the mouse is over it', buttons.length ? buttons : ['The buttons on this page'], 'chip'),
+                    unusedLine('accentColor'),
+                    unusedLine('hoverColor')
+                ]
+            };
+        }
+
+        function defaultWords(section) {
+            const label = section.label;
+            const name = section.name;
+            if (name === 'header') {
+                return {
+                    note: 'The bar across the top of every page.',
+                    lines: [
+                        wordLine('primaryColor', 'The bar behind the menu', ['Home', 'Who We Are', 'Contact'], 'chip'),
+                        unusedLine('secondaryColor'),
+                        unusedLine('backgroundColor'),
+                        wordLine('textColor', 'Menu words', ['Home', 'Who We Are', 'School Life', 'Contact']),
+                        unusedLine('accentColor'),
+                        unusedLine('hoverColor')
+                    ]
+                };
+            }
+            if (name === 'footer') {
+                return {
+                    note: 'Footer words follow the page Primary color. These swatches do not change them.',
+                    extra: [{ samples: ['Quick Links', 'Social Media', 'Contact'], role: 'Colored by the page Primary color, not these swatches.', color: '#ffffff', bg: '#4a1020' }],
+                    lines: [unusedLine('primaryColor'), unusedLine('secondaryColor'), unusedLine('backgroundColor'), unusedLine('textColor'), unusedLine('accentColor'), unusedLine('hoverColor')]
+                };
+            }
+            if (name === 'buttons') {
+                return {
+                    note: 'Buttons such as the main action on a page.',
+                    lines: [
+                        wordLine('primaryColor', 'Button fill', ['Explore Events', 'Learn more'], 'chip'),
+                        unusedLine('secondaryColor'),
+                        unusedLine('backgroundColor'),
+                        unusedLine('textColor'),
+                        unusedLine('accentColor'),
+                        unusedLine('hoverColor')
+                    ]
+                };
+            }
+            if (name === 'hero') {
+                return {
+                    note: 'The welcome line and its buttons are colored in the Hero editor, not by these swatches.',
+                    extra: [{ samples: ['Welcome'], role: 'Colored in the Hero editor, not here.', color: '#ffffff', bg: '#4a1020' }],
+                    lines: [unusedLine('primaryColor'), unusedLine('secondaryColor'), unusedLine('backgroundColor'), unusedLine('textColor'), unusedLine('accentColor'), unusedLine('hoverColor')]
+                };
+            }
+            if (name === 'core-values') {
+                return {
+                    note: 'The values boxes on the home page.',
+                    lines: [
+                        wordLine('primaryColor', 'Heading above the boxes', ['Core Values']),
+                        unusedLine('secondaryColor'),
+                        wordLine('backgroundColor', 'The box behind these words', ['Integrity', 'Excellence'], 'card'),
+                        wordLine('textColor', 'The words inside each box', ['Integrity', 'Excellence']),
+                        unusedLine('accentColor'),
+                        wordLine('hoverColor', 'The box when a visitor hovers it', ['Integrity'], 'chip')
+                    ]
+                };
+            }
+            if (name === 'why-choose') {
+                return {
+                    note: 'The Why Choose block on the home page.',
+                    lines: [
+                        wordLine('primaryColor', 'The heading', ['Why Choose Us']),
+                        unusedLine('secondaryColor'),
+                        wordLine('backgroundColor', 'The area behind the words', []),
+                        wordLine('textColor', 'The points under the heading', ['The points under the heading']),
+                        wordLine('accentColor', 'The dots beside each point', ['The points']),
+                        wordLine('hoverColor', 'A point when the mouse is over it', ['The points'], 'chip')
+                    ]
+                };
+            }
+            if (name === 'academics') {
+                return {
+                    note: 'The academics block on the home page.',
+                    lines: [
+                        wordLine('primaryColor', 'The heading', ['Academics']),
+                        unusedLine('secondaryColor'),
+                        wordLine('backgroundColor', 'The area behind the words', []),
+                        wordLine('textColor', 'The paragraph', ['The paragraph under the heading']),
+                        wordLine('accentColor', 'The numbers', ['Students']),
+                        unusedLine('hoverColor')
+                    ]
+                };
+            }
+            if (name === 'vision-mission') {
+                return {
+                    note: 'Vision stays white on its colored card. These colors change the Mission words.',
+                    extra: [{ samples: ['Vision'], role: 'Stays white on the colored card.', color: '#ffffff', bg: '#4a1020' }],
+                    lines: [
+                        wordLine('primaryColor', 'The Mission heading', ['Mission']),
+                        unusedLine('secondaryColor'),
+                        wordLine('backgroundColor', 'The area behind the cards', []),
+                        wordLine('textColor', 'The Mission paragraph', ['The mission paragraph']),
+                        unusedLine('accentColor'),
+                        unusedLine('hoverColor')
+                    ]
+                };
+            }
+            if (name === 'join-section' || name === 'school-life' || name === 'sports' || name === 'about-section') {
+                return {
+                    note: 'These words belong to this block. The block is not on the home page, so the colors do not show there.',
+                    lines: [
+                        wordLine('primaryColor', 'The heading', [label]),
+                        unusedLine('secondaryColor'),
+                        unusedLine('backgroundColor'),
+                        wordLine('textColor', 'The paragraph', ['The paragraph under the heading']),
+                        unusedLine('accentColor'),
+                        unusedLine('hoverColor')
+                    ]
+                };
+            }
+            if (name === 'index') {
+                return {
+                    note: 'Colors the whole home page. A block with its own card can override its own words.',
+                    lines: [
+                        wordLine('primaryColor', 'Headings and links', ['Why Choose Us', 'Mission']),
+                        wordLine('textColor', 'Paragraphs', ['The paragraphs on the home page']),
+                        wordLine('backgroundColor', 'Page background', []),
+                        wordLine('secondaryColor', 'Buttons when the mouse is over them', ['Explore Events'], 'chip'),
+                        unusedLine('accentColor'),
+                        unusedLine('hoverColor')
+                    ]
+                };
+            }
+            return pageSpec(label, [label], [], [], [label]);
+        }
+
+        function readCardColors(card) {
+            const colors = {};
+            card.querySelectorAll('input[type="color"]').forEach(function (input) {
+                const match = String(input.name || '').match(/\[(primaryColor|secondaryColor|backgroundColor|textColor|accentColor|hoverColor)\]$/);
+                if (match) colors[match[1]] = input.value;
+            });
+            return colors;
+        }
+
+        function previewHtml(spec, colors) {
+            const extras = (spec.extra || []).map(function (item) {
+                const words = (item.samples || []).map(escapeHtml).join(' · ');
+                if (!words) return '';
+                return `<div style="margin:0 0 10px;"><div style="display:inline-block;font-weight:700;color:${item.color || '#fff'};background:${item.bg || 'transparent'};padding:${item.bg ? '4px 8px' : '0'};border-radius:6px;">${words}</div><div style="font-size:11px;color:#78716c;margin-top:3px;">${escapeHtml(item.role)}</div></div>`;
+            }).join('');
+            const bits = (spec.lines || []).map(function (line) {
+                if (!line.samples.length) return '';
+                const words = line.samples.map(escapeHtml).join('<br>');
+                if (line.kind === 'chip' || line.field === 'secondaryColor' || line.field === 'hoverColor' && line.kind === 'chip') {
+                    return `<div style="margin:0 0 10px;"><span data-word-field="${line.field}" data-word-kind="chip" style="display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;background:${colors[line.field] || '#6B0000'};color:#fff;">${words}</span><div style="font-size:11px;color:#78716c;margin-top:4px;">${escapeHtml(line.role)}</div></div>`;
+                }
+                if (line.kind === 'card') {
+                    return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" data-word-kind="card" style="display:inline-block;padding:10px 14px;border-radius:10px;font-weight:700;background:${colors.backgroundColor || '#800020'};color:${colors.textColor || '#fff'};">${words}</div><div style="font-size:11px;color:#78716c;margin-top:4px;">${escapeHtml(line.role)}</div></div>`;
+                }
+                return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" style="font-weight:700;color:${colors[line.field] || '#1c1917'};">${words}</div><div style="font-size:11px;color:#78716c;margin-top:3px;">${escapeHtml(line.role)}</div></div>`;
+            }).join('');
+            const bg = colors.backgroundColor && colors.backgroundColor.toLowerCase() !== '#ffffff' ? colors.backgroundColor : '#fff';
+            return `<div class="site-word-preview" style="background:${bg};border:1px solid #e7e5e4;border-radius:10px;padding:12px 14px;margin:0 0 14px;"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#78716c;margin-bottom:8px;">Words on the website</div>${extras}${bits || '<p style="margin:0;color:#78716c;font-size:13px;">No words on the site use these colors.</p>'}</div>`;
+        }
+
         function colorCard(section, colorsMap) {
             const colorData = colorsMap[section.name] || {};
-            const coreValues = section.name === 'core-values';
-            const fields = [
-                ['primaryColor', 'primary_color', coreValues ? 'Title color' : 'Primary', coreValues ? '#800020' : '#800020'],
-                ['secondaryColor', 'secondary_color', 'Secondary', '#6B0000'],
-                ['backgroundColor', 'background_color', coreValues ? 'Card color' : 'Background', coreValues ? '#f3f4f6' : '#ffffff'],
-                ['textColor', 'text_color', coreValues ? 'Card text' : 'Text', coreValues ? '#1f2937' : '#1e293b'],
-                ['accentColor', 'accent_color', 'Accent', '#800020'],
-                ['hoverColor', 'hover_color', coreValues ? 'Card hover' : 'Hover', coreValues ? '#e5e7eb' : '#6B0000']
-            ];
-            const inputs = fields.map(function (field) {
-                const value = colorData[field[1]] || field[3];
-                return `<div><label style="display:block;font-size:12px;font-weight:600;margin-bottom:5px;color:#57534e;">${field[2]}</label><input type="color" name="colors[${escapeHtml(section.name)}][${field[0]}]" style="height:42px;width:100%;cursor:pointer;border:1px solid #d6d3d1;border-radius:6px;background:#fff;" value="${escapeHtml(value)}"></div>`;
+            const spec = siteWords[section.name] || defaultWords(section);
+            siteWords[section.name] = spec;
+            const colors = {};
+            Object.keys(COLOR_FIELDS).forEach(function (key) {
+                colors[key] = colorData[COLOR_FIELDS[key][1]] || COLOR_FIELDS[key][2];
+            });
+            if (section.name === 'core-values') {
+                colors.backgroundColor = colorData.background_color || '#f3f4f6';
+                colors.textColor = colorData.text_color || '#1f2937';
+                colors.hoverColor = colorData.hover_color || '#e5e7eb';
+            }
+            const inputs = spec.lines.map(function (line) {
+                const meta = COLOR_FIELDS[line.field];
+                const value = colors[line.field] || meta[2];
+                const quote = line.samples.length ? '“' + line.samples.slice(0, 3).join('”  “') + '”' : (line.field === 'backgroundColor' ? 'The area behind the words' : 'No word uses this color');
+                return `<div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">${escapeHtml(line.role)}</label><input type="color" name="colors[${escapeHtml(section.name)}][${meta[0]}]" style="height:42px;width:100%;cursor:pointer;border:1px solid #d6d3d1;border-radius:6px;background:#fff;" value="${escapeHtml(value)}"><div data-quote="${line.field}" style="margin-top:6px;font-size:12px;line-height:1.4;color:#44403c;">${escapeHtml(quote)}</div></div>`;
             }).join('');
-            const note = coreValues
-                ? '<p style="margin:0 0 12px;color:#57534e;font-size:13px;line-height:1.45;">Homepage Core Values boxes. Card color fills each box. Card text is the wording inside it. Title color is the heading above the boxes.</p>'
-                : '';
-            return `<div class="color-section-card" data-color-label="${escapeHtml(section.label)} ${escapeHtml(section.name)}" style="background:#fff;padding:16px;border-radius:12px;border:1px solid #e7e5e4;"><h4 style="font-size:15px;font-weight:650;margin:0 0 12px;color:#1c1917;">${escapeHtml(section.label)}</h4>${note}<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${inputs}</div><input type="hidden" name="colors[${escapeHtml(section.name)}][sectionName]" value="${escapeHtml(section.name)}"></div>`;
+            return `<div class="color-section-card" data-section="${escapeHtml(section.name)}" data-color-label="${escapeHtml(section.label)} ${escapeHtml(section.name)}" style="background:#fff;padding:16px;border-radius:12px;border:1px solid #e7e5e4;"><h4 style="font-size:15px;font-weight:650;margin:0 0 6px;color:#1c1917;">${escapeHtml(section.label)}</h4><p class="site-word-note" style="margin:0 0 12px;color:#57534e;font-size:13px;line-height:1.45;">${escapeHtml(spec.note || '')}</p>${previewHtml(spec, colors)}<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${inputs}</div><input type="hidden" name="colors[${escapeHtml(section.name)}][sectionName]" value="${escapeHtml(section.name)}"></div>`;
+        }
+
+        function paintWordCard(card) {
+            const colors = readCardColors(card);
+            const box = card.querySelector('.site-word-preview');
+            if (box && colors.backgroundColor && colors.backgroundColor.toLowerCase() !== '#ffffff') {
+                box.style.background = colors.backgroundColor;
+            } else if (box) {
+                box.style.background = '#fff';
+            }
+            card.querySelectorAll('[data-word-field]').forEach(function (el) {
+                const field = el.getAttribute('data-word-field');
+                const color = colors[field];
+                if (!color) return;
+                if (el.getAttribute('data-word-kind') === 'chip') {
+                    el.style.background = color;
+                    el.style.color = '#ffffff';
+                } else if (el.getAttribute('data-word-kind') === 'card') {
+                    el.style.background = colors.backgroundColor || color;
+                    el.style.color = colors.textColor || '#ffffff';
+                } else {
+                    el.style.color = color;
+                }
+            });
+        }
+
+        function refreshWordCards() {
+            document.querySelectorAll('.color-section-card').forEach(function (card) {
+                const name = card.getAttribute('data-section');
+                const spec = siteWords[name];
+                if (!spec) return;
+                const note = card.querySelector('.site-word-note');
+                if (note) note.textContent = spec.note || '';
+                const preview = card.querySelector('.site-word-preview');
+                if (preview) {
+                    const holder = document.createElement('div');
+                    holder.innerHTML = previewHtml(spec, readCardColors(card));
+                    preview.replaceWith(holder.firstChild);
+                }
+                (spec.lines || []).forEach(function (line) {
+                    const quote = card.querySelector('[data-quote="' + line.field + '"]');
+                    if (!quote) return;
+                    quote.textContent = line.samples.length ? '“' + line.samples.slice(0, 3).join('”  “') + '”' : (line.field === 'backgroundColor' ? 'The area behind the words' : 'No word uses this color');
+                    const label = quote.parentElement && quote.parentElement.querySelector('label');
+                    if (label) label.textContent = line.role;
+                });
+                paintWordCard(card);
+            });
         }
 
         function filterColorCards(query) {
@@ -89,7 +399,7 @@
 
         function renderColorsForm(data) {
             const colorsMap = data.colors || {};
-            const sections = data.sections || [];
+            const sections = (data.sections && data.sections.length) ? data.sections : FALLBACK_SECTIONS;
             const order = ['Site-wide', 'Homepage', 'Pages'];
             const notes = {
                 'Site-wide': 'Header, footer, and the shared button palette.',
@@ -111,6 +421,246 @@
                 html += '</div>';
             });
             document.getElementById('colors-container').innerHTML = html;
+            const box = document.getElementById('colors-container');
+            if (!box.dataset.wordsBound) {
+                box.dataset.wordsBound = '1';
+                box.addEventListener('input', function (event) {
+                    const card = event.target.closest('.color-section-card');
+                    if (card) paintWordCard(card);
+                });
+            }
+            loadSiteWords();
+        }
+
+        function listText(rows, keys, max) {
+            const out = [];
+            (rows || []).forEach(function (row) {
+                const value = typeof row === 'string' ? clipWords(row, 80) : textOf(row, keys);
+                if (value && out.indexOf(value) === -1 && out.length < max) out.push(value);
+            });
+            return out;
+        }
+
+        function textOf(row, keys) {
+            if (!row || typeof row !== 'object') return '';
+            for (let i = 0; i < keys.length; i++) {
+                const value = clipWords(row[keys[i]], 80);
+                if (value) return value;
+            }
+            return '';
+        }
+
+        function payloadBody(json) {
+            if (!json || typeof json !== 'object') return null;
+            if (json.data && typeof json.data === 'object') return json.data;
+            return json;
+        }
+
+        function harvestPage(payload) {
+            const titles = [];
+            const bodies = [];
+            const buttons = [];
+            const banner = [];
+            function take(list, value, max) {
+                const text = clipWords(value, 80);
+                if (!text || list.indexOf(text) !== -1 || list.length >= max) return;
+                list.push(text);
+            }
+            function walk(node, depth, inList) {
+                if (!node || depth > 4) return;
+                if (Array.isArray(node)) {
+                    node.slice(0, 8).forEach(function (item) { walk(item, depth + 1, true); });
+                    return;
+                }
+                if (typeof node !== 'object') return;
+                if (!inList && depth <= 2) {
+                    take(banner, node.hero_title || node.page_title || node.title, 1);
+                }
+                ['title', 'page_title', 'hero_title', 'section_title', 'name', 'headline'].forEach(function (key) {
+                    take(titles, node[key], 4);
+                });
+                ['content', 'description', 'subtitle', 'page_subtitle', 'intro_text', 'excerpt', 'summary', 'mission_content'].forEach(function (key) {
+                    take(bodies, node[key], 2);
+                });
+                ['button_text', 'cta_text', 'form_button'].forEach(function (key) {
+                    take(buttons, node[key], 2);
+                });
+                Object.keys(node).forEach(function (key) {
+                    if (key === 'branding' || key === 'image' || key === 'hero_image' || key === 'slides') return;
+                    if (node[key] && typeof node[key] === 'object') walk(node[key], depth + 1, false);
+                });
+            }
+            walk(payload, 0, false);
+            return { titles: titles, bodies: bodies, buttons: buttons, banner: banner };
+        }
+
+        async function readJson(url) {
+            try {
+                const response = await fetch(url, { credentials: 'same-origin' });
+                if (!response.ok) return null;
+                return await response.json();
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function applyHomeWords(data) {
+            const hero = data.heroContent || {};
+            const why = data.whyChooseContent || {};
+            const points = listText(data.whyChoosePoints, ['point_text', 'text'], 4);
+            const academics = data.academicsContent || {};
+            const vision = data.visionMissionContent || {};
+            const values = listText(data.coreValues, ['value_name', 'name'], 4);
+            const life = listText(data.schoolLifeItems, ['title', 'name'], 4);
+            const sports = listText(data.sportsItems, ['name', 'title'], 4);
+            const columns = listText(data.threeColumnSections, ['title'], 4);
+            const about = data.aboutContent || {};
+            const join = data.joinSectionContent || {};
+            const contact = data.contactInfo || {};
+            if (siteWords.hero && (hero.headline || hero.subheadline || hero.cta_text)) {
+                siteWords.hero.extra = [{
+                    samples: [hero.headline, hero.subheadline, hero.cta_text, hero.cta2_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean).slice(0, 3),
+                    role: 'Colored in the Hero editor, not here.',
+                    color: '#ffffff',
+                    bg: '#4a1020'
+                }];
+                siteWords.hero.note = 'The welcome line and its buttons are colored in the Hero editor, not by these swatches.';
+            }
+            const homeHeadings = [why.title, academics.title, vision.mission_title, vision.vision_title].concat(columns).map(function (item) { return clipWords(item, 80); }).filter(Boolean);
+            const homeText = [why.title ? '' : '', academics.description, vision.mission_text, about.content].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
+            if (siteWords.index && homeHeadings.length) siteWords.index.lines[0].samples = homeHeadings.slice(0, 4);
+            if (siteWords.index && homeText.length) siteWords.index.lines[1].samples = homeText.slice(0, 2);
+            const homeButtons = [hero.cta_text, hero.cta2_text, academics.button_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
+            if (homeButtons.length) {
+                if (siteWords.index) siteWords.index.lines[3].samples = homeButtons.slice(0, 3);
+                if (siteWords.buttons) siteWords.buttons.lines[0].samples = homeButtons.slice(0, 3);
+            }
+            if (siteWords['why-choose'] && (why.title || points.length)) {
+                siteWords['why-choose'].lines[0].samples = [clipWords(why.title, 80) || 'Why Choose Us'];
+                if (points.length) {
+                    siteWords['why-choose'].lines[3].samples = points;
+                    siteWords['why-choose'].lines[4].samples = [points[0]];
+                    siteWords['why-choose'].lines[5].samples = [points[0]];
+                }
+            }
+            if (siteWords.academics && (academics.title || academics.description)) {
+                siteWords.academics.lines[0].samples = [clipWords(academics.title, 80) || 'Academics'];
+                const paragraph = [academics.description, academics.motto].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
+                if (paragraph.length) siteWords.academics.lines[3].samples = paragraph;
+                const numbers = [academics.student_count, academics.success_rate].map(function (item) { return clipWords(item, 40); }).filter(Boolean);
+                if (numbers.length) siteWords.academics.lines[4].samples = numbers;
+            }
+            if (siteWords['vision-mission'] && (vision.mission_title || vision.mission_text || vision.vision_title)) {
+                siteWords['vision-mission'].lines[0].samples = [clipWords(vision.mission_title, 80) || 'Mission'];
+                if (vision.mission_text) siteWords['vision-mission'].lines[3].samples = [clipWords(vision.mission_text, 80)];
+                if (vision.vision_title || vision.vision_text) {
+                    siteWords['vision-mission'].extra = [{
+                        samples: [vision.vision_title || 'Vision', vision.vision_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean).slice(0, 2),
+                        role: 'Stays white on the colored card.',
+                        color: '#ffffff',
+                        bg: '#4a1020'
+                    }];
+                }
+            }
+            if (siteWords['core-values'] && values.length) {
+                const title = clipWords(vision.core_values_title, 80) || 'Core Values';
+                siteWords['core-values'].lines[0].samples = [title];
+                siteWords['core-values'].lines[2].samples = values;
+                siteWords['core-values'].lines[3].samples = values;
+                siteWords['core-values'].lines[5].samples = [values[0]];
+            }
+            if (siteWords['school-life'] && life.length) {
+                siteWords['school-life'].lines[0].samples = life.slice(0, 1);
+                siteWords['school-life'].lines[3].samples = life;
+                siteWords['school-life'].note = 'Saved school-life words. This block is not on the home page, so these colors do not show there.';
+            }
+            if (siteWords.sports && sports.length) {
+                siteWords.sports.lines[0].samples = sports.slice(0, 1);
+                siteWords.sports.lines[3].samples = sports;
+                siteWords.sports.note = 'Saved sports words. This block is not on the home page, so these colors do not show there.';
+            }
+            if (siteWords['about-section'] && (about.title || about.content)) {
+                siteWords['about-section'].lines[0].samples = [clipWords(about.title, 80) || 'About'];
+                if (about.content) siteWords['about-section'].lines[3].samples = [clipWords(about.content, 80)];
+                siteWords['about-section'].note = 'The About page heading is colored by the About card under Pages.';
+            }
+            if (siteWords['join-section'] && (join.title || join.description)) {
+                siteWords['join-section'].lines[0].samples = [clipWords(join.title, 80) || 'Join'];
+                const joinText = [join.description].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
+                if (joinText.length) siteWords['join-section'].lines[3].samples = joinText;
+                const joinButtons = [join.contact_button_text, join.learn_more_button_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
+                if (joinButtons.length) {
+                    siteWords['join-section'].lines[1] = wordLine('secondaryColor', 'The buttons', joinButtons, 'chip');
+                }
+                siteWords['join-section'].note = 'Saved Join words. This block is not on the home page, so these colors do not show there.';
+            }
+            if (contact.page_title || contact.form_title) {
+                const found = harvestPage(contact);
+                siteWords.contact = pageSpec('Contact', found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : ['Contact']);
+            }
+        }
+
+        function applyPageWords(name, payload) {
+            const body = payloadBody(payload);
+            if (!body) return;
+            const found = harvestPage(body);
+            if (!found.titles.length && !found.bodies.length && !found.banner.length) return;
+            const section = FALLBACK_SECTIONS.find(function (item) { return item.name === name; });
+            const label = section ? section.label : name;
+            siteWords[name] = pageSpec(label, found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : [label]);
+        }
+
+        async function loadSiteWords() {
+            const home = await readJson('/api/public/homepage-data.php');
+            if (home && home.data && siteWords.index) applyHomeWords(home.data);
+            const header = await readJson('/api/public/header-data.php');
+            const headerBody = header && (header.data || header);
+            if (headerBody && siteWords.header) {
+                const labels = [];
+                const nav = headerBody.navigation || [];
+                nav.forEach(function (item) {
+                    const label = clipWords(item.label || item.title || item.name, 40);
+                    if (label && labels.indexOf(label) === -1) labels.push(label);
+                });
+                if (labels.length) {
+                    siteWords.header.lines[0].samples = labels.slice(0, 4);
+                    siteWords.header.lines[3].samples = labels.slice(0, 4);
+                }
+            }
+            const footer = await readJson('/api/public/footer-data.php');
+            const footerBody = footer && (footer.data || footer);
+            if (footerBody && siteWords.footer) {
+                const words = [];
+                const content = footerBody.footerContent || footerBody.footer || {};
+                [content.school_name, content.links_heading, content.connect_heading].forEach(function (item) {
+                    const text = clipWords(item, 40);
+                    if (text) words.push(text);
+                });
+                (footerBody.quickLinks || footerBody.links || []).forEach(function (item) {
+                    const text = clipWords(item.label || item.title || item.name, 40);
+                    if (text && words.indexOf(text) === -1 && words.length < 4) words.push(text);
+                });
+                if (words.length) {
+                    siteWords.footer.extra = [{
+                        samples: words.slice(0, 4),
+                        role: 'Colored by the page Primary color, not these swatches.',
+                        color: '#ffffff',
+                        bg: '#4a1020'
+                    }];
+                }
+            }
+            await Promise.all(Object.keys(PAGE_SOURCES).map(async function (name) {
+                const fromPage = await readJson('/api/public/page-data.php?page=' + encodeURIComponent(name));
+                const pageBody = fromPage && fromPage.data;
+                const pageHasWords = pageBody && harvestPage(pageBody);
+                if (pageHasWords && (pageHasWords.titles.length || pageHasWords.bodies.length)) {
+                    applyPageWords(name, pageBody);
+                    return;
+                }
+                const fromContent = await readJson(PAGE_SOURCES[name]);
+                if (fromContent) applyPageWords(name, fromContent);
+            }));
+            refreshWordCards();
         }
 
         function escapeHtml(text) {

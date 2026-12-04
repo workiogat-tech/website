@@ -220,6 +220,11 @@ def homepage_payload():
         "customSectionContent": one("custom_section_content") or None,
         "threeColumnSections": supabase("three_column_sections", limit=20, order="order_index.asc"),
         "galleryImages": [],
+        "whyChooseContent": one("why_choose_content") or None,
+        "whyChoosePoints": supabase("why_choose_points", limit=20, order="order_index.asc"),
+        "visionMissionContent": one("vision_mission_content") or None,
+        "coreValues": supabase("core_values_items", limit=20, order="order_index.asc"),
+        "joinSectionContent": one("join_section_content") or None,
     }
     return {"success": True, "data": data}
 

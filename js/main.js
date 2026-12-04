@@ -524,6 +524,35 @@ function applySavedAppearance() {
                 if (coreValues.primary_color) root.style.setProperty('--core-values-title', coreValues.primary_color);
                 if (coreValues.hover_color) root.style.setProperty('--core-values-hover', coreValues.hover_color);
             }
+            function paintEls(selector, record, prop, key) {
+                if (!record || !record[key]) return;
+                const value = record[key];
+                if (prop === 'backgroundColor' && String(value).toLowerCase() === '#ffffff') return;
+                document.querySelectorAll(selector).forEach(function (el) {
+                    el.style[prop] = value;
+                });
+            }
+            paintEls('.header-top', header, 'backgroundColor', 'primary_color');
+            paintEls('.header-top .contact-item, .header-top .top-nav-link', header, 'color', 'text_color');
+            const whyChoose = byName['why-choose'];
+            paintEls('#home-why h2, #about-why .why-choose-text h2', whyChoose, 'color', 'primary_color');
+            paintEls('#home-why .point-item p, #about-why .point-item p', whyChoose, 'color', 'text_color');
+            paintEls('#home-why .point-dot, #about-why .point-dot', whyChoose, 'backgroundColor', 'accent_color');
+            paintEls('#home-why, #about-why', whyChoose, 'backgroundColor', 'background_color');
+            if (whyChoose && whyChoose.hover_color) {
+                document.querySelectorAll('#home-why, #about-why').forEach(function (el) {
+                    el.style.setProperty('--why-hover', whyChoose.hover_color);
+                });
+            }
+            const academicsColors = byName.academics;
+            paintEls('#academicsTitle', academicsColors, 'color', 'primary_color');
+            paintEls('#academicsDescription, #academicsMotto, #academicsStats .stat-label', academicsColors, 'color', 'text_color');
+            paintEls('#home-academics .stat-number', academicsColors, 'color', 'accent_color');
+            paintEls('#home-academics', academicsColors, 'backgroundColor', 'background_color');
+            const visionColors = byName['vision-mission'];
+            paintEls('#home-vision .mission-card .vision-mission-title', visionColors, 'color', 'primary_color');
+            paintEls('#home-vision .mission-card .vision-mission-text', visionColors, 'color', 'text_color');
+            paintEls('#home-vision', visionColors, 'backgroundColor', 'background_color');
             const sponsorshipCta = byName['sponsorship-cta'];
             if (sponsorshipCta) {
                 document.querySelectorAll('.sponsorship-cta-section').forEach(function (section) {
@@ -585,6 +614,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.initHeaderChrome();
     applySavedAppearance();
     setTimeout(applySavedAppearance, 1200);
+    setTimeout(applySavedAppearance, 2800);
 
     window.refreshScrollReveal();
 

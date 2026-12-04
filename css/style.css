@@ -5455,7 +5455,7 @@ svg {
 }
 
 .point-item:hover {
-    background: var(--bg-light);
+    background: var(--why-hover, var(--bg-light));
     transform: translateX(10px);
 }
 

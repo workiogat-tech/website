@@ -164,6 +164,7 @@ try {
     $data['coreValues'] = $readAll("SELECT * FROM core_values_items WHERE is_active = 1 ORDER BY order_index ASC, id ASC");
     $data['whyChooseContent'] = $readOne("SELECT * FROM why_choose_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
     $data['whyChoosePoints'] = $readAll("SELECT * FROM why_choose_points WHERE is_active = 1 ORDER BY order_index ASC, id ASC");
+    $data['joinSectionContent'] = $readOne("SELECT * FROM join_section_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
     foreach (['academicsContent', 'customSectionContent', 'whyChooseContent'] as $imageKey) {
         if (!empty($data[$imageKey]['image'])) {
             $data[$imageKey]['image'] = normalizeImageUrl($data[$imageKey]['image']);
