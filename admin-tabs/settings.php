@@ -34,6 +34,14 @@
                     <label class="form-label">Max Upload Size (MB)</label>
                     <input type="number" name="max_upload_size" class="form-input" min="1" max="500" value="<?php echo htmlspecialchars($siteSettings['max_upload_size'] ?? 50); ?>">
                 </div>
+                <div class="form-group">
+                    <input type="hidden" name="block_inspection" value="0">
+                    <label class="form-label" style="display:flex;gap:8px;align-items:center;">
+                        <input type="checkbox" name="block_inspection" value="1" <?php echo !empty($siteSettings['block_inspection']) ? 'checked' : ''; ?>>
+                        Disable inspection
+                    </label>
+                    <p style="color:#57534e;font-size:13px;line-height:1.45;">When this is on, visitors cannot right-click or use the usual inspect and view-source shortcuts. The admin page stays usable.</p>
+                </div>
                 <button type="submit" class="btn btn-primary">Save settings</button>
             </form>
             <p style="color:#78716c;font-size:13px;margin-top:12px;">These numbers are stored. The hosting server still sets the real session length and the largest file it will accept.</p>

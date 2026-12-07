@@ -272,6 +272,11 @@ def api_response(path):
         return footer_payload()
     if path in ("/api/public/homepage-data.php", "/api/public/homepage-data"):
         return homepage_payload()
+    if path in ("/api/public/site-guard.php", "/api/public/site-guard"):
+        row = one("site_settings") or {}
+        flag = row.get("block_inspection")
+        enabled = 1 if flag in (1, "1", True, "true") else 0
+        return {"success": True, "block_inspection": enabled}
     if path in SINGLES:
         table = SINGLES[path]
         row = attach_lists(table, one(table) or {})

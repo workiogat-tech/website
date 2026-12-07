@@ -21,6 +21,13 @@
                     <label class="form-label">Max Upload Size (MB)</label>
                     <input type="number" name="max_upload_size" class="form-input" id="max_upload_size" value="50" min="1" max="500">
                 </div>
+                <div class="form-group" style="margin-top: 16px;">
+                    <input type="hidden" name="block_inspection" id="block_inspection" value="0">
+                    <button type="button" id="blockInspectionButton" aria-pressed="false" style="padding: 12px 16px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; color: #1c1917; font-weight: 700; cursor: pointer;">
+                        Disable inspection: Off
+                    </button>
+                    <p style="color:#57534e;font-size:13px;line-height:1.45;margin:8px 0 0;">When this is on, visitors cannot right-click or use the usual inspect and view-source shortcuts. The admin page stays usable. Save settings after you change it. A determined visitor can still open the browser menu, because the page has to be downloaded to be shown.</p>
+                </div>
                 <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Save settings</button>
                 <p style="color:#78716c;font-size:13px;margin-top:12px;">These numbers are stored. The hosting server still sets the real session length and the largest file it will accept.</p>
             </form>
@@ -29,6 +36,23 @@
 </div>
 
 <script>
+function setInspectionButton(on) {
+    var button = document.getElementById('blockInspectionButton');
+    var field = document.getElementById('block_inspection');
+    if (!button || !field) return;
+    field.value = on ? '1' : '0';
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.textContent = on ? 'Disable inspection: On' : 'Disable inspection: Off';
+    button.style.background = on ? '#800020' : '#fff';
+    button.style.color = on ? '#fff' : '#1c1917';
+    button.style.borderColor = on ? '#800020' : '#d6d3d1';
+}
+
+document.getElementById('blockInspectionButton').addEventListener('click', function () {
+    var field = document.getElementById('block_inspection');
+    setInspectionButton(!(field && field.value === '1'));
+});
+
 (async function() {
     document.getElementById('phpVersion').textContent = 'PHP';
     document.getElementById('dbName').textContent = 'Supabase';
@@ -40,6 +64,7 @@
             const settings = savedData.settings || {};
             if (settings.session_timeout) document.getElementById('session_timeout').value = settings.session_timeout;
             if (settings.max_upload_size) document.getElementById('max_upload_size').value = settings.max_upload_size;
+            setInspectionButton(settings.block_inspection == 1 || settings.block_inspection === '1' || settings.block_inspection === true);
         }
     } catch (error) {
         console.error('Error loading saved settings:', error);

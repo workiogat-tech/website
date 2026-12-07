@@ -164,6 +164,12 @@
             festiveScript.defer = true;
             document.head.appendChild(festiveScript);
         }
+        if (!document.querySelector('script[src*="code-guard.js"]')) {
+            var guardScript = document.createElement('script');
+            guardScript.src = '/js/code-guard.js?v=20261207lock';
+            guardScript.defer = true;
+            document.head.appendChild(guardScript);
+        }
     }
 
     if (window.__pageData && typeof window.__pageData.then === 'function') {
@@ -235,24 +241,4 @@
     document.addEventListener('touchstart', function (e) {
         warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
     }, { capture: true, passive: true });
-})();
-
-(function () {
-    var file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    if (file === 'admin.html' || file === 'login.html') return;
-
-    document.addEventListener('contextmenu', function (event) {
-        event.preventDefault();
-    });
-
-    document.addEventListener('keydown', function (event) {
-        var key = String(event.key || '').toLowerCase();
-        var block = key === 'f12'
-            || (event.ctrlKey && event.shiftKey && (key === 'i' || key === 'j' || key === 'c'))
-            || (event.metaKey && event.altKey && (key === 'i' || key === 'j' || key === 'c'))
-            || (event.ctrlKey && !event.shiftKey && (key === 'u' || key === 's'));
-        if (!block) return;
-        event.preventDefault();
-        event.stopPropagation();
-    }, true);
 })();
