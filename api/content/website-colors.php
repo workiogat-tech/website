@@ -20,6 +20,34 @@ header('Content-Type: application/json');
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 
+function bannerStyleFrom($colorData) {
+    $allowedFonts = [
+        '',
+        'Georgia, serif',
+        "'Palatino Linotype', Palatino, serif",
+        'Lora, serif',
+        "'Playfair Display', serif",
+        "'Trebuchet MS', sans-serif",
+    ];
+    $color = $colorData['subtitleColor'] ?? $colorData['subtitle_color'] ?? '#ffffff';
+    if (!is_string($color) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $color)) {
+        $color = '#ffffff';
+    }
+    $font = $colorData['subtitleFont'] ?? $colorData['subtitle_font'] ?? '';
+    if (!is_string($font) || !in_array($font, $allowedFonts, true)) {
+        $font = '';
+    }
+    $size = (int) ($colorData['subtitleSize'] ?? $colorData['subtitle_size'] ?? 0);
+    if ($size < 14 || $size > 72) {
+        $size = 0;
+    }
+    $weight = (int) ($colorData['subtitleWeight'] ?? $colorData['subtitle_weight'] ?? 0);
+    if (!in_array($weight, [0, 300, 400, 600, 700], true)) {
+        $weight = 0;
+    }
+    return [$color, $font, $size, $weight];
+}
+
 // Check if table exists, if not create it, and ensure it has the correct structure
 try {
     $tableExists = $db->fetchOne("SHOW TABLES LIKE 'website_colors'");
@@ -156,6 +184,11 @@ if ($method === 'GET') {
                         'textColor' => $sectionData['textColor'] ?? null,
                         'accentColor' => $sectionData['accentColor'] ?? null,
                         'hoverColor' => $sectionData['hoverColor'] ?? null,
+                        'subtitleColor' => $sectionData['subtitleColor'] ?? null,
+                        'subtitleFont' => $sectionData['subtitleFont'] ?? null,
+                        'subtitleSize' => $sectionData['subtitleSize'] ?? null,
+                        'subtitleWeight' => $sectionData['subtitleWeight'] ?? null,
+                        'hasSubtitle' => array_key_exists('subtitleColor', $sectionData) || array_key_exists('subtitleFont', $sectionData),
                     ];
                 }
             }
@@ -205,16 +238,25 @@ if ($method === 'GET') {
                 }
                 
                 $existing = $db->fetchOne("SELECT id FROM website_colors WHERE section_name = ? AND is_active = 1", [$sectionName]);
+                $banner = bannerStyleFrom($colorData);
+                $saveBanner = !empty($colorData['hasSubtitle']);
                 
                 if ($existing && isset($existing['id'])) {
-                    $db->update(
-                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
-                        [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $sectionName]
-                    );
+                    if ($saveBanner) {
+                        $db->update(
+                            "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, subtitle_color = ?, subtitle_font = ?, subtitle_size = ?, subtitle_weight = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                            [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3], $sectionName]
+                        );
+                    } else {
+                        $db->update(
+                            "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                            [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $sectionName]
+                        );
+                    }
                 } else {
                     $db->insert(
-                        "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
-                        [$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor]
+                        "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, subtitle_color, subtitle_font, subtitle_size, subtitle_weight, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                        [$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3]]
                     );
                 }
             }
@@ -264,16 +306,25 @@ if ($method === 'GET') {
             }
             
             $existing = $db->fetchOne("SELECT id FROM website_colors WHERE section_name = ? AND is_active = 1", [$sectionName]);
+            $banner = bannerStyleFrom($input);
+            $saveBanner = array_key_exists('subtitleColor', $input) || array_key_exists('subtitleFont', $input);
             
             if ($existing && isset($existing['id'])) {
-                $db->update(
-                    "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
-                    [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $sectionName]
-                );
+                if ($saveBanner) {
+                    $db->update(
+                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, subtitle_color = ?, subtitle_font = ?, subtitle_size = ?, subtitle_weight = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                        [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3], $sectionName]
+                    );
+                } else {
+                    $db->update(
+                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                        [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $sectionName]
+                    );
+                }
             } else {
                 $db->insert(
-                    "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)",
-                    [$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor]
+                    "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, subtitle_color, subtitle_font, subtitle_size, subtitle_weight, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                    [$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3]]
                 );
             }
             

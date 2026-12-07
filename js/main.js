@@ -459,6 +459,38 @@ function applySavedAppearance() {
         'testimonials.html': 'testimonials'
     };
 
+    function ensureBannerFont(family) {
+        const google = {
+            'Lora, serif': 'Lora:wght@400;600;700',
+            "'Playfair Display', serif": 'Playfair+Display:wght@400;600;700'
+        };
+        const spec = google[family];
+        if (!spec || document.getElementById('banner-font-' + spec)) return;
+        const link = document.createElement('link');
+        link.id = 'banner-font-' + spec;
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=' + spec + '&display=swap';
+        document.head.appendChild(link);
+    }
+
+    function paintBannerLine(record) {
+        if (!record) return;
+        const nodes = document.querySelectorAll('.page-hero-subtitle, .page-hero-caption');
+        if (!nodes.length) return;
+        const color = /^#[0-9A-Fa-f]{6}$/.test(record.subtitle_color || '') ? record.subtitle_color : '';
+        const allowed = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif"];
+        const font = allowed.indexOf(record.subtitle_font || '') !== -1 ? (record.subtitle_font || '') : '';
+        const size = parseInt(record.subtitle_size, 10);
+        const weight = parseInt(record.subtitle_weight, 10);
+        if (font) ensureBannerFont(font);
+        nodes.forEach(function (el) {
+            if (color) el.style.color = color;
+            if (font) el.style.fontFamily = font;
+            if (size >= 14 && size <= 72) el.style.fontSize = size + 'px';
+            if ([300, 400, 600, 700].indexOf(weight) !== -1) el.style.fontWeight = String(weight);
+        });
+    }
+
     function paint(record) {
         if (!record || !record.primary_color) return;
         const root = document.documentElement;
@@ -494,7 +526,9 @@ function applySavedAppearance() {
             rows.forEach(function (row) {
                 if (row && row.section_name) byName[row.section_name] = row;
             });
-            paint(byName[pageSections[file] || '']);
+            const pageRecord = byName[pageSections[file] || ''];
+            paint(pageRecord);
+            paintBannerLine(pageRecord);
             document.querySelectorAll('.site-header, .header-main').forEach(function (el) {
                 el.style.backgroundColor = 'transparent';
                 el.style.boxShadow = 'none';

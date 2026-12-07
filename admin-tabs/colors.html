@@ -10,7 +10,7 @@
         <h2>Colors</h2>
         <p style="margin-bottom: 12px; color: #57534e;">Branding sets the default school color. This screen stores a palette for each part of the site. A page uses its own primary color when one is saved.</p>
         <div style="background: #f5f5f4; border-radius: 10px; padding: 14px 16px; margin-bottom: 22px; color: #44403c; font-size: 14px; line-height: 1.5;">
-            Each card shows the words from the website. The words are painted with the color that changes them. A line that says <strong>No word uses this color</strong> does not change any wording. Choose a color, then click Save all colors.
+            Each card shows the words from the website. The words are painted with the color that changes them. Page cards also set the font, size, and color of the smaller line on the photo, such as “Meet the Visionaries and Leaders.” Choose the look, then click Save all colors.
         </div>
         
         <form id="colorsForm" action="api/content/website-colors.php" method="POST" onsubmit="return handleAdminFormSubmit(event, this);">
@@ -127,6 +127,28 @@
             testimonials: '/api/content/testimonials-settings.php'
         };
         const siteWords = {};
+        const BANNER_FONTS = [
+            ['', 'Same as the rest of the site'],
+            ['Georgia, serif', 'Georgia'],
+            ["'Palatino Linotype', Palatino, serif", 'Palatino'],
+            ['Lora, serif', 'Lora'],
+            ["'Playfair Display', serif", 'Playfair'],
+            ["'Trebuchet MS', sans-serif", 'Trebuchet']
+        ];
+
+        function safeBannerFont(value) {
+            const found = BANNER_FONTS.some(function (item) { return item[0] === value; });
+            return found ? value : '';
+        }
+
+        function loadBannerFonts() {
+            if (document.getElementById('banner-font-faces')) return;
+            const link = document.createElement('link');
+            link.id = 'banner-font-faces';
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap';
+            document.head.appendChild(link);
+        }
 
         function clipWords(value, max) {
             const text = String(value || '').replace(/\s+/g, ' ').trim();
@@ -147,9 +169,10 @@
             return wordLine(field, 'Not used', [], 'text');
         }
 
-        function pageSpec(label, titles, paragraphs, buttons, banner) {
+        function pageSpec(label, titles, paragraphs, buttons, banner, subtitles) {
             return {
-                note: 'On the ' + label + ' page. The photo banner title stays white.',
+                note: 'On the ' + label + ' page. The large photo title stays white. The smaller line on the photo has its own font and color.',
+                bannerLine: (subtitles || []).slice(0, 2),
                 extra: (banner || []).slice(0, 2).map(function (sample) {
                     return { samples: [sample], role: 'Photo banner. Stays white.', color: '#ffffff', bg: '#4a1020' };
                 }),
@@ -292,14 +315,36 @@
         function readCardColors(card) {
             const colors = {};
             card.querySelectorAll('input[type="color"]').forEach(function (input) {
-                const match = String(input.name || '').match(/\[(primaryColor|secondaryColor|backgroundColor|textColor|accentColor|hoverColor)\]$/);
+                const match = String(input.name || '').match(/\[(primaryColor|secondaryColor|backgroundColor|textColor|accentColor|hoverColor|subtitleColor)\]$/);
                 if (match) colors[match[1]] = input.value;
             });
+            const font = card.querySelector('select[name$="[subtitleFont]"]');
+            const size = card.querySelector('input[name$="[subtitleSize]"]');
+            const weight = card.querySelector('select[name$="[subtitleWeight]"]');
+            if (font) colors.subtitleFont = font.value;
+            if (size) colors.subtitleSize = size.value;
+            if (weight) colors.subtitleWeight = weight.value;
             return colors;
         }
 
+        function bannerPreview(spec, colors) {
+            if (!Array.isArray(spec.bannerLine)) return '';
+            const line = spec.bannerLine.map(escapeHtml).join('<br>');
+            const title = ((spec.extra && spec.extra[0] && spec.extra[0].samples) || []).map(escapeHtml).join('<br>');
+            const family = safeBannerFont(colors.subtitleFont || '');
+            const size = parseInt(colors.subtitleSize, 10);
+            const weight = parseInt(colors.subtitleWeight, 10);
+            const color = /^#[0-9A-Fa-f]{6}$/.test(colors.subtitleColor || '') ? colors.subtitleColor : '#ffffff';
+            return `<div style="background:#4a1020;border-radius:8px;padding:10px 12px;margin:0 0 10px;">
+                ${line ? `<div data-banner-line style="color:${color};font-family:${family || 'inherit'};font-size:${size >= 14 ? Math.min(size, 40) : 15}px;font-weight:${[300, 400, 600, 700].indexOf(weight) !== -1 ? weight : 400};line-height:1.35;margin-bottom:6px;">${line}</div>` : '<div data-banner-line style="color:#d6d3d1;font-size:13px;margin-bottom:6px;">No smaller line is saved on this photo yet.</div>'}
+                ${title ? `<div style="color:#fff;font-weight:700;font-size:16px;">${title}</div>` : ''}
+                <div style="font-size:11px;color:#e7e5e4;margin-top:4px;">Smaller line: font and color below. Large title stays white.</div>
+            </div>`;
+        }
+
         function previewHtml(spec, colors) {
-            const extras = (spec.extra || []).map(function (item) {
+            const banner = bannerPreview(spec, colors);
+            const extras = banner ? '' : (spec.extra || []).map(function (item) {
                 const words = (item.samples || []).map(escapeHtml).join(' · ');
                 if (!words) return '';
                 return `<div style="margin:0 0 10px;"><div style="display:inline-block;font-weight:700;color:${item.color || '#fff'};background:${item.bg || 'transparent'};padding:${item.bg ? '4px 8px' : '0'};border-radius:6px;">${words}</div><div style="font-size:11px;color:#78716c;margin-top:3px;">${escapeHtml(item.role)}</div></div>`;
@@ -316,7 +361,41 @@
                 return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" style="font-weight:700;color:${colors[line.field] || '#1c1917'};">${words}</div><div style="font-size:11px;color:#78716c;margin-top:3px;">${escapeHtml(line.role)}</div></div>`;
             }).join('');
             const bg = colors.backgroundColor && colors.backgroundColor.toLowerCase() !== '#ffffff' ? colors.backgroundColor : '#fff';
-            return `<div class="site-word-preview" style="background:${bg};border:1px solid #e7e5e4;border-radius:10px;padding:12px 14px;margin:0 0 14px;"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#78716c;margin-bottom:8px;">Words on the website</div>${extras}${bits || '<p style="margin:0;color:#78716c;font-size:13px;">No words on the site use these colors.</p>'}</div>`;
+            return `<div class="site-word-preview" style="background:${bg};border:1px solid #e7e5e4;border-radius:10px;padding:12px 14px;margin:0 0 14px;"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#78716c;margin-bottom:8px;">Words on the website</div>${banner}${extras}${bits || '<p style="margin:0;color:#78716c;font-size:13px;">No words on the site use these colors.</p>'}</div>`;
+        }
+
+        function bannerControls(section, colorData, spec) {
+            if (!Array.isArray(spec.bannerLine)) return '';
+            const color = /^#[0-9A-Fa-f]{6}$/.test(colorData.subtitle_color || '') ? colorData.subtitle_color : '#ffffff';
+            const font = safeBannerFont(colorData.subtitle_font || '');
+            const size = parseInt(colorData.subtitle_size, 10);
+            const weight = parseInt(colorData.subtitle_weight, 10);
+            const name = escapeHtml(section.name);
+            const fontOptions = BANNER_FONTS.map(function (item) {
+                return `<option value="${escapeHtml(item[0])}"${item[0] === font ? ' selected' : ''}>${escapeHtml(item[1])}</option>`;
+            }).join('');
+            const weights = [['0', 'As it is now'], ['300', 'Light'], ['400', 'Regular'], ['600', 'Semibold'], ['700', 'Bold']];
+            const weightOptions = weights.map(function (item) {
+                return `<option value="${item[0]}"${String(weight || 0) === item[0] ? ' selected' : ''}>${item[1]}</option>`;
+            }).join('');
+            const words = spec.bannerLine.length ? '“' + spec.bannerLine.slice(0, 2).join('”  “') + '”' : 'This page has no smaller line on the photo yet.';
+            return `<div data-banner-controls style="grid-column:1 / -1;border-top:1px solid #e7e5e4;padding-top:12px;margin-top:4px;">
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">The smaller line on the photo</label>
+                <div data-banner-quote style="margin:0 0 8px;font-size:12px;line-height:1.4;color:#44403c;">${escapeHtml(words)}</div>
+                <input type="color" name="colors[${name}][subtitleColor]" value="${color}" style="height:42px;width:100%;cursor:pointer;border:1px solid #d6d3d1;border-radius:6px;background:#fff;">
+                <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 4px;color:#1c1917;">Font</label>
+                <select name="colors[${name}][subtitleFont]" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:6px;background:#fff;">${fontOptions}</select>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">Size</label>
+                        <input type="number" min="14" max="72" name="colors[${name}][subtitleSize]" value="${size >= 14 ? size : ''}" placeholder="22" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:6px;">
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">Weight</label>
+                        <select name="colors[${name}][subtitleWeight]" style="width:100%;padding:8px;border:1px solid #d6d3d1;border-radius:6px;background:#fff;">${weightOptions}</select>
+                    </div>
+                </div>
+            </div>`;
         }
 
         function colorCard(section, colorsMap) {
@@ -332,13 +411,17 @@
                 colors.textColor = colorData.text_color || '#1f2937';
                 colors.hoverColor = colorData.hover_color || '#e5e7eb';
             }
+            colors.subtitleColor = colorData.subtitle_color || '#ffffff';
+            colors.subtitleFont = colorData.subtitle_font || '';
+            colors.subtitleSize = colorData.subtitle_size || '';
+            colors.subtitleWeight = colorData.subtitle_weight || '';
             const inputs = spec.lines.map(function (line) {
                 const meta = COLOR_FIELDS[line.field];
                 const value = colors[line.field] || meta[2];
                 const quote = line.samples.length ? '“' + line.samples.slice(0, 3).join('”  “') + '”' : (line.field === 'backgroundColor' ? 'The area behind the words' : 'No word uses this color');
                 return `<div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">${escapeHtml(line.role)}</label><input type="color" name="colors[${escapeHtml(section.name)}][${meta[0]}]" style="height:42px;width:100%;cursor:pointer;border:1px solid #d6d3d1;border-radius:6px;background:#fff;" value="${escapeHtml(value)}"><div data-quote="${line.field}" style="margin-top:6px;font-size:12px;line-height:1.4;color:#44403c;">${escapeHtml(quote)}</div></div>`;
             }).join('');
-            return `<div class="color-section-card" data-section="${escapeHtml(section.name)}" data-color-label="${escapeHtml(section.label)} ${escapeHtml(section.name)}" style="background:#fff;padding:16px;border-radius:12px;border:1px solid #e7e5e4;"><h4 style="font-size:15px;font-weight:650;margin:0 0 6px;color:#1c1917;">${escapeHtml(section.label)}</h4><p class="site-word-note" style="margin:0 0 12px;color:#57534e;font-size:13px;line-height:1.45;">${escapeHtml(spec.note || '')}</p>${previewHtml(spec, colors)}<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${inputs}</div><input type="hidden" name="colors[${escapeHtml(section.name)}][sectionName]" value="${escapeHtml(section.name)}"></div>`;
+            return `<div class="color-section-card" data-section="${escapeHtml(section.name)}" data-color-label="${escapeHtml(section.label)} ${escapeHtml(section.name)}" style="background:#fff;padding:16px;border-radius:12px;border:1px solid #e7e5e4;"><h4 style="font-size:15px;font-weight:650;margin:0 0 6px;color:#1c1917;">${escapeHtml(section.label)}</h4><p class="site-word-note" style="margin:0 0 12px;color:#57534e;font-size:13px;line-height:1.45;">${escapeHtml(spec.note || '')}</p>${previewHtml(spec, colors)}<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${inputs}${bannerControls(section, colorData, spec)}</div><input type="hidden" name="colors[${escapeHtml(section.name)}][sectionName]" value="${escapeHtml(section.name)}"></div>`;
         }
 
         function paintWordCard(card) {
@@ -363,6 +446,15 @@
                     el.style.color = color;
                 }
             });
+            const bannerLine = card.querySelector('[data-banner-line]');
+            if (bannerLine && colors.subtitleColor) {
+                bannerLine.style.color = colors.subtitleColor;
+                bannerLine.style.fontFamily = safeBannerFont(colors.subtitleFont || '') || 'inherit';
+                const size = parseInt(colors.subtitleSize, 10);
+                if (size >= 14) bannerLine.style.fontSize = Math.min(size, 40) + 'px';
+                const weight = parseInt(colors.subtitleWeight, 10);
+                if ([300, 400, 600, 700].indexOf(weight) !== -1) bannerLine.style.fontWeight = String(weight);
+            }
         }
 
         function refreshWordCards() {
@@ -385,6 +477,12 @@
                     const label = quote.parentElement && quote.parentElement.querySelector('label');
                     if (label) label.textContent = line.role;
                 });
+                const bannerQuote = card.querySelector('[data-banner-quote]');
+                if (bannerQuote) {
+                    bannerQuote.textContent = (spec.bannerLine || []).length
+                        ? '“' + spec.bannerLine.slice(0, 2).join('”  “') + '”'
+                        : 'This page has no smaller line on the photo yet.';
+                }
                 paintWordCard(card);
             });
         }
@@ -420,6 +518,7 @@
                 });
                 html += '</div>';
             });
+            loadBannerFonts();
             document.getElementById('colors-container').innerHTML = html;
             const box = document.getElementById('colors-container');
             if (!box.dataset.wordsBound) {
@@ -461,6 +560,7 @@
             const bodies = [];
             const buttons = [];
             const banner = [];
+            const subtitles = [];
             function take(list, value, max) {
                 const text = clipWords(value, 80);
                 if (!text || list.indexOf(text) !== -1 || list.length >= max) return;
@@ -475,12 +575,14 @@
                 if (typeof node !== 'object') return;
                 if (!inList && depth <= 2) {
                     take(banner, node.hero_title || node.page_title || node.title, 1);
+                    take(subtitles, node.hero_caption || node.page_subtitle || node.subtitle, 2);
                 }
                 ['title', 'page_title', 'hero_title', 'section_title', 'name', 'headline'].forEach(function (key) {
                     take(titles, node[key], 4);
                 });
-                ['content', 'description', 'subtitle', 'page_subtitle', 'intro_text', 'excerpt', 'summary', 'mission_content'].forEach(function (key) {
-                    take(bodies, node[key], 2);
+                ['content', 'description', 'section_subtitle', 'intro_text', 'excerpt', 'summary', 'mission_content'].forEach(function (key) {
+                    const text = clipWords(node[key], 80);
+                    if (text && subtitles.indexOf(text) === -1) take(bodies, text, 2);
                 });
                 ['button_text', 'cta_text', 'form_button'].forEach(function (key) {
                     take(buttons, node[key], 2);
@@ -491,7 +593,7 @@
                 });
             }
             walk(payload, 0, false);
-            return { titles: titles, bodies: bodies, buttons: buttons, banner: banner };
+            return { titles: titles, bodies: bodies, buttons: buttons, banner: banner, subtitles: subtitles };
         }
 
         async function readJson(url) {
@@ -596,7 +698,7 @@
             }
             if (contact.page_title || contact.form_title) {
                 const found = harvestPage(contact);
-                siteWords.contact = pageSpec('Contact', found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : ['Contact']);
+                siteWords.contact = pageSpec('Contact', found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : ['Contact'], found.subtitles);
             }
         }
 
@@ -604,10 +706,10 @@
             const body = payloadBody(payload);
             if (!body) return;
             const found = harvestPage(body);
-            if (!found.titles.length && !found.bodies.length && !found.banner.length) return;
+            if (!found.titles.length && !found.bodies.length && !found.banner.length && !(found.subtitles || []).length) return;
             const section = FALLBACK_SECTIONS.find(function (item) { return item.name === name; });
             const label = section ? section.label : name;
-            siteWords[name] = pageSpec(label, found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : [label]);
+            siteWords[name] = pageSpec(label, found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : [label], found.subtitles);
         }
 
         async function loadSiteWords() {
@@ -653,7 +755,7 @@
                 const fromPage = await readJson('/api/public/page-data.php?page=' + encodeURIComponent(name));
                 const pageBody = fromPage && fromPage.data;
                 const pageHasWords = pageBody && harvestPage(pageBody);
-                if (pageHasWords && (pageHasWords.titles.length || pageHasWords.bodies.length)) {
+                if (pageHasWords && (pageHasWords.titles.length || pageHasWords.bodies.length || (pageHasWords.subtitles || []).length)) {
                     applyPageWords(name, pageBody);
                     return;
                 }

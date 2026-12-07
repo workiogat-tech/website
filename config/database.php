@@ -258,6 +258,7 @@ class Database {
         // file is skipped. These columns were added after that table existed.
         $this->ensureHeroColumns();
         $this->ensureAboutColumns();
+        $this->ensureWebsiteColorColumns();
         $this->ensureThreeColumnColumns();
         $this->ensureTestimonialsSettingsColumns();
         $this->ensureAdmissionContentColumns();
@@ -704,6 +705,26 @@ class Database {
             }
         } catch (PDOException $e) {
             error_log('Hero text backfill skipped: ' . $e->getMessage());
+        }
+    }
+
+    private function ensureWebsiteColorColumns(): void {
+        $table = $this->conn->query("SELECT to_regclass('public.website_colors')")->fetchColumn();
+        if (!$table) {
+            return;
+        }
+        $columns = [
+            'subtitle_color' => 'VARCHAR(20)',
+            'subtitle_font' => 'VARCHAR(80)',
+            'subtitle_size' => 'INTEGER DEFAULT 0',
+            'subtitle_weight' => 'INTEGER DEFAULT 0',
+        ];
+        foreach ($columns as $name => $type) {
+            try {
+                $this->conn->exec("ALTER TABLE website_colors ADD COLUMN IF NOT EXISTS {$name} {$type}");
+            } catch (PDOException $e) {
+                error_log("Website color column {$name} was not added: " . $e->getMessage());
+            }
         }
     }
 
