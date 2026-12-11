@@ -533,13 +533,6 @@ function ensureStoryFontSelects() {
         select.innerHTML = storyFontMarkup('');
         size.insertAdjacentElement('afterend', select);
     });
-    if (!document.getElementById('story-font-faces')) {
-        const link = document.createElement('link');
-        link.id = 'story-font-faces';
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap';
-        document.head.appendChild(link);
-    }
 }
 
 function applyStoryStyleForm(value) {

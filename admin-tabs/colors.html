@@ -175,14 +175,7 @@
             return found ? value : '';
         }
 
-        function loadBannerFonts() {
-            if (document.getElementById('banner-font-faces')) return;
-            const link = document.createElement('link');
-            link.id = 'banner-font-faces';
-            link.rel = 'stylesheet';
-            link.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap';
-            document.head.appendChild(link);
-        }
+        function loadBannerFonts() {}
 
         function clipWords(value, max) {
             const text = String(value || '').replace(/\s+/g, ' ').trim();

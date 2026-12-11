@@ -459,20 +459,6 @@ function applySavedAppearance() {
         'testimonials.html': 'testimonials'
     };
 
-    function ensureBannerFont(family) {
-        const google = {
-            'Lora, serif': 'Lora:wght@300;400;600;700',
-            "'Playfair Display', serif": 'Playfair+Display:wght@400;600;700'
-        };
-        const spec = google[family];
-        if (!spec || document.getElementById('banner-font-' + spec)) return;
-        const link = document.createElement('link');
-        link.id = 'banner-font-' + spec;
-        link.rel = 'stylesheet';
-        link.href = 'https://fonts.googleapis.com/css2?family=' + spec + '&display=swap';
-        document.head.appendChild(link);
-    }
-
     function paintBannerLine(record) {
         if (!record) return;
         const nodes = document.querySelectorAll('.page-hero-subtitle, .page-hero-caption');
@@ -482,7 +468,6 @@ function applySavedAppearance() {
         const font = allowed.indexOf(record.subtitle_font || '') !== -1 ? (record.subtitle_font || '') : '';
         const size = parseInt(record.subtitle_size, 10);
         const weight = parseInt(record.subtitle_weight, 10);
-        if (font) ensureBannerFont(font);
         nodes.forEach(function (el) {
             if (color) el.style.color = color;
             if (font) el.style.fontFamily = font;
@@ -501,10 +486,7 @@ function applySavedAppearance() {
         const font = safeSiteFont(record[role + '_font']);
         const size = parseInt(record[role + '_size'], 10);
         const weight = parseInt(record[role + '_weight'], 10);
-        if (font) {
-            ensureBannerFont(font);
-            el.style.fontFamily = font;
-        }
+        if (font) el.style.fontFamily = font;
         if (size >= 12 && size <= 96) el.style.fontSize = size + 'px';
         if ([300, 400, 600, 700].indexOf(weight) !== -1) el.style.fontWeight = String(weight);
     }
@@ -515,10 +497,7 @@ function applySavedAppearance() {
         const size = parseInt(record[role + '_size'], 10);
         const weight = parseInt(record[role + '_weight'], 10);
         let css = '';
-        if (font) {
-            ensureBannerFont(font);
-            css += 'font-family:' + font + ' !important;';
-        }
+        if (font) css += 'font-family:' + font + ' !important;';
         if (size >= 12 && size <= 96) css += 'font-size:' + size + 'px !important;';
         if ([300, 400, 600, 700].indexOf(weight) !== -1) css += 'font-weight:' + weight + ' !important;';
         return css;
