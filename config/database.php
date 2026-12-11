@@ -287,6 +287,7 @@ class Database {
             'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'",
             'coordinator_name' => 'VARCHAR(200)',
             'story_text_style' => 'TEXT',
+            'sms_selected_ids' => 'TEXT',
         ];
         foreach ($add as $column => $type) {
             if (in_array($column, $have, true)) {
@@ -749,6 +750,21 @@ class Database {
             'subtitle_font' => 'VARCHAR(80)',
             'subtitle_size' => 'INTEGER DEFAULT 0',
             'subtitle_weight' => 'INTEGER DEFAULT 0',
+            'primary_font' => 'VARCHAR(80)',
+            'primary_size' => 'INTEGER DEFAULT 0',
+            'primary_weight' => 'INTEGER DEFAULT 0',
+            'text_font' => 'VARCHAR(80)',
+            'text_size' => 'INTEGER DEFAULT 0',
+            'text_weight' => 'INTEGER DEFAULT 0',
+            'secondary_font' => 'VARCHAR(80)',
+            'secondary_size' => 'INTEGER DEFAULT 0',
+            'secondary_weight' => 'INTEGER DEFAULT 0',
+            'accent_font' => 'VARCHAR(80)',
+            'accent_size' => 'INTEGER DEFAULT 0',
+            'accent_weight' => 'INTEGER DEFAULT 0',
+            'hover_font' => 'VARCHAR(80)',
+            'hover_size' => 'INTEGER DEFAULT 0',
+            'hover_weight' => 'INTEGER DEFAULT 0',
         ];
         foreach ($columns as $name => $type) {
             try {

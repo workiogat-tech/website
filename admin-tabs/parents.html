@@ -66,6 +66,15 @@
 
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                    <h3 style="margin:0;">Parent guides</h3>
+                    <button type="button" class="btn btn-primary" onclick="addParentsGuide()">Add Guide</button>
+                </div>
+                <p style="margin:0 0 12px;color:#666;font-size:14px;">Parent Handbook, Academic Support, Health &amp; Safety, and Transportation. These paragraphs show on the Parents Portal.</p>
+                <div id="parentsGuidesList"></div>
+            </div>
+
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:24px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
                     <h3 style="margin:0;">Contact Cards</h3>
                     <button type="button" class="btn btn-primary" onclick="addParentsContact()">Add Contact</button>
                 </div>
@@ -104,6 +113,7 @@
         var parentsEvents = [];
         var parentsResources = [];
         var parentsContacts = [];
+        var parentsGuides = [];
 
         window.handleAdminMediaPick = function(fieldId, imageUrl) {
             if (fieldId !== 'parents_slides') return false;
@@ -148,6 +158,30 @@
             document.getElementById('upcoming_events_json').value = JSON.stringify(parentsEvents);
             document.getElementById('resources_json').value = JSON.stringify(parentsResources);
             document.getElementById('contact_info_json').value = JSON.stringify(parentsContacts);
+            document.getElementById('resourceSectionsJson').value = JSON.stringify(parentsGuides);
+        }
+
+        function renderParentsGuides() {
+            const container = document.getElementById('parentsGuidesList');
+            if (!container) return;
+            if (!parentsGuides.length) {
+                container.innerHTML = '<p style="color:#6b7280;">No guides yet.</p>';
+                syncParentsJsonFields();
+                return;
+            }
+            container.innerHTML = parentsGuides.map(function (guide, index) {
+                return '<div style="border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:12px;background:white;">'
+                    + '<input class="form-input" placeholder="Title" value="' + escapeAttr(guide.title || '') + '" onchange="parentsGuides[' + index + '].title=this.value;syncParentsJsonFields();">'
+                    + '<textarea class="form-input" rows="4" style="margin-top:10px;" placeholder="The words on the page" onchange="parentsGuides[' + index + '].description=this.value;syncParentsJsonFields();">' + escapeHtml(guide.description || '') + '</textarea>'
+                    + '<button type="button" class="btn" style="margin-top:10px;background:#dc2626;color:white;" onclick="parentsGuides.splice(' + index + ',1);renderParentsGuides();">Remove</button>'
+                    + '</div>';
+            }).join('');
+            syncParentsJsonFields();
+        }
+
+        function addParentsGuide() {
+            parentsGuides.push({ id: 'guide-' + Date.now(), title: '', description: '', image: '' });
+            renderParentsGuides();
         }
 
         function renderParentsEvents() {
@@ -262,10 +296,8 @@
                         document.getElementById('parents_hero_preview').style.display = 'block';
                     }
                     
-                    if (data.resource_detail_sections) {
-                        const sections = parseMaybeJson(data.resource_detail_sections, []);
-                        document.getElementById('resourceSectionsJson').value = JSON.stringify(sections);
-                    }
+                    parentsGuides = parseMaybeJson(data.resource_detail_sections, []);
+                    renderParentsGuides();
                     
                     if (data.additional_slides) {
                         const slides = parseMaybeJson(data.additional_slides, []);

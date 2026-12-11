@@ -28,6 +28,8 @@ function bannerStyleFrom($colorData) {
         'Lora, serif',
         "'Playfair Display', serif",
         "'Trebuchet MS', sans-serif",
+        'Verdana, Geneva, sans-serif',
+        "'Courier New', Courier, monospace",
     ];
     $color = $colorData['subtitleColor'] ?? $colorData['subtitle_color'] ?? '#ffffff';
     if (!is_string($color) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $color)) {
@@ -46,6 +48,51 @@ function bannerStyleFrom($colorData) {
         $weight = 0;
     }
     return [$color, $font, $size, $weight];
+}
+
+function lineFontAllowed(): array {
+    return [
+        '',
+        'Georgia, serif',
+        "'Palatino Linotype', Palatino, serif",
+        'Lora, serif',
+        "'Playfair Display', serif",
+        "'Trebuchet MS', sans-serif",
+        'Verdana, Geneva, sans-serif',
+        "'Courier New', Courier, monospace",
+    ];
+}
+
+function lineStyleFrom($colorData, string $role): array {
+    $font = $colorData[$role . 'Font'] ?? $colorData[$role . '_font'] ?? '';
+    if (!is_string($font) || !in_array($font, lineFontAllowed(), true)) {
+        $font = '';
+    }
+    $size = (int) ($colorData[$role . 'Size'] ?? $colorData[$role . '_size'] ?? 0);
+    if ($size < 12 || $size > 96) {
+        $size = 0;
+    }
+    $weight = (int) ($colorData[$role . 'Weight'] ?? $colorData[$role . '_weight'] ?? 0);
+    if (!in_array($weight, [0, 300, 400, 600, 700], true)) {
+        $weight = 0;
+    }
+    return [$font, $size, $weight];
+}
+
+function lineFontSave($colorData): array {
+    $sql = [];
+    $params = [];
+    foreach (['primary', 'text', 'secondary', 'accent', 'hover'] as $role) {
+        if (!is_array($colorData) || (!array_key_exists($role . 'Font', $colorData) && !array_key_exists($role . '_font', $colorData))) {
+            continue;
+        }
+        $style = lineStyleFrom($colorData, $role);
+        $sql[] = $role . '_font = ?';
+        $sql[] = $role . '_size = ?';
+        $sql[] = $role . '_weight = ?';
+        array_push($params, $style[0], $style[1], $style[2]);
+    }
+    return [$sql, $params];
 }
 
 // Check if table exists, if not create it, and ensure it has the correct structure
@@ -176,7 +223,7 @@ if ($method === 'GET') {
                 if (is_array($sectionData)) {
                     // Get section name from the data or use the key
                     $sectionName = $sectionData['sectionName'] ?? $sectionKey;
-                    $colorsArray[] = [
+                    $entry = [
                         'sectionName' => $sectionName,
                         'primaryColor' => $sectionData['primaryColor'] ?? null,
                         'secondaryColor' => $sectionData['secondaryColor'] ?? null,
@@ -190,6 +237,15 @@ if ($method === 'GET') {
                         'subtitleWeight' => $sectionData['subtitleWeight'] ?? null,
                         'hasSubtitle' => array_key_exists('subtitleColor', $sectionData) || array_key_exists('subtitleFont', $sectionData),
                     ];
+                    foreach (['primary', 'text', 'secondary', 'accent', 'hover'] as $role) {
+                        foreach (['Font', 'Size', 'Weight'] as $part) {
+                            $key = $role . $part;
+                            if (array_key_exists($key, $sectionData)) {
+                                $entry[$key] = $sectionData[$key];
+                            }
+                        }
+                    }
+                    $colorsArray[] = $entry;
                 }
             }
             
@@ -240,23 +296,29 @@ if ($method === 'GET') {
                 $existing = $db->fetchOne("SELECT id FROM website_colors WHERE section_name = ? AND is_active = 1", [$sectionName]);
                 $banner = bannerStyleFrom($colorData);
                 $saveBanner = !empty($colorData['hasSubtitle']);
+                [$fontSql, $fontParams] = lineFontSave($colorData);
+                $fontClause = $fontSql ? ', ' . implode(', ', $fontSql) : '';
                 
                 if ($existing && isset($existing['id'])) {
                     if ($saveBanner) {
                         $db->update(
-                            "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, subtitle_color = ?, subtitle_font = ?, subtitle_size = ?, subtitle_weight = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
-                            [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3], $sectionName]
+                            "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?{$fontClause}, subtitle_color = ?, subtitle_font = ?, subtitle_size = ?, subtitle_weight = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                            array_merge([$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor], $fontParams, [$banner[0], $banner[1], $banner[2], $banner[3], $sectionName])
                         );
                     } else {
                         $db->update(
-                            "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
-                            [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $sectionName]
+                            "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?{$fontClause}, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                            array_merge([$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor], $fontParams, [$sectionName])
                         );
                     }
                 } else {
+                    $insertedFonts = [];
+                    foreach (['primary', 'text', 'secondary', 'accent', 'hover'] as $role) {
+                        $insertedFonts = array_merge($insertedFonts, lineStyleFrom($colorData, $role));
+                    }
                     $db->insert(
-                        "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, subtitle_color, subtitle_font, subtitle_size, subtitle_weight, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
-                        [$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3]]
+                        "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, primary_font, primary_size, primary_weight, text_font, text_size, text_weight, secondary_font, secondary_size, secondary_weight, accent_font, accent_size, accent_weight, hover_font, hover_size, hover_weight, subtitle_color, subtitle_font, subtitle_size, subtitle_weight, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                        array_merge([$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor], $insertedFonts, [$banner[0], $banner[1], $banner[2], $banner[3]])
                     );
                 }
             }
@@ -308,23 +370,29 @@ if ($method === 'GET') {
             $existing = $db->fetchOne("SELECT id FROM website_colors WHERE section_name = ? AND is_active = 1", [$sectionName]);
             $banner = bannerStyleFrom($input);
             $saveBanner = array_key_exists('subtitleColor', $input) || array_key_exists('subtitleFont', $input);
+            [$fontSql, $fontParams] = lineFontSave($input);
+            $fontClause = $fontSql ? ', ' . implode(', ', $fontSql) : '';
             
             if ($existing && isset($existing['id'])) {
                 if ($saveBanner) {
                     $db->update(
-                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, subtitle_color = ?, subtitle_font = ?, subtitle_size = ?, subtitle_weight = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
-                        [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3], $sectionName]
+                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?{$fontClause}, subtitle_color = ?, subtitle_font = ?, subtitle_size = ?, subtitle_weight = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                        array_merge([$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor], $fontParams, [$banner[0], $banner[1], $banner[2], $banner[3], $sectionName])
                     );
                 } else {
                     $db->update(
-                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
-                        [$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $sectionName]
+                        "UPDATE website_colors SET primary_color = ?, secondary_color = ?, background_color = ?, text_color = ?, accent_color = ?, hover_color = ?{$fontClause}, updated_at = NOW() WHERE section_name = ? AND is_active = 1",
+                        array_merge([$primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor], $fontParams, [$sectionName])
                     );
                 }
             } else {
+                $insertedFonts = [];
+                foreach (['primary', 'text', 'secondary', 'accent', 'hover'] as $role) {
+                    $insertedFonts = array_merge($insertedFonts, lineStyleFrom($input, $role));
+                }
                 $db->insert(
-                    "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, subtitle_color, subtitle_font, subtitle_size, subtitle_weight, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
-                    [$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor, $banner[0], $banner[1], $banner[2], $banner[3]]
+                    "INSERT INTO website_colors (section_name, primary_color, secondary_color, background_color, text_color, accent_color, hover_color, primary_font, primary_size, primary_weight, text_font, text_size, text_weight, secondary_font, secondary_size, secondary_weight, accent_font, accent_size, accent_weight, hover_font, hover_size, hover_weight, subtitle_color, subtitle_font, subtitle_size, subtitle_weight, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                    array_merge([$sectionName, $primaryColor, $secondaryColor, $backgroundColor, $textColor, $accentColor, $hoverColor], $insertedFonts, [$banner[0], $banner[1], $banner[2], $banner[3]])
                 );
             }
             

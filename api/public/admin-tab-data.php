@@ -63,6 +63,7 @@ try {
                     ['name' => 'resources', 'label' => 'Resources', 'group' => 'Pages'],
                     ['name' => 'school-background', 'label' => 'Background', 'group' => 'Pages'],
                     ['name' => 'sponsorship', 'label' => 'Sponsorship', 'group' => 'Pages'],
+                    ['name' => 'sponsorship-cta', 'label' => 'Sponsorship banner', 'group' => 'Pages'],
                     ['name' => 'teachers', 'label' => 'Teachers', 'group' => 'Pages'],
                     ['name' => 'testimonials', 'label' => 'Testimonials', 'group' => 'Pages'],
                 ]

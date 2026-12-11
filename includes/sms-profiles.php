@@ -269,7 +269,30 @@ function sms_normalize_admin_input(array $input): array
     ];
 }
 
-function sms_prepare_children(array $rows, int $limit, string $shuffle): array
+function sms_selected_ids($value): array
+{
+    if (is_string($value)) {
+        $decoded = json_decode($value, true);
+        $value = is_array($decoded) ? $decoded : [];
+    }
+    if (!is_array($value)) {
+        return [];
+    }
+    $ids = [];
+    foreach ($value as $id) {
+        $id = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string) $id), 0, 40);
+        if ($id === '' || in_array($id, $ids, true)) {
+            continue;
+        }
+        $ids[] = $id;
+        if (count($ids) >= SMS_PROFILE_COUNT_MAX) {
+            break;
+        }
+    }
+    return $ids;
+}
+
+function sms_prepare_children(array $rows, int $limit, string $shuffle, array $selectedIds = []): array
 {
     $clean = [];
     foreach (array_slice($rows, 0, SMS_FEED_ROW_CAP) as $row) {
@@ -277,6 +300,20 @@ function sms_prepare_children(array $rows, int $limit, string $shuffle): array
         if ($child) {
             $clean[] = $child;
         }
+    }
+
+    if ($selectedIds) {
+        $byId = [];
+        foreach ($clean as $child) {
+            $byId[$child['id']] = $child;
+        }
+        $picked = [];
+        foreach ($selectedIds as $id) {
+            if (isset($byId[$id])) {
+                $picked[] = $byId[$id];
+            }
+        }
+        return $picked;
     }
 
     if ($shuffle === 'daily') {

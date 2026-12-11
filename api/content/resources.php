@@ -7,6 +7,7 @@ ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../includes/family-copy.php';
 ob_clean();
 
 header('Content-Type: application/json');
@@ -16,7 +17,11 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     try {
-        // Ensure table exists first
+        try {
+            ensureResourcesCopy($db);
+        } catch (Exception $seedError) {
+            error_log('Resources seed skipped: ' . $seedError->getMessage());
+        }
         $tableExists = $db->fetchOne("SHOW TABLES LIKE 'parents_content'");
         if (!$tableExists) {
             echo json_encode([]);

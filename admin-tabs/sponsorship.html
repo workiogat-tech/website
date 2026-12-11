@@ -15,7 +15,17 @@
         .sponsor-fold-label { flex: 1; }
         .sponsor-fold-label strong { display: block; font-size: 16px; color: #111827; }
         .sponsor-fold-label small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: #6b7280; }
-        .story-style-row { display: grid; grid-template-columns: minmax(140px, 1.3fr) 88px 48px minmax(110px, 0.8fr); gap: 8px; align-items: center; }
+        .size-slider { width: 100%; accent-color: #800020; height: 28px; }
+        .sms-choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 12px; max-height: 560px; overflow: auto; padding: 2px; }
+        .sms-choice { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 10px; border: 1px solid #e5e7eb; border-radius: 12px; background: #fff; cursor: pointer; }
+        .sms-choice.is-chosen { border-color: #800020; box-shadow: 0 0 0 1px #800020; }
+        .sms-choice img, .sms-choice-fallback { width: 100%; height: 120px; object-fit: cover; object-position: top center; border-radius: 8px; background: #f3e8eb; }
+        .sms-choice-fallback { display: flex; align-items: center; justify-content: center; color: #800020; font-weight: 700; }
+        .sms-choice-fallback[hidden] { display: none; }
+        .sms-choice strong { font-size: 14px; color: #111827; }
+        .sms-choice span { font-size: 12px; color: #6b7280; }
+        .sms-choice input { accent-color: #800020; }
+        .story-style-row { display: grid; grid-template-columns: minmax(120px, 1.1fr) 78px minmax(120px, 1fr) 48px minmax(96px, 0.7fr); gap: 8px; align-items: center; }
         .story-style-row .form-label { margin: 0; }
         .story-style-row input[type="color"] { width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px; cursor: pointer; background: #fff; }
         .story-style-row input[type="text"] { font-family: monospace; }
@@ -67,7 +77,7 @@
         </details>
 
         <details class="sponsor-fold" id="sponsorship-live-children" open>
-            <summary><span class="sponsor-fold-label"><strong>Available children</strong><small>Live profiles, order, and card size</small></span></summary>
+            <summary><span class="sponsor-fold-label"><strong>Available children</strong><small>Choose who appears, then set the card size</small></span></summary>
             <div class="sponsor-fold-body">
             <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">Children come from the Sponsorship Management System. Paste the feed URL here. Names and photos are not added by hand.</p>
 
@@ -81,7 +91,7 @@
                 <div class="form-group">
                     <label class="form-label" for="sms_profile_count">Number of profiles to show *</label>
                     <input type="number" name="sms_profile_count" id="sms_profile_count" class="form-input" min="1" max="24" step="1" value="6" required>
-                    <small style="color: #6b7280; display: block; margin-top: 5px;">1–24. If the feed has fewer children, the page shows all of them.</small>
+                    <small style="color: #6b7280; display: block; margin-top: 5px;">Used only when no profiles are ticked below.</small>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="sms_shuffle_mode">Shuffle mode *</label>
@@ -90,30 +100,31 @@
                         <option value="daily" selected>Shuffle once per day</option>
                         <option value="session">Shuffle each visit</option>
                     </select>
-                    <small style="color: #6b7280; display: block; margin-top: 5px;">Keep feed order uses the SMS order. Shuffle once per day is the same for every visitor until the next day. Shuffle each visit changes the order for that browser session.</small>
+                    <small style="color: #6b7280; display: block; margin-top: 5px;">Used only when no profiles are ticked below.</small>
                 </div>
             </div>
             <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px;">
+                    <h4 style="font-size: 15px; font-weight: 700; color: #111827; margin: 0;">Choose profiles</h4>
+                    <button type="button" class="btn btn-primary" style="padding: 8px 14px; font-size: 13px;" onclick="loadSmsProfileChoices()">Show profiles</button>
+                </div>
+                <p style="font-size: 13px; color: #6b7280; margin: 0 0 8px 0;">Tick the children who should appear on the Sponsorship page. You can choose up to 24. Save All Changes after you tick them.</p>
+                <p id="smsProfileChoiceCount" style="font-size: 13px; font-weight: 600; color: #800020; margin: 0 0 12px 0;">None selected. The number and shuffle above still decide who appears.</p>
+                <div id="smsProfileChoices" class="sms-choice-grid">
+                    <div style="grid-column: 1 / -1; color: #6b7280; font-size: 14px;">Click Show profiles to load the children from the SMS link.</div>
+                </div>
+            </div>
+            <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
                 <h4 style="font-size: 15px; font-weight: 700; color: #111827; margin: 0 0 6px 0;">Profile card size</h4>
-                <p style="font-size: 13px; color: #6b7280; margin: 0 0 14px 0;">These dropdowns set the width and photo size of the live child cards on the public page. Save All Changes after you choose.</p>
+                <p style="font-size: 13px; color: #6b7280; margin: 0 0 14px 0;">Drag the sliders to set the card width and the picture height. Save All Changes after you choose.</p>
                 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
                     <div class="form-group" style="margin: 0;">
-                        <label class="form-label" for="profile_card_width">Card width</label>
-                        <select name="profile_card_width" id="profile_card_width" class="form-input">
-                            <option value="180">Small, 180px</option>
-                            <option value="220" selected>Medium, 220px</option>
-                            <option value="260">Large, 260px</option>
-                            <option value="300">Extra large, 300px</option>
-                        </select>
+                        <label class="form-label" for="profile_card_width">Card width <span id="profile_card_width_label">220px</span></label>
+                        <input type="range" name="profile_card_width" id="profile_card_width" class="size-slider" min="160" max="360" step="10" value="220" oninput="document.getElementById('profile_card_width_label').textContent=this.value+'px'">
                     </div>
                     <div class="form-group" style="margin: 0;">
-                        <label class="form-label" for="profile_photo_height">Photo height</label>
-                        <select name="profile_photo_height" id="profile_photo_height" class="form-input">
-                            <option value="220">Compact, 220px</option>
-                            <option value="260" selected>Medium, 260px</option>
-                            <option value="320">Tall, 320px</option>
-                            <option value="360">Extra tall, 360px</option>
-                        </select>
+                        <label class="form-label" for="profile_photo_height">Picture height <span id="profile_photo_height_label">260px</span></label>
+                        <input type="range" name="profile_photo_height" id="profile_photo_height" class="size-slider" min="180" max="420" step="10" value="260" oninput="document.getElementById('profile_photo_height_label').textContent=this.value+'px'">
                     </div>
                     <div class="form-group" style="margin: 0;">
                         <label class="form-label" for="profile_photo_ratio">Photo shape</label>
@@ -152,9 +163,9 @@
                 </div>
             </div>
             <details class="sponsor-fold" style="margin-bottom: 20px;">
-                <summary><span class="sponsor-fold-label"><strong>Text size and color</strong><small>Heading, name, story, notes, and the Before and Now labels</small></span></summary>
+                <summary><span class="sponsor-fold-label"><strong>Text size, font, and color</strong><small>Each line of the success story</small></span></summary>
                 <div class="sponsor-fold-body">
-                    <p style="font-size: 13px; color: #6b7280; margin: 0 0 14px 0;">These controls change the words on the Success Stories section. Save All Changes to update the public page.</p>
+                    <p style="font-size: 13px; color: #6b7280; margin: 0 0 14px 0;">Each row is one line of the success story. Set its size, font, and color, then Save All Changes.</p>
                     <div style="display: grid; gap: 12px;">
                         <div class="story-style-row">
                             <label class="form-label" for="story_style_heading_size">Section heading</label>
@@ -439,6 +450,7 @@ let sponsorshipData = {};
 let sponsorshipLevels = [];
 let sponsorshipSteps = [];
 let successStories = [];
+let selectedProfileIds = [];
 let sponsorshipSlides = [];
 let levelIndex = 0;
 let stepIndex = 0;
@@ -488,8 +500,55 @@ function parseStoryStyle(value) {
     return current && typeof current === 'object' ? current : {};
 }
 
+const storyFontChoices = [
+    ['', 'Site font'],
+    ['Georgia, serif', 'Georgia'],
+    ["'Palatino Linotype', Palatino, serif", 'Palatino'],
+    ['Lora, serif', 'Lora'],
+    ["'Playfair Display', serif", 'Playfair'],
+    ["'Trebuchet MS', sans-serif", 'Trebuchet']
+];
+
+function storyFontMarkup(selected) {
+    return storyFontChoices.map(function (item) {
+        const chosen = item[0] === selected ? ' selected' : '';
+        return '<option value="' + item[0].replace(/"/g, '&quot;') + '"' + chosen + '>' + item[1] + '</option>';
+    }).join('');
+}
+
+function allowedStoryFont(value) {
+    const picked = String(value || '');
+    return storyFontChoices.some(function (item) { return item[0] === picked; }) ? picked : '';
+}
+
+function ensureStoryFontSelects() {
+    ['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'].forEach(function (part) {
+        if (document.getElementById('story_style_' + part + '_font')) return;
+        const size = document.getElementById('story_style_' + part + '_size');
+        if (!size) return;
+        const select = document.createElement('select');
+        select.id = 'story_style_' + part + '_font';
+        select.className = 'form-input';
+        select.setAttribute('aria-label', part + ' font');
+        select.innerHTML = storyFontMarkup('');
+        size.insertAdjacentElement('afterend', select);
+    });
+    if (!document.getElementById('story-font-faces')) {
+        const link = document.createElement('link');
+        link.id = 'story-font-faces';
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap';
+        document.head.appendChild(link);
+    }
+}
+
 function applyStoryStyleForm(value) {
+    ensureStoryFontSelects();
     const style = parseStoryStyle(value);
+    ['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'].forEach(function (part) {
+        const field = document.getElementById('story_style_' + part + '_font');
+        if (field) field.value = allowedStoryFont(style[part + '_font']);
+    });
     Object.keys(storyStyleFields).forEach(function (key) {
         const field = document.getElementById('story_style_' + key);
         if (!field) return;
@@ -507,7 +566,12 @@ function applyStoryStyleForm(value) {
 }
 
 function collectStoryStyle() {
+    ensureStoryFontSelects();
     const style = {};
+    ['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'].forEach(function (part) {
+        const field = document.getElementById('story_style_' + part + '_font');
+        style[part + '_font'] = allowedStoryFont(field ? field.value : '');
+    });
     Object.keys(storyStyleFields).forEach(function (key) {
         const field = document.getElementById('story_style_' + key);
         if (key.endsWith('_size')) {
@@ -598,14 +662,19 @@ async function loadSponsorshipData() {
             document.getElementById('sms_profile_count').value = (profileCount >= 1 && profileCount <= 24) ? profileCount : 6;
             const shuffleMode = sponsorshipData.sms_shuffle_mode;
             document.getElementById('sms_shuffle_mode').value = (shuffleMode === 'none' || shuffleMode === 'daily' || shuffleMode === 'session') ? shuffleMode : 'daily';
-            const cardWidths = ['180', '220', '260', '300'];
-            const photoHeights = ['220', '260', '320', '360'];
-            const cardWidth = String(sponsorshipData.profile_card_width || '220');
-            const photoHeight = String(sponsorshipData.profile_photo_height || '260');
+            const cardWidth = parseInt(sponsorshipData.profile_card_width, 10);
+            const photoHeight = parseInt(sponsorshipData.profile_photo_height, 10);
+            const widthValue = (cardWidth >= 160 && cardWidth <= 360) ? cardWidth : 220;
+            const heightValue = (photoHeight >= 180 && photoHeight <= 420) ? photoHeight : 260;
             const photoRatio = sponsorshipData.profile_photo_ratio === '4/5' ? '4/5' : '3/4';
-            document.getElementById('profile_card_width').value = cardWidths.indexOf(cardWidth) >= 0 ? cardWidth : '220';
-            document.getElementById('profile_photo_height').value = photoHeights.indexOf(photoHeight) >= 0 ? photoHeight : '260';
+            document.getElementById('profile_card_width').value = widthValue;
+            document.getElementById('profile_card_width_label').textContent = widthValue + 'px';
+            document.getElementById('profile_photo_height').value = heightValue;
+            document.getElementById('profile_photo_height_label').textContent = heightValue + 'px';
             document.getElementById('profile_photo_ratio').value = photoRatio;
+            selectedProfileIds = parseSelectedProfileIds(sponsorshipData.sms_selected_ids);
+            updateSmsProfileCount();
+            if ((sponsorshipData.sms_profiles_url || '').trim()) loadSmsProfileChoices();
             
             // Load levels
             if (sponsorshipData.sponsorship_levels) {
@@ -1102,6 +1171,135 @@ function reindexStories() {
     storyIndex = stories.length;
 }
 
+function clampSlider(value, min, max, fallback) {
+    const number = parseInt(value, 10);
+    if (!Number.isFinite(number) || number < min || number > max) return fallback;
+    return number;
+}
+
+function parseSelectedProfileIds(value) {
+    let current = value;
+    if (typeof current === 'string' && current.trim()) {
+        try { current = JSON.parse(current); } catch (error) { current = []; }
+    }
+    if (!Array.isArray(current)) return [];
+    const ids = [];
+    current.forEach(function (id) {
+        const clean = String(id || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+        if (clean && ids.indexOf(clean) === -1) ids.push(clean);
+    });
+    return ids.slice(0, 24);
+}
+
+function escapeAdminText(value) {
+    return String(value || '').replace(/[&<>"']/g, function (char) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+    });
+}
+
+function updateSmsProfileCount() {
+    const note = document.getElementById('smsProfileChoiceCount');
+    if (!note) return;
+    const count = selectedProfileIds.length;
+    note.textContent = count
+        ? count + ' selected. These children appear on the Sponsorship page.'
+        : 'None selected. The number and shuffle above still decide who appears.';
+}
+
+function toggleSmsProfile(input) {
+    const id = String(input.value || '');
+    const index = selectedProfileIds.indexOf(id);
+    if (input.checked) {
+        if (index === -1) {
+            if (selectedProfileIds.length >= 24) {
+                input.checked = false;
+                showToast('You can choose up to 24 profiles.', 'error');
+                return;
+            }
+            selectedProfileIds.push(id);
+        }
+    } else if (index >= 0) {
+        selectedProfileIds.splice(index, 1);
+    }
+    const card = input.closest('.sms-choice');
+    if (card) card.classList.toggle('is-chosen', input.checked);
+    updateSmsProfileCount();
+}
+
+function profileChoiceMeta(child) {
+    const parts = [];
+    if (child.age || child.age === 0) parts.push(child.age + ' years');
+    if (child.educationLevel) parts.push(String(child.educationLevel).replace(/[-_]/g, ' '));
+    return parts.join(' · ');
+}
+
+function renderSmsProfileChoices(children) {
+    const box = document.getElementById('smsProfileChoices');
+    if (!box) return;
+    if (!children.length) {
+        box.innerHTML = '<div style="grid-column: 1 / -1; color: #6b7280; font-size: 14px;">No children were returned by that link.</div>';
+        updateSmsProfileCount();
+        return;
+    }
+    const byId = {};
+    children.forEach(function (child) { if (child && child.id) byId[child.id] = child; });
+    const ordered = [];
+    selectedProfileIds.forEach(function (id) { if (byId[id]) ordered.push(byId[id]); });
+    children.forEach(function (child) {
+        if (child && child.id && selectedProfileIds.indexOf(child.id) === -1) ordered.push(child);
+    });
+    const missing = selectedProfileIds.filter(function (id) { return !byId[id]; }).length;
+    box.innerHTML = ordered.map(function (child) {
+        const id = String(child.id || '');
+        const chosen = selectedProfileIds.indexOf(id) >= 0;
+        const photo = /^https:\/\//i.test(String(child.photoUrl || '')) ? child.photoUrl : '';
+        const name = child.displayName || 'Child';
+        return `
+            <label class="sms-choice${chosen ? ' is-chosen' : ''}">
+                <input type="checkbox" value="${escapeAdminText(id)}" ${chosen ? 'checked' : ''} onchange="toggleSmsProfile(this)">
+                ${photo ? `<img src="${escapeAdminText(photo)}" alt="" onerror="this.hidden=true; var next=this.nextElementSibling; if(next) next.hidden=false;">` : ''}
+                <div class="sms-choice-fallback"${photo ? ' hidden' : ''}>${escapeAdminText((name || '?').charAt(0))}</div>
+                <strong>${escapeAdminText(name)}</strong>
+                <span>${escapeAdminText(profileChoiceMeta(child))}</span>
+            </label>
+        `;
+    }).join('');
+    if (missing) {
+        box.insertAdjacentHTML('afterbegin', '<div style="grid-column: 1 / -1; color: #92400e; font-size: 13px;">' + missing + ' saved choice' + (missing === 1 ? ' is' : 's are') + ' not in the feed right now. They stay selected until you untick them.</div>');
+    }
+    updateSmsProfileCount();
+}
+
+async function loadSmsProfileChoices() {
+    const box = document.getElementById('smsProfileChoices');
+    const url = (document.getElementById('sms_profiles_url')?.value || '').trim();
+    if (!box) return;
+    if (!url) {
+        box.innerHTML = '<div style="grid-column: 1 / -1; color: #6b7280; font-size: 14px;">Add the SMS profiles URL, then click Show profiles.</div>';
+        return;
+    }
+    if (!/^https:\/\/\S+$/i.test(url)) {
+        box.innerHTML = '<div style="grid-column: 1 / -1; color: #991b1b; font-size: 14px;">The SMS profiles URL must be a public https link.</div>';
+        return;
+    }
+    box.innerHTML = '<div style="grid-column: 1 / -1; color: #6b7280; font-size: 14px;">Loading profiles...</div>';
+    try {
+        const response = await fetch('api/content/sms-profile-choices.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sms_profiles_url: url })
+        });
+        const payload = await response.json().catch(function () { return {}; });
+        if (!response.ok || payload.error) {
+            throw new Error(payload.error || 'The profiles could not be loaded.');
+        }
+        renderSmsProfileChoices(Array.isArray(payload.children) ? payload.children : []);
+    } catch (error) {
+        box.innerHTML = '<div style="grid-column: 1 / -1; color: #991b1b; font-size: 14px;">' + escapeAdminText(error.message || 'The profiles could not be loaded.') + '</div>';
+    }
+}
+
 function handleSponsorshipFormSubmit(event, form) {
     event.preventDefault();
 
@@ -1221,8 +1419,9 @@ function handleSponsorshipFormSubmit(event, form) {
         sms_profiles_url: smsUrl,
         sms_profile_count: smsCount,
         sms_shuffle_mode: smsShuffle,
-        profile_card_width: parseInt(form.querySelector('#profile_card_width')?.value, 10) || 220,
-        profile_photo_height: parseInt(form.querySelector('#profile_photo_height')?.value, 10) || 260,
+        sms_selected_ids: selectedProfileIds.slice(0, 24),
+        profile_card_width: clampSlider(form.querySelector('#profile_card_width')?.value, 160, 360, 220),
+        profile_photo_height: clampSlider(form.querySelector('#profile_photo_height')?.value, 180, 420, 260),
         profile_photo_ratio: form.querySelector('#profile_photo_ratio')?.value === '4/5' ? '4/5' : '3/4',
         story_text_style: collectStoryStyle(),
         sponsorship_levels: levels,

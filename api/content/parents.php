@@ -10,6 +10,7 @@ ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../../includes/family-copy.php';
 
 // Clear any output that may have been generated
 ob_clean();
@@ -40,6 +41,11 @@ try {
 
 if ($method === 'GET') {
     try {
+        try {
+            ensureParentsPortalCopy($db);
+        } catch (Exception $seedError) {
+            error_log('Parents portal seed skipped: ' . $seedError->getMessage());
+        }
         $content = $db->fetchOne(
             "SELECT * FROM parents_portal_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1"
         );

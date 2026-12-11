@@ -461,7 +461,7 @@ function applySavedAppearance() {
 
     function ensureBannerFont(family) {
         const google = {
-            'Lora, serif': 'Lora:wght@400;600;700',
+            'Lora, serif': 'Lora:wght@300;400;600;700',
             "'Playfair Display', serif": 'Playfair+Display:wght@400;600;700'
         };
         const spec = google[family];
@@ -478,7 +478,7 @@ function applySavedAppearance() {
         const nodes = document.querySelectorAll('.page-hero-subtitle, .page-hero-caption');
         if (!nodes.length) return;
         const color = /^#[0-9A-Fa-f]{6}$/.test(record.subtitle_color || '') ? record.subtitle_color : '';
-        const allowed = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif"];
+        const allowed = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif", 'Verdana, Geneva, sans-serif', "'Courier New', Courier, monospace"];
         const font = allowed.indexOf(record.subtitle_font || '') !== -1 ? (record.subtitle_font || '') : '';
         const size = parseInt(record.subtitle_size, 10);
         const weight = parseInt(record.subtitle_weight, 10);
@@ -489,6 +489,53 @@ function applySavedAppearance() {
             if (size >= 14 && size <= 72) el.style.fontSize = size + 'px';
             if ([300, 400, 600, 700].indexOf(weight) !== -1) el.style.fontWeight = String(weight);
         });
+    }
+
+    function safeSiteFont(value) {
+        const allowed = ['Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif", 'Verdana, Geneva, sans-serif', "'Courier New', Courier, monospace"];
+        return allowed.indexOf(value || '') !== -1 ? value : '';
+    }
+
+    function paintType(el, record, role) {
+        if (!el || !record || !role) return;
+        const font = safeSiteFont(record[role + '_font']);
+        const size = parseInt(record[role + '_size'], 10);
+        const weight = parseInt(record[role + '_weight'], 10);
+        if (font) {
+            ensureBannerFont(font);
+            el.style.fontFamily = font;
+        }
+        if (size >= 12 && size <= 96) el.style.fontSize = size + 'px';
+        if ([300, 400, 600, 700].indexOf(weight) !== -1) el.style.fontWeight = String(weight);
+    }
+
+    function fontDeclaration(record, role) {
+        if (!record || !role) return '';
+        const font = safeSiteFont(record[role + '_font']);
+        const size = parseInt(record[role + '_size'], 10);
+        const weight = parseInt(record[role + '_weight'], 10);
+        let css = '';
+        if (font) {
+            ensureBannerFont(font);
+            css += 'font-family:' + font + ' !important;';
+        }
+        if (size >= 12 && size <= 96) css += 'font-size:' + size + 'px !important;';
+        if ([300, 400, 600, 700].indexOf(weight) !== -1) css += 'font-weight:' + weight + ' !important;';
+        return css;
+    }
+
+    function upsertStyle(id, css) {
+        let node = document.getElementById(id);
+        if (!css) {
+            if (node) node.textContent = '';
+            return;
+        }
+        if (!node) {
+            node = document.createElement('style');
+            node.id = id;
+            document.head.appendChild(node);
+        }
+        node.textContent = css;
     }
 
     function paint(record) {
@@ -513,12 +560,12 @@ function applySavedAppearance() {
     function writeApiCache(key, data) {
         try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
     }
-    const cachedColors = readApiCache('sjs_colors_json');
+    const cachedColors = readApiCache('sjs_colors_v2');
     const colorRequest = cachedColors
         ? Promise.resolve(cachedColors)
         : fetch('/api/content/website-colors.php', { credentials: 'same-origin' })
             .then(function (response) { return response.ok ? response.json() : null; })
-            .then(function (payload) { if (payload) writeApiCache('sjs_colors_json', payload); return payload; });
+            .then(function (payload) { if (payload) writeApiCache('sjs_colors_v2', payload); return payload; });
     colorRequest
         .then(function (payload) {
             const rows = payload && Array.isArray(payload.data) ? payload.data : (Array.isArray(payload) ? payload : []);
@@ -528,6 +575,7 @@ function applySavedAppearance() {
             });
             const pageRecord = byName[pageSections[file] || ''];
             paint(pageRecord);
+            paintPageFonts(pageRecord);
             paintBannerLine(pageRecord);
             document.querySelectorAll('.site-header, .header-main').forEach(function (el) {
                 el.style.backgroundColor = 'transparent';
@@ -545,6 +593,7 @@ function applySavedAppearance() {
                     if (el.closest('.sponsorship-cta-section')) return;
                     el.style.background = buttons.primary_color;
                     el.style.borderColor = buttons.primary_color;
+                    paintType(el, buttons, 'primary');
                 });
             }
             const coreValues = byName['core-values'];
@@ -557,14 +606,33 @@ function applySavedAppearance() {
                 root.style.setProperty('--core-values-text', readableText);
                 if (coreValues.primary_color) root.style.setProperty('--core-values-title', coreValues.primary_color);
                 if (coreValues.hover_color) root.style.setProperty('--core-values-hover', coreValues.hover_color);
+                document.querySelectorAll('.values-title').forEach(function (el) { paintType(el, coreValues, 'primary'); });
+                document.querySelectorAll('.value-card-item').forEach(function (el) { paintType(el, coreValues, 'text'); });
+                const valueHover = fontDeclaration(coreValues, 'hover');
+                upsertStyle('core-values-hover-font', valueHover ? '.value-card-item:hover{' + valueHover + '}' : '');
             }
             function paintEls(selector, record, prop, key) {
                 if (!record || !record[key]) return;
                 const value = record[key];
-                if (prop === 'backgroundColor' && String(value).toLowerCase() === '#ffffff') return;
+                const skipFill = prop === 'backgroundColor' && String(value).toLowerCase() === '#ffffff';
+                const roles = { primary_color: 'primary', text_color: 'text', accent_color: 'accent', secondary_color: 'secondary', hover_color: 'hover' };
                 document.querySelectorAll(selector).forEach(function (el) {
-                    el.style[prop] = value;
+                    if (!skipFill) el.style[prop] = value;
+                    if (prop === 'color') paintType(el, record, roles[key] || '');
                 });
+            }
+            function paintPageFonts(record) {
+                if (!record) return;
+                document.querySelectorAll('main h1.page-hero-title, main h2, main h3, main .section-title').forEach(function (el) {
+                    if (el.closest('.hero-section')) return;
+                    paintType(el, record, 'primary');
+                });
+                document.querySelectorAll('main p, main li').forEach(function (el) {
+                    if (el.closest('.hero-section, .page-hero-section')) return;
+                    paintType(el, record, 'text');
+                });
+                const hoverCss = fontDeclaration(record, 'secondary');
+                upsertStyle('page-button-hover-font', hoverCss ? 'main .btn:hover, main a.btn:hover{' + hoverCss + '}' : '');
             }
             paintEls('.header-top', header, 'backgroundColor', 'primary_color');
             paintEls('.header-top .contact-item, .header-top .top-nav-link', header, 'color', 'text_color');
@@ -577,6 +645,10 @@ function applySavedAppearance() {
                 document.querySelectorAll('#home-why, #about-why').forEach(function (el) {
                     el.style.setProperty('--why-hover', whyChoose.hover_color);
                 });
+            }
+            if (whyChoose) {
+                const whyHover = fontDeclaration(whyChoose, 'hover');
+                upsertStyle('why-hover-font', whyHover ? '#home-why .point-item p:hover, #about-why .point-item p:hover{' + whyHover + '}' : '');
             }
             const academicsColors = byName.academics;
             paintEls('#academicsTitle', academicsColors, 'color', 'primary_color');
@@ -609,18 +681,27 @@ function applySavedAppearance() {
                     const subtitleEl = section.querySelector('.sponsorship-cta-subtitle');
                     const applyBtn = section.querySelector('.sponsorship-cta-btn-apply');
                     const sponsorBtn = section.querySelector('.sponsorship-cta-btn-sponsor');
-                    if (titleEl) titleEl.style.color = titleColor;
-                    if (subtitleEl) subtitleEl.style.color = subtitleColor;
+                    if (titleEl) {
+                        titleEl.style.color = titleColor;
+                        paintType(titleEl, sponsorshipCta, 'primary');
+                    }
+                    if (subtitleEl) {
+                        subtitleEl.style.color = subtitleColor;
+                        paintType(subtitleEl, sponsorshipCta, 'text');
+                    }
                     if (applyBtn) {
                         applyBtn.style.background = applyBg;
                         applyBtn.style.color = btnText;
+                        paintType(applyBtn, sponsorshipCta, 'accent');
                     }
                     if (sponsorBtn) {
                         sponsorBtn.style.background = sponsorBg;
                         sponsorBtn.style.color = '#ffffff';
+                        paintType(sponsorBtn, sponsorshipCta, 'secondary');
                     }
                 });
             }
+            paintBannerLine(pageRecord);
         })
         .catch(function () {});
 

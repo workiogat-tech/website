@@ -308,6 +308,7 @@ CREATE TABLE IF NOT EXISTS parents_portal_content (
     upcoming_events TEXT,
     resources TEXT,
     contact_info TEXT,
+    page_labels TEXT,
     is_active SMALLINT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -336,6 +337,7 @@ CREATE TABLE IF NOT EXISTS sponsorship_content (
     profile_photo_height INTEGER DEFAULT 260,
     profile_photo_ratio VARCHAR(10) DEFAULT '3/4',
     story_text_style TEXT,
+    sms_selected_ids TEXT,
     impact_stats TEXT,
     success_stories TEXT,
     sponsorship_levels TEXT,

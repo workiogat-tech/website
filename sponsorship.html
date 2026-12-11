@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Sponsorship</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="css/style.css?v=20261211site">
     <script src="js/branding-boot.js?v=20261211fire" defer></script>
 </head>
@@ -191,10 +192,10 @@
         function applyProfileCardSize(settings) {
             const section = document.querySelector('.available-children-section');
             if (!section || !settings) return;
-            const widths = { '180': '180px', '220': '220px', '260': '260px', '300': '300px' };
-            const heights = { '220': '220px', '260': '260px', '320': '320px', '360': '360px' };
-            const width = widths[String(settings.profile_card_width)] || '220px';
-            const height = heights[String(settings.profile_photo_height)] || '260px';
+            const widthNumber = parseInt(settings.profile_card_width, 10);
+            const heightNumber = parseInt(settings.profile_photo_height, 10);
+            const width = (widthNumber >= 160 && widthNumber <= 360) ? widthNumber + 'px' : '220px';
+            const height = (heightNumber >= 180 && heightNumber <= 420) ? heightNumber + 'px' : '260px';
             const ratio = settings.profile_photo_ratio === '4/5' ? '4 / 5' : '3 / 4';
             section.style.setProperty('--available-card-width', width);
             section.style.setProperty('--available-photo-max-height', height);
@@ -225,10 +226,15 @@
                     section.style.setProperty('--story-' + key.replace('_size', '-size'), value + 'px');
                 }
             });
+            const storyFonts = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif"];
             ['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'].forEach(function (part) {
                 const value = String(style[part + '_color'] || '').trim();
                 if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
                     section.style.setProperty('--story-' + part + '-color', value);
+                }
+                const font = String(style[part + '_font'] || '');
+                if (storyFonts.indexOf(font) >= 0) {
+                    section.style.setProperty('--story-' + part + '-font', font || 'inherit');
                 }
             });
         }
@@ -558,11 +564,13 @@
                 }
 
                 let children = Array.isArray(payload.children) ? payload.children : [];
-                const limit = Math.max(1, Math.min(24, parseInt(payload.limit, 10) || children.length || 1));
-                if (payload.shuffle === 'session') {
-                    children = seededShuffle(children, sessionShuffleSeed());
+                if (!payload.chosen) {
+                    const limit = Math.max(1, Math.min(24, parseInt(payload.limit, 10) || children.length || 1));
+                    if (payload.shuffle === 'session') {
+                        children = seededShuffle(children, sessionShuffleSeed());
+                    }
+                    children = children.slice(0, limit);
                 }
-                children = children.slice(0, limit);
 
                 if (!children.length) {
                     grid.innerHTML = '';
@@ -697,7 +705,7 @@
             return escapeHtml(text).replace(/"/g, '&quot;');
         }
     </script>
-    <script src="js/main.js?v=20261207line"></script>
+    <script src="js/main.js?v=20261211font"></script>
 <script src="js/years-ribbon.js?v=20261204fast"></script>
     <style>
         .sponsorship-cta-section {
@@ -954,28 +962,38 @@
             margin-top: 3.5rem;
             --story-heading-size: 36px;
             --story-heading-color: var(--primary-color, #800020);
+            --story-heading-font: inherit;
             --story-lead-size: 20px;
             --story-lead-color: var(--text-light, #6b7280);
+            --story-lead-font: inherit;
             --story-kicker-size: 13px;
             --story-kicker-color: var(--primary-color, #800020);
+            --story-kicker-font: inherit;
             --story-name-size: 32px;
             --story-name-color: var(--text-color, #1f2937);
+            --story-name-font: inherit;
             --story-age-size: 16px;
             --story-age-color: #6b7280;
+            --story-age-font: inherit;
             --story-body-size: 18px;
             --story-body-color: var(--text-light, #4b5563);
+            --story-body-font: inherit;
             --story-note-size: 15px;
             --story-note-color: var(--text-light, #4b5563);
+            --story-note-font: inherit;
             --story-caption-size: 13px;
             --story-caption-color: var(--primary-color, #800020);
+            --story-caption-font: inherit;
         }
         .success-stories-section .available-children-title {
             font-size: var(--story-heading-size);
             color: var(--story-heading-color);
+            font-family: var(--story-heading-font, inherit);
         }
         .success-stories-section .available-children-lead {
             font-size: var(--story-lead-size);
             color: var(--story-lead-color);
+            font-family: var(--story-lead-font, inherit);
         }
         .story-list { display: grid; gap: 64px; margin-top: 36px; }
         .story-row {
@@ -988,6 +1006,7 @@
         .story-copy .story-kicker {
             margin: 0 0 8px;
             color: var(--story-kicker-color, var(--primary-color, #800020));
+            font-family: var(--story-kicker-font, inherit);
             font-size: var(--story-kicker-size, 13px);
             font-weight: 700;
             letter-spacing: 0.08em;
@@ -998,6 +1017,7 @@
             font-size: var(--story-name-size, 32px);
             line-height: 1.2;
             color: var(--story-name-color, var(--text-color, #1f2937));
+            font-family: var(--story-name-font, inherit);
         }
         .story-copy h3 span {
             display: block;
@@ -1005,16 +1025,19 @@
             font-size: var(--story-age-size, 16px);
             font-weight: 600;
             color: var(--story-age-color, #6b7280);
+            font-family: var(--story-age-font, inherit);
         }
         .story-copy p {
             margin: 0 0 14px;
             font-size: var(--story-body-size, 18px);
             line-height: 1.75;
             color: var(--story-body-color, var(--text-light, #4b5563));
+            font-family: var(--story-body-font, inherit);
         }
         .story-copy p.story-note {
             font-size: var(--story-note-size, 15px);
             color: var(--story-note-color, var(--text-light, #4b5563));
+            font-family: var(--story-note-font, inherit);
         }
         .story-note strong { color: inherit; }
         .story-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -1042,6 +1065,7 @@
             margin-top: 8px;
             text-align: center;
             font-size: var(--story-caption-size, 13px);
+            font-family: var(--story-caption-font, inherit);
             font-weight: 700;
             letter-spacing: 0.06em;
             text-transform: uppercase;

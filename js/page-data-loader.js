@@ -823,6 +823,7 @@ const PageDataLoader = {
                 },
                 upcomingEvents: this.asList(settings.upcomingEvents || settings.upcoming_events),
                 resources: this.asList(settings.resources),
+                resourceDetailSections: this.asList(settings.resourceDetailSections || settings.resource_detail_sections),
                 contactInfo: this.asList(settings.contactInfo || settings.contact_info)
             };
         } catch (error) {

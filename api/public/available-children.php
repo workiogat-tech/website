@@ -79,11 +79,14 @@ try {
         return;
     }
 
+    $selectedIds = sms_selected_ids(is_array($row) ? ($row['sms_selected_ids'] ?? []) : []);
     $children = sms_prepare_children(
         $feed['children'],
         $settings['sms_profile_count'],
-        $settings['sms_shuffle_mode']
+        $settings['sms_shuffle_mode'],
+        $selectedIds
     );
+    $chosen = $selectedIds !== [];
     $generatedAt = null;
     if (!empty($feed['generatedAt']) && is_string($feed['generatedAt']) && strlen($feed['generatedAt']) <= 40) {
         $generatedAt = $feed['generatedAt'];
@@ -91,8 +94,9 @@ try {
 
     sms_public_response([
         'configured' => true,
-        'shuffle' => $settings['sms_shuffle_mode'],
-        'limit' => $settings['sms_profile_count'],
+        'shuffle' => $chosen ? 'none' : $settings['sms_shuffle_mode'],
+        'limit' => $chosen ? max(1, count($children)) : $settings['sms_profile_count'],
+        'chosen' => $chosen,
         'generatedAt' => $generatedAt,
         'count' => count($children),
         'children' => $children,

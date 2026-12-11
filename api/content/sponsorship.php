@@ -59,7 +59,8 @@ try {
             'profile_card_width' => 'INT DEFAULT 220',
             'profile_photo_height' => 'INT DEFAULT 260',
             'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'",
-            'story_text_style' => 'TEXT'
+            'story_text_style' => 'TEXT',
+            'sms_selected_ids' => 'TEXT'
         ];
         
         foreach ($requiredColumns as $column => $type) {
@@ -132,15 +133,16 @@ if ($method === 'GET') {
             }
         }
 
-        $cardWidths = [180, 220, 260, 300];
-        $photoHeights = [220, 260, 320, 360];
         if (array_key_exists('profile_card_width', $input)) {
             $cardWidth = (int) $input['profile_card_width'];
-            $input['profile_card_width'] = in_array($cardWidth, $cardWidths, true) ? $cardWidth : 220;
+            $input['profile_card_width'] = ($cardWidth >= 160 && $cardWidth <= 360) ? $cardWidth : 220;
         }
         if (array_key_exists('profile_photo_height', $input)) {
             $photoHeight = (int) $input['profile_photo_height'];
-            $input['profile_photo_height'] = in_array($photoHeight, $photoHeights, true) ? $photoHeight : 260;
+            $input['profile_photo_height'] = ($photoHeight >= 180 && $photoHeight <= 420) ? $photoHeight : 260;
+        }
+        if (array_key_exists('sms_selected_ids', $input)) {
+            $input['sms_selected_ids'] = json_encode(sms_selected_ids($input['sms_selected_ids']));
         }
         if (array_key_exists('profile_photo_ratio', $input)) {
             $input['profile_photo_ratio'] = ($input['profile_photo_ratio'] === '4/5') ? '4/5' : '3/4';
@@ -193,6 +195,19 @@ if ($method === 'GET') {
             foreach ($styleColors as $styleKey => $fallbackColor) {
                 $pickedColor = strtolower(trim((string) ($rawStyle[$styleKey] ?? '')));
                 $cleanStyle[$styleKey] = preg_match('/^#[0-9a-f]{6}$/', $pickedColor) ? $pickedColor : $fallbackColor;
+            }
+            $styleFonts = [
+                '',
+                'Georgia, serif',
+                "'Palatino Linotype', Palatino, serif",
+                'Lora, serif',
+                "'Playfair Display', serif",
+                "'Trebuchet MS', sans-serif",
+            ];
+            foreach (['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'] as $stylePart) {
+                $fontKey = $stylePart . '_font';
+                $pickedFont = isset($rawStyle[$fontKey]) ? (string) $rawStyle[$fontKey] : '';
+                $cleanStyle[$fontKey] = in_array($pickedFont, $styleFonts, true) ? $pickedFont : '';
             }
             $input['story_text_style'] = json_encode($cleanStyle);
         }
@@ -293,7 +308,7 @@ if ($method === 'GET') {
             'how_it_works_title', 'how_it_works_subtitle',
             'success_stories',
             'coordinator_name', 'coordinator_email', 'coordinator_phone',
-            'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode',
+            'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode', 'sms_selected_ids',
             'profile_card_width', 'profile_photo_height', 'profile_photo_ratio',
             'story_text_style'
         ];

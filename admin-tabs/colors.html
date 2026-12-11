@@ -8,13 +8,42 @@
 <body>
     <div class="content-card">
         <h2>Colors</h2>
-        <p style="margin-bottom: 12px; color: #57534e;">Branding sets the default school color. This screen stores a palette for each part of the site. A page uses its own primary color when one is saved.</p>
-        <div style="background: #f5f5f4; border-radius: 10px; padding: 14px 16px; margin-bottom: 22px; color: #44403c; font-size: 14px; line-height: 1.5;">
-            Each card shows the words from the website. The words are painted with the color that changes them. Page cards also set the font, size, and color of the smaller line on the photo, such as “Meet the Visionaries and Leaders.” Choose the look, then click Save all colors.
-        </div>
+        <p style="margin-bottom: 12px; color: #57534e;">Open one part of the website. Each row is a line of words. Set the color and the font of those words here, then click Save All Colors. Search finds a line. Tap it to open the part it belongs to.</p>
+        <style>
+            .color-search-wrap { position: relative; max-width: 640px; margin-bottom: 18px; }
+            .color-search-wrap input[type="search"] { width: 100%; padding: 10px 12px; border: 1px solid #d6d3d1; border-radius: 8px; }
+            .color-search-results { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #d6d3d1; border-radius: 10px; box-shadow: 0 12px 30px rgba(28, 25, 23, .12); max-height: 380px; overflow: auto; }
+            .color-search-hit { display: block; width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #f5f5f4; padding: 10px 12px; cursor: pointer; }
+            .color-search-hit:hover, .color-search-hit:focus { background: #fff7ed; }
+            .color-search-hit strong { display: block; font-size: 13px; color: #1c1917; font-weight: 650; }
+            .color-search-hit span { display: block; margin-top: 3px; font-size: 12px; color: #78716c; }
+            .color-search-hit mark { background: #fde68a; color: inherit; padding: 0 1px; border-radius: 2px; }
+            .color-search-empty { padding: 12px; color: #78716c; font-size: 13px; }
+            .color-fold { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; margin: 0 0 10px; }
+            .color-fold > summary { list-style: none; cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; gap: 12px; align-items: center; background: #fafaf9; border-radius: 12px; }
+            .color-fold[open] > summary { border-radius: 12px 12px 0 0; }
+            .color-fold > summary::-webkit-details-marker { display: none; }
+            .color-fold > summary strong { color: #1c1917; font-size: 15px; }
+            .color-fold > summary small { color: #78716c; font-size: 12px; }
+            .color-fold-body { padding: 4px 16px 16px; }
+            .color-line { display: grid; grid-template-columns: minmax(0, 1fr) 56px; gap: 12px; align-items: start; padding: 12px 8px; border-top: 1px solid #f5f5f4; border-radius: 8px; }
+            .color-line.is-found, [data-banner-controls].is-found, .site-word-note.is-found { outline: 2px solid #800020; background: #fff7ed; }
+            .color-line strong { display: block; font-size: 13px; color: #1c1917; }
+            .color-line p { margin: 3px 0 0; font-size: 12px; line-height: 1.45; color: #44403c; }
+            .color-line input[type="color"] { width: 56px; height: 42px; padding: 0; border: 1px solid #d6d3d1; border-radius: 8px; background: #fff; cursor: pointer; }
+            .color-font { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: end; }
+            .color-font label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; font-weight: 700; color: #57534e; }
+            .color-font select, .color-font input[type="number"] { font-weight: 500; color: #1c1917; padding: 6px 8px; border: 1px solid #d6d3d1; border-radius: 6px; background: #fff; }
+            .color-font select { min-width: 150px; }
+            .color-font input[type="number"] { width: 76px; }
+            .color-group-title { margin: 18px 0 8px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: #78716c; }
+        </style>
         
         <form id="colorsForm" action="api/content/website-colors.php" method="POST" onsubmit="return handleAdminFormSubmit(event, this);">
-            <input type="search" id="colorSearch" placeholder="Find a section, such as Core Values" oninput="filterColorCards(this.value)" style="width:100%;max-width:420px;margin-bottom:18px;padding:10px 12px;border:1px solid #d6d3d1;border-radius:8px;">
+            <div class="color-search-wrap">
+                <input type="search" id="colorSearch" placeholder="Search any words, such as Core Values" oninput="filterColorCards(this.value)" onfocus="filterColorCards(this.value)" autocomplete="off">
+                <div id="colorSearchResults" class="color-search-results" hidden></div>
+            </div>
             <div id="colors-container" style="margin-bottom: 30px;">
                 <div style="padding: 20px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; text-align: center;">
                     <p>Loading colors...</p>
@@ -102,6 +131,7 @@
             { name: 'resources', label: 'Resources', group: 'Pages' },
             { name: 'school-background', label: 'Background', group: 'Pages' },
             { name: 'sponsorship', label: 'Sponsorship', group: 'Pages' },
+            { name: 'sponsorship-cta', label: 'Sponsorship banner', group: 'Pages' },
             { name: 'teachers', label: 'Teachers', group: 'Pages' },
             { name: 'testimonials', label: 'Testimonials', group: 'Pages' }
         ];
@@ -133,8 +163,12 @@
             ["'Palatino Linotype', Palatino, serif", 'Palatino'],
             ['Lora, serif', 'Lora'],
             ["'Playfair Display', serif", 'Playfair'],
-            ["'Trebuchet MS', sans-serif", 'Trebuchet']
+            ["'Trebuchet MS', sans-serif", 'Trebuchet'],
+            ['Verdana, Geneva, sans-serif', 'Verdana'],
+            ["'Courier New', Courier, monospace", 'Courier']
         ];
+        const LINE_FONTS = BANNER_FONTS;
+        var colorSections = FALLBACK_SECTIONS.slice();
 
         function safeBannerFont(value) {
             const found = BANNER_FONTS.some(function (item) { return item[0] === value; });
@@ -153,16 +187,95 @@
         function clipWords(value, max) {
             const text = String(value || '').replace(/\s+/g, ' ').trim();
             if (!text || text.indexOf('data:') === 0) return '';
+            if (/^https?:/i.test(text) || /^#[0-9A-Fa-f]{3,8}$/.test(text)) return '';
+            if (/\.(jpg|jpeg|png|gif|webp|svg|mp4|pdf)(\?|$)/i.test(text)) return '';
+            if (/^[0-9a-f]{8}-[0-9a-f-]{20,}$/i.test(text)) return '';
+            if (!/[A-Za-z0-9]/.test(text)) return '';
             return text.length > max ? text.slice(0, max - 1).trim() + '…' : text;
         }
 
         function wordLine(field, role, samples, kind) {
             const list = [];
+            const corpus = [];
             (samples || []).forEach(function (sample) {
-                const text = clipWords(sample, 80);
-                if (text && list.indexOf(text) === -1 && list.length < 4) list.push(text);
+                String(sample || '').split(/\n+/).forEach(function (part) {
+                    const full = clipWords(part, 160);
+                    if (!full || corpus.indexOf(full) !== -1 || corpus.length >= 24) return;
+                    corpus.push(full);
+                    const text = clipWords(part, 80);
+                    if (text && list.indexOf(text) === -1 && list.length < 4) list.push(text);
+                });
             });
-            return { field: field, role: role, samples: list, kind: kind || 'text' };
+            return { field: field, role: role, samples: list, corpus: corpus, kind: kind || 'text' };
+        }
+
+        function setLineWords(line, samples) {
+            if (!line) return;
+            const next = wordLine(line.field, line.role, samples, line.kind);
+            line.samples = next.samples;
+            line.corpus = next.corpus;
+        }
+
+        function fontRole(field) {
+            const map = {
+                primaryColor: 'primary',
+                textColor: 'text',
+                secondaryColor: 'secondary',
+                accentColor: 'accent',
+                hoverColor: 'hover'
+            };
+            return map[field] || '';
+        }
+
+        function savedLineFont(colorData, role) {
+            const source = colorData || {};
+            const font = safeBannerFont(source[role + '_font'] || source[role + 'Font'] || '');
+            const size = parseInt(source[role + '_size'] || source[role + 'Size'], 10);
+            const weight = parseInt(source[role + '_weight'] || source[role + 'Weight'], 10);
+            return {
+                font: font,
+                size: size >= 12 && size <= 96 ? size : '',
+                weight: [300, 400, 600, 700].indexOf(weight) !== -1 ? weight : 0
+            };
+        }
+
+        function fontFields(sectionName, field, colorData) {
+            const role = fontRole(field);
+            if (!role) return '';
+            const saved = savedLineFont(colorData, role);
+            const name = escapeHtml(sectionName);
+            const fontOptions = LINE_FONTS.map(function (item) {
+                return `<option value="${escapeHtml(item[0])}"${item[0] === saved.font ? ' selected' : ''}>${escapeHtml(item[1])}</option>`;
+            }).join('');
+            const weights = [['0', 'As it is now'], ['300', 'Light'], ['400', 'Regular'], ['600', 'Semibold'], ['700', 'Bold']];
+            const weightOptions = weights.map(function (item) {
+                return `<option value="${item[0]}"${String(saved.weight || 0) === item[0] ? ' selected' : ''}>${item[1]}</option>`;
+            }).join('');
+            return `<div class="color-font"><label>Font<select name="colors[${name}][${role}Font]">${fontOptions}</select></label><label>Size<input type="number" min="12" max="96" name="colors[${name}][${role}Size]" value="${saved.size || ''}" placeholder="Auto"></label><label>Weight<select name="colors[${name}][${role}Weight]">${weightOptions}</select></label></div>`;
+        }
+
+        function applyType(el, colors, field) {
+            const role = fontRole(field);
+            if (!el || !role) return;
+            const family = safeBannerFont(colors[role + 'Font'] || '');
+            const size = parseInt(colors[role + 'Size'], 10);
+            const weight = parseInt(colors[role + 'Weight'], 10);
+            el.style.fontFamily = family || '';
+            el.style.fontSize = size >= 12 ? Math.min(size, 28) + 'px' : '';
+            el.style.fontWeight = [300, 400, 600, 700].indexOf(weight) !== -1 ? String(weight) : '';
+        }
+
+        function typeStyle(colors, field) {
+            const role = fontRole(field);
+            if (!role) return '';
+            const family = safeBannerFont(colors[role + 'Font'] || '');
+            const size = parseInt(colors[role + 'Size'], 10);
+            const weight = parseInt(colors[role + 'Weight'], 10);
+            let css = '';
+            if (family) css += 'font-family:' + family + ';';
+            if (size >= 12) css += 'font-size:' + Math.min(size, 28) + 'px;';
+            if ([300, 400, 600, 700].indexOf(weight) !== -1) css += 'font-weight:' + weight + ';';
+            return css;
         }
 
         function unusedLine(field) {
@@ -172,7 +285,7 @@
         function pageSpec(label, titles, paragraphs, buttons, banner, subtitles) {
             return {
                 note: 'On the ' + label + ' page. The large photo title stays white. The smaller line on the photo has its own font and color.',
-                bannerLine: (subtitles || []).slice(0, 2),
+                bannerLine: (subtitles || []).slice(0, 8),
                 extra: (banner || []).slice(0, 2).map(function (sample) {
                     return { samples: [sample], role: 'Photo banner. Stays white.', color: '#ffffff', bg: '#4a1020' };
                 }),
@@ -296,6 +409,19 @@
                     ]
                 };
             }
+            if (name === 'sponsorship-cta') {
+                return {
+                    note: 'The banner at the bottom of the Sponsorship page. Title, subtitle, and both buttons are edited here.',
+                    lines: [
+                        wordLine('primaryColor', 'Banner title', ['Ready to Change a Life?']),
+                        wordLine('textColor', 'Banner subtitle', ['The line under the banner title']),
+                        wordLine('backgroundColor', 'Banner background', [], 'text'),
+                        wordLine('secondaryColor', 'Sponsor button', ['Sponsor a Child'], 'chip'),
+                        wordLine('accentColor', 'Apply button', ['Apply Now'], 'chip'),
+                        wordLine('hoverColor', 'Button text', ['Apply Now'])
+                    ]
+                };
+            }
             if (name === 'index') {
                 return {
                     note: 'Colors the whole home page. A block with its own card can override its own words.',
@@ -324,12 +450,20 @@
             if (font) colors.subtitleFont = font.value;
             if (size) colors.subtitleSize = size.value;
             if (weight) colors.subtitleWeight = weight.value;
+            ['primary', 'text', 'secondary', 'accent', 'hover'].forEach(function (role) {
+                const roleFont = card.querySelector('select[name$="[' + role + 'Font]"]');
+                const roleSize = card.querySelector('input[name$="[' + role + 'Size]"]');
+                const roleWeight = card.querySelector('select[name$="[' + role + 'Weight]"]');
+                if (roleFont) colors[role + 'Font'] = roleFont.value;
+                if (roleSize) colors[role + 'Size'] = roleSize.value;
+                if (roleWeight) colors[role + 'Weight'] = roleWeight.value;
+            });
             return colors;
         }
 
         function bannerPreview(spec, colors) {
             if (!Array.isArray(spec.bannerLine)) return '';
-            const line = spec.bannerLine.map(escapeHtml).join('<br>');
+            const line = spec.bannerLine.slice(0, 2).map(escapeHtml).join('<br>');
             const title = ((spec.extra && spec.extra[0] && spec.extra[0].samples) || []).map(escapeHtml).join('<br>');
             const family = safeBannerFont(colors.subtitleFont || '');
             const size = parseInt(colors.subtitleSize, 10);
@@ -352,13 +486,14 @@
             const bits = (spec.lines || []).map(function (line) {
                 if (!line.samples.length) return '';
                 const words = line.samples.map(escapeHtml).join('<br>');
+                const look = typeStyle(colors, line.field);
                 if (line.kind === 'chip' || line.field === 'secondaryColor' || line.field === 'hoverColor' && line.kind === 'chip') {
-                    return `<div style="margin:0 0 10px;"><span data-word-field="${line.field}" data-word-kind="chip" style="display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;background:${colors[line.field] || '#6B0000'};color:#fff;">${words}</span><div style="font-size:11px;color:#78716c;margin-top:4px;">${escapeHtml(line.role)}</div></div>`;
+                    return `<div style="margin:0 0 10px;"><span data-word-field="${line.field}" data-word-kind="chip" style="display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;background:${colors[line.field] || '#6B0000'};color:#fff;${look}">${words}</span><div style="font-size:11px;color:#78716c;margin-top:4px;">${escapeHtml(line.role)}</div></div>`;
                 }
                 if (line.kind === 'card') {
-                    return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" data-word-kind="card" style="display:inline-block;padding:10px 14px;border-radius:10px;font-weight:700;background:${colors.backgroundColor || '#800020'};color:${colors.textColor || '#fff'};">${words}</div><div style="font-size:11px;color:#78716c;margin-top:4px;">${escapeHtml(line.role)}</div></div>`;
+                    return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" data-word-kind="card" style="display:inline-block;padding:10px 14px;border-radius:10px;font-weight:700;background:${colors.backgroundColor || '#800020'};color:${colors.textColor || '#fff'};${look}">${words}</div><div style="font-size:11px;color:#78716c;margin-top:4px;">${escapeHtml(line.role)}</div></div>`;
                 }
-                return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" style="font-weight:700;color:${colors[line.field] || '#1c1917'};">${words}</div><div style="font-size:11px;color:#78716c;margin-top:3px;">${escapeHtml(line.role)}</div></div>`;
+                return `<div style="margin:0 0 10px;"><div data-word-field="${line.field}" style="font-weight:700;color:${colors[line.field] || '#1c1917'};${look}">${words}</div><div style="font-size:11px;color:#78716c;margin-top:3px;">${escapeHtml(line.role)}</div></div>`;
             }).join('');
             const bg = colors.backgroundColor && colors.backgroundColor.toLowerCase() !== '#ffffff' ? colors.backgroundColor : '#fff';
             return `<div class="site-word-preview" style="background:${bg};border:1px solid #e7e5e4;border-radius:10px;padding:12px 14px;margin:0 0 14px;"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#78716c;margin-bottom:8px;">Words on the website</div>${banner}${extras}${bits || '<p style="margin:0;color:#78716c;font-size:13px;">No words on the site use these colors.</p>'}</div>`;
@@ -379,7 +514,7 @@
                 return `<option value="${item[0]}"${String(weight || 0) === item[0] ? ' selected' : ''}>${item[1]}</option>`;
             }).join('');
             const words = spec.bannerLine.length ? '“' + spec.bannerLine.slice(0, 2).join('”  “') + '”' : 'This page has no smaller line on the photo yet.';
-            return `<div data-banner-controls style="grid-column:1 / -1;border-top:1px solid #e7e5e4;padding-top:12px;margin-top:4px;">
+            return `<div data-banner-controls data-line="subtitle" style="grid-column:1 / -1;border-top:1px solid #e7e5e4;padding-top:12px;margin-top:4px;">
                 <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">The smaller line on the photo</label>
                 <div data-banner-quote style="margin:0 0 8px;font-size:12px;line-height:1.4;color:#44403c;">${escapeHtml(words)}</div>
                 <input type="color" name="colors[${name}][subtitleColor]" value="${color}" style="height:42px;width:100%;cursor:pointer;border:1px solid #d6d3d1;border-radius:6px;background:#fff;">
@@ -415,13 +550,27 @@
             colors.subtitleFont = colorData.subtitle_font || '';
             colors.subtitleSize = colorData.subtitle_size || '';
             colors.subtitleWeight = colorData.subtitle_weight || '';
-            const inputs = spec.lines.map(function (line) {
+            ['primary', 'text', 'secondary', 'accent', 'hover'].forEach(function (role) {
+                const saved = savedLineFont(colorData, role);
+                colors[role + 'Font'] = saved.font;
+                colors[role + 'Size'] = saved.size;
+                colors[role + 'Weight'] = saved.weight;
+            });
+            const visible = [];
+            const hidden = [];
+            spec.lines.forEach(function (line) {
                 const meta = COLOR_FIELDS[line.field];
                 const value = colors[line.field] || meta[2];
-                const quote = line.samples.length ? '“' + line.samples.slice(0, 3).join('”  “') + '”' : (line.field === 'backgroundColor' ? 'The area behind the words' : 'No word uses this color');
-                return `<div><label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#1c1917;">${escapeHtml(line.role)}</label><input type="color" name="colors[${escapeHtml(section.name)}][${meta[0]}]" style="height:42px;width:100%;cursor:pointer;border:1px solid #d6d3d1;border-radius:6px;background:#fff;" value="${escapeHtml(value)}"><div data-quote="${line.field}" style="margin-top:6px;font-size:12px;line-height:1.4;color:#44403c;">${escapeHtml(quote)}</div></div>`;
-            }).join('');
-            return `<div class="color-section-card" data-section="${escapeHtml(section.name)}" data-color-label="${escapeHtml(section.label)} ${escapeHtml(section.name)}" style="background:#fff;padding:16px;border-radius:12px;border:1px solid #e7e5e4;"><h4 style="font-size:15px;font-weight:650;margin:0 0 6px;color:#1c1917;">${escapeHtml(section.label)}</h4><p class="site-word-note" style="margin:0 0 12px;color:#57534e;font-size:13px;line-height:1.45;">${escapeHtml(spec.note || '')}</p>${previewHtml(spec, colors)}<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">${inputs}${bannerControls(section, colorData, spec)}</div><input type="hidden" name="colors[${escapeHtml(section.name)}][sectionName]" value="${escapeHtml(section.name)}"></div>`;
+                const name = escapeHtml(section.name);
+                if (line.role === 'Not used') {
+                    hidden.push(`<input type="hidden" name="colors[${name}][${meta[0]}]" value="${escapeHtml(value)}">`);
+                    return;
+                }
+                const quote = line.samples.length ? line.samples.slice(0, 3).join(' · ') : (line.field === 'backgroundColor' ? 'The area behind the words' : 'The words that use this color');
+                visible.push(`<div class="color-line" data-line="${line.field}"><div><strong>${escapeHtml(line.role)}</strong><p data-quote="${line.field}">${escapeHtml(quote)}</p>${fontFields(section.name, line.field, colorData)}</div><input type="color" name="colors[${name}][${meta[0]}]" value="${escapeHtml(value)}" aria-label="${escapeHtml(line.role)}"></div>`);
+            });
+            const searchText = escapeHtml([section.label, section.name].concat((spec.lines || []).reduce(function (all, line) { return all.concat(line.corpus || line.samples || []); }, [])).join(' '));
+            return `<details class="color-fold" data-section="${escapeHtml(section.name)}" data-color-label="${searchText}"><summary><strong>${escapeHtml(section.label)}</strong><small>${escapeHtml(section.group || 'Pages')}</small></summary><div class="color-fold-body"><div class="color-section-card" data-section="${escapeHtml(section.name)}" data-color-label="${searchText}"><p class="site-word-note" style="margin:0 0 12px;color:#57534e;font-size:13px;line-height:1.45;">${escapeHtml(spec.note || '')}</p>${previewHtml(spec, colors)}<div>${visible.join('')}${bannerControls(section, colorData, spec)}</div>${hidden.join('')}<input type="hidden" name="colors[${escapeHtml(section.name)}][sectionName]" value="${escapeHtml(section.name)}"></div></div></details>`;
         }
 
         function paintWordCard(card) {
@@ -445,6 +594,7 @@
                 } else {
                     el.style.color = color;
                 }
+                applyType(el, colors, field);
             });
             const bannerLine = card.querySelector('[data-banner-line]');
             if (bannerLine && colors.subtitleColor) {
@@ -474,7 +624,7 @@
                     const quote = card.querySelector('[data-quote="' + line.field + '"]');
                     if (!quote) return;
                     quote.textContent = line.samples.length ? '“' + line.samples.slice(0, 3).join('”  “') + '”' : (line.field === 'backgroundColor' ? 'The area behind the words' : 'No word uses this color');
-                    const label = quote.parentElement && quote.parentElement.querySelector('label');
+                    const label = quote.parentElement && quote.parentElement.querySelector('strong');
                     if (label) label.textContent = line.role;
                 });
                 const bannerQuote = card.querySelector('[data-banner-quote]');
@@ -483,15 +633,206 @@
                         ? '“' + spec.bannerLine.slice(0, 2).join('”  “') + '”'
                         : 'This page has no smaller line on the photo yet.';
                 }
+                const fold = card.closest('details.color-fold');
+                if (fold) {
+                    const words = (spec.lines || []).reduce(function (all, line) {
+                        return all.concat(line.corpus || line.samples || []);
+                    }, []).concat(spec.bannerLine || []);
+                    const label = (card.getAttribute('data-section') || '') + ' ' + words.join(' ');
+                    fold.setAttribute('data-color-label', label);
+                    card.setAttribute('data-color-label', label);
+                }
                 paintWordCard(card);
             });
         }
 
+        function normText(value) {
+            return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function scoreMatch(phrase, needle) {
+            const hay = normText(phrase);
+            const n = normText(needle);
+            if (!n || !hay) return 0;
+            if (hay === n) return 100;
+            const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            try {
+                if (new RegExp('(^|[^a-z0-9])' + escaped + '([^a-z0-9]|$)', 'i').test(hay)) return 80;
+            } catch (error) {}
+            if (hay.indexOf(n) === 0) return 70;
+            if (hay.indexOf(n) !== -1) return 50;
+            const parts = n.split(' ').filter(function (part) { return part.length > 1; });
+            if (parts.length > 1 && parts.every(function (part) { return hay.indexOf(part) !== -1; })) return 40;
+            return 0;
+        }
+
+        function markNeedle(phrase, needle) {
+            const text = escapeHtml(phrase);
+            const n = String(needle || '').trim();
+            if (!n) return text;
+            const at = text.toLowerCase().indexOf(escapeHtml(n).toLowerCase());
+            if (at === -1) return text;
+            const safe = escapeHtml(n);
+            return text.slice(0, at) + '<mark>' + text.slice(at, at + safe.length) + '</mark>' + text.slice(at + safe.length);
+        }
+
+        function linePhrases(line) {
+            const phrases = (line && (line.corpus || line.samples)) || [];
+            return phrases.filter(Boolean);
+        }
+
+        function collectHits(query) {
+            const needle = String(query || '').trim();
+            if (!needle) return [];
+            const hits = [];
+            colorSections.forEach(function (section) {
+                const spec = siteWords[section.name];
+                if (!spec) return;
+                let sectionHit = false;
+                (spec.lines || []).forEach(function (line) {
+                    if (line.role === 'Not used') return;
+                    let bestScore = 0;
+                    let bestPhrase = '';
+                    linePhrases(line).forEach(function (phrase) {
+                        const score = scoreMatch(phrase, needle);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestPhrase = phrase;
+                        }
+                    });
+                    if (!bestScore) return;
+                    sectionHit = true;
+                    const labelScore = scoreMatch(section.label, needle);
+                    const fontBoost = fontRole(line.field) ? 3 : 0;
+                    hits.push({
+                        section: section.name,
+                        label: section.label,
+                        group: section.group || 'Pages',
+                        field: line.field,
+                        role: line.role,
+                        phrase: bestPhrase,
+                        score: bestScore + (labelScore ? 10 : 0) + fontBoost
+                    });
+                });
+                (spec.bannerLine || []).forEach(function (phrase) {
+                    const score = scoreMatch(phrase, needle);
+                    if (!score) return;
+                    sectionHit = true;
+                    hits.push({
+                        section: section.name,
+                        label: section.label,
+                        group: section.group || 'Pages',
+                        field: 'subtitle',
+                        role: 'The smaller line on the photo',
+                        phrase: phrase,
+                        score: score
+                    });
+                });
+                (spec.extra || []).forEach(function (item) {
+                    const phrases = item.corpus || item.samples || [];
+                    let bestScore = 0;
+                    let bestPhrase = '';
+                    phrases.forEach(function (phrase) {
+                        const score = scoreMatch(phrase, needle);
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestPhrase = phrase;
+                        }
+                    });
+                    if (!bestScore) return;
+                    sectionHit = true;
+                    hits.push({
+                        section: section.name,
+                        label: section.label,
+                        group: section.group || 'Pages',
+                        field: 'note',
+                        role: item.role || 'On this part',
+                        phrase: bestPhrase,
+                        score: bestScore
+                    });
+                });
+                if (!sectionHit && scoreMatch(section.label, needle) >= 70) {
+                    const first = (spec.lines || []).filter(function (line) { return line.role !== 'Not used'; })[0];
+                    hits.push({
+                        section: section.name,
+                        label: section.label,
+                        group: section.group || 'Pages',
+                        field: first ? first.field : 'note',
+                        role: first ? first.role : section.label,
+                        phrase: (first && linePhrases(first)[0]) || section.label,
+                        score: scoreMatch(section.label, needle)
+                    });
+                }
+            });
+            hits.sort(function (a, b) {
+                return b.score - a.score || a.phrase.length - b.phrase.length;
+            });
+            return hits.slice(0, 12);
+        }
+
+        function renderSearchResults(query) {
+            const box = document.getElementById('colorSearchResults');
+            if (!box) return;
+            const needle = String(query || '').trim();
+            if (!needle) {
+                box.hidden = true;
+                box.innerHTML = '';
+                return;
+            }
+            const hits = collectHits(needle);
+            if (!hits.length) {
+                box.hidden = false;
+                box.innerHTML = '<div class="color-search-empty">No line uses those words.</div>';
+                return;
+            }
+            box.hidden = false;
+            box.innerHTML = hits.map(function (hit, index) {
+                return `<button type="button" class="color-search-hit" data-hit="${index}"><strong>${markNeedle(hit.phrase, needle)}</strong><span>${escapeHtml(hit.group)} · ${escapeHtml(hit.label)} · ${escapeHtml(hit.role)}</span></button>`;
+            }).join('');
+            box.__hits = hits;
+        }
+
+        function openColorHit(sectionName, field) {
+            const fold = document.querySelector('details.color-fold[data-section="' + sectionName + '"]');
+            if (!fold) return;
+            fold.style.display = '';
+            let prev = fold.previousElementSibling;
+            while (prev && !prev.classList.contains('color-group-title')) prev = prev.previousElementSibling;
+            if (prev) prev.style.display = '';
+            fold.open = true;
+            document.querySelectorAll('.is-found').forEach(function (el) { el.classList.remove('is-found'); });
+            const row = field === 'note'
+                ? fold.querySelector('.site-word-note')
+                : fold.querySelector('[data-line="' + field + '"]');
+            const target = row || fold.querySelector('.color-fold-body') || fold;
+            target.classList.add('is-found');
+            const results = document.getElementById('colorSearchResults');
+            if (results) results.hidden = true;
+            setTimeout(function () {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 60);
+        }
+
         function filterColorCards(query) {
             const needle = String(query || '').trim().toLowerCase();
-            document.querySelectorAll('.color-section-card').forEach(function (card) {
-                const label = (card.getAttribute('data-color-label') || '').toLowerCase();
-                card.style.display = !needle || label.indexOf(needle) !== -1 ? '' : 'none';
+            renderSearchResults(query);
+            const hits = needle ? collectHits(query) : [];
+            const openSections = {};
+            hits.forEach(function (hit) { openSections[hit.section] = true; });
+            document.querySelectorAll('details.color-fold').forEach(function (fold) {
+                const name = fold.getAttribute('data-section') || '';
+                const label = (fold.getAttribute('data-color-label') || '').toLowerCase();
+                const show = !needle || openSections[name] || label.indexOf(needle) !== -1;
+                fold.style.display = show ? '' : 'none';
+            });
+            document.querySelectorAll('.color-group-title').forEach(function (title) {
+                let next = title.nextElementSibling;
+                let any = false;
+                while (next && !next.classList.contains('color-group-title')) {
+                    if (next.classList.contains('color-fold') && next.style.display !== 'none') any = true;
+                    next = next.nextElementSibling;
+                }
+                title.style.display = any ? '' : 'none';
             });
         }
 
@@ -510,16 +851,25 @@
                     return (section.group || 'Pages') === groupName;
                 });
                 if (!groupSections.length) return;
-                html += `<h3 style="margin:8px 0 6px;font-size:18px;color:#1c1917;">${groupName}</h3>`;
-                html += `<p style="margin:0 0 14px;color:#78716c;font-size:14px;">${notes[groupName]}</p>`;
-                html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:28px;">';
-                groupSections.forEach(function (section) {
-                    html += colorCard(section, colorsMap);
+                html += `<h3 class="color-group-title">${groupName}</h3>`;
+                groupSections.forEach(function (section, index) {
+                    html += colorCard(section, colorsMap).replace('<details class="color-fold"', index === 0 && groupName === 'Site-wide' ? '<details class="color-fold" open' : '<details class="color-fold"');
                 });
-                html += '</div>';
             });
             loadBannerFonts();
             document.getElementById('colors-container').innerHTML = html;
+            document.querySelectorAll('details.color-fold').forEach(function (fold) {
+                fold.addEventListener('toggle', function () {
+                    if (!fold.open) return;
+                    const token = (window.__colorFoldToken = (window.__colorFoldToken || 0) + 1);
+                    setTimeout(function () {
+                        if (token !== window.__colorFoldToken || !fold.open) return;
+                        document.querySelectorAll('details.color-fold').forEach(function (other) {
+                            if (other !== fold) other.open = false;
+                        });
+                    }, 0);
+                });
+            });
             const box = document.getElementById('colors-container');
             if (!box.dataset.wordsBound) {
                 box.dataset.wordsBound = '1';
@@ -527,8 +877,44 @@
                     const card = event.target.closest('.color-section-card');
                     if (card) paintWordCard(card);
                 });
+                box.addEventListener('change', function (event) {
+                    const card = event.target.closest('.color-section-card');
+                    if (card) paintWordCard(card);
+                });
+            }
+            colorSections = sections;
+            if (!window.__colorSearchBound) {
+                window.__colorSearchBound = true;
+                document.addEventListener('click', function (event) {
+                    const results = document.getElementById('colorSearchResults');
+                    if (!results || results.hidden) return;
+                    const hit = event.target.closest('.color-search-hit');
+                    if (hit && results.contains(hit)) {
+                        const item = (results.__hits || [])[Number(hit.getAttribute('data-hit'))];
+                        if (item) openColorHit(item.section, item.field);
+                        return;
+                    }
+                    const wrap = event.target.closest('.color-search-wrap');
+                    if (!wrap) results.hidden = true;
+                });
             }
             loadSiteWords();
+        }
+
+        function listAll(rows, keys, max) {
+            const out = [];
+            (rows || []).forEach(function (row) {
+                if (typeof row === 'string') {
+                    const value = clipWords(row, 160);
+                    if (value && out.indexOf(value) === -1 && out.length < max) out.push(value);
+                    return;
+                }
+                (keys || []).forEach(function (key) {
+                    const value = clipWords(row && row[key], 160);
+                    if (value && out.indexOf(value) === -1 && out.length < max) out.push(value);
+                });
+            });
+            return out;
         }
 
         function listText(rows, keys, max) {
@@ -555,44 +941,51 @@
             return json;
         }
 
+        function keyKind(key) {
+            const name = String(key || '');
+            if (/color|font|image|url|icon|href|slug|path|token|password|src|logo|file|mime|width|height|lat|lng|zoom|order|sort|active|status|type|layout|align|theme|format|mode|position|target|class|style|scale|ratio|_id$|^id$/i.test(name)) return 'skip';
+            if (/button|cta_text|form_button/i.test(name)) return 'buttons';
+            if (/hero_title|page_title/i.test(name)) return 'banner';
+            if (/hero_caption|page_subtitle|^subtitle$|^caption$/i.test(name)) return 'subtitles';
+            if (/title|headline|heading|^name$/i.test(name)) return 'titles';
+            return 'bodies';
+        }
+
         function harvestPage(payload) {
             const titles = [];
             const bodies = [];
             const buttons = [];
             const banner = [];
             const subtitles = [];
+            const buckets = { titles: titles, bodies: bodies, buttons: buttons, banner: banner, subtitles: subtitles };
+            const limits = { titles: 16, bodies: 24, buttons: 12, banner: 2, subtitles: 8 };
             function take(list, value, max) {
-                const text = clipWords(value, 80);
-                if (!text || list.indexOf(text) !== -1 || list.length >= max) return;
-                list.push(text);
+                String(value || '').split(/\n+/).forEach(function (part) {
+                    const text = clipWords(part, 160);
+                    if (!text || list.indexOf(text) !== -1 || list.length >= max) return;
+                    list.push(text);
+                });
             }
-            function walk(node, depth, inList) {
-                if (!node || depth > 4) return;
+            function walk(node, depth) {
+                if (!node || depth > 6) return;
                 if (Array.isArray(node)) {
-                    node.slice(0, 8).forEach(function (item) { walk(item, depth + 1, true); });
+                    node.slice(0, 40).forEach(function (item) { walk(item, depth + 1); });
                     return;
                 }
                 if (typeof node !== 'object') return;
-                if (!inList && depth <= 2) {
-                    take(banner, node.hero_title || node.page_title || node.title, 1);
-                    take(subtitles, node.hero_caption || node.page_subtitle || node.subtitle, 2);
-                }
-                ['title', 'page_title', 'hero_title', 'section_title', 'name', 'headline'].forEach(function (key) {
-                    take(titles, node[key], 4);
-                });
-                ['content', 'description', 'section_subtitle', 'intro_text', 'excerpt', 'summary', 'mission_content'].forEach(function (key) {
-                    const text = clipWords(node[key], 80);
-                    if (text && subtitles.indexOf(text) === -1) take(bodies, text, 2);
-                });
-                ['button_text', 'cta_text', 'form_button'].forEach(function (key) {
-                    take(buttons, node[key], 2);
-                });
                 Object.keys(node).forEach(function (key) {
-                    if (key === 'branding' || key === 'image' || key === 'hero_image' || key === 'slides') return;
-                    if (node[key] && typeof node[key] === 'object') walk(node[key], depth + 1, false);
+                    if (key === 'branding' || key === 'slides' || key === 'image' || key === 'hero_image') return;
+                    const value = node[key];
+                    if (typeof value === 'string') {
+                        const kind = keyKind(key);
+                        if (kind === 'skip') return;
+                        take(buckets[kind], value, limits[kind]);
+                        return;
+                    }
+                    if (value && typeof value === 'object') walk(value, depth + 1);
                 });
             }
-            walk(payload, 0, false);
+            walk(payload, 0);
             return { titles: titles, bodies: bodies, buttons: buttons, banner: banner, subtitles: subtitles };
         }
 
@@ -609,96 +1002,123 @@
         function applyHomeWords(data) {
             const hero = data.heroContent || {};
             const why = data.whyChooseContent || {};
-            const points = listText(data.whyChoosePoints, ['point_text', 'text'], 4);
+            const points = listAll(data.whyChoosePoints, ['point_text', 'text', 'description'], 24);
             const academics = data.academicsContent || {};
             const vision = data.visionMissionContent || {};
-            const values = listText(data.coreValues, ['value_name', 'name'], 4);
-            const life = listText(data.schoolLifeItems, ['title', 'name'], 4);
-            const sports = listText(data.sportsItems, ['name', 'title'], 4);
-            const columns = listText(data.threeColumnSections, ['title'], 4);
+            const valueNames = listAll(data.coreValues, ['value_name', 'name'], 24);
+            const values = listAll(data.coreValues, ['value_name', 'name', 'description', 'text'], 24);
+            const life = listAll(data.schoolLifeItems, ['title', 'name', 'description', 'content'], 24);
+            const sports = listAll(data.sportsItems, ['name', 'title', 'description', 'content'], 24);
+            const columns = listAll(data.threeColumnSections, ['title', 'description', 'content'], 24);
             const about = data.aboutContent || {};
             const join = data.joinSectionContent || {};
             const contact = data.contactInfo || {};
-            if (siteWords.hero && (hero.headline || hero.subheadline || hero.cta_text)) {
+            if (siteWords.hero && (hero.headline || hero.subheadline || hero.cta_text || hero.description)) {
+                const heroWords = [hero.headline, hero.subheadline, hero.description, hero.cta_text, hero.cta2_text].map(function (item) { return clipWords(item, 160); }).filter(Boolean);
                 siteWords.hero.extra = [{
-                    samples: [hero.headline, hero.subheadline, hero.cta_text, hero.cta2_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean).slice(0, 3),
+                    samples: heroWords.slice(0, 3),
+                    corpus: heroWords,
                     role: 'Colored in the Hero editor, not here.',
                     color: '#ffffff',
                     bg: '#4a1020'
                 }];
                 siteWords.hero.note = 'The welcome line and its buttons are colored in the Hero editor, not by these swatches.';
             }
-            const homeHeadings = [why.title, academics.title, vision.mission_title, vision.vision_title].concat(columns).map(function (item) { return clipWords(item, 80); }).filter(Boolean);
-            const homeText = [why.title ? '' : '', academics.description, vision.mission_text, about.content].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
-            if (siteWords.index && homeHeadings.length) siteWords.index.lines[0].samples = homeHeadings.slice(0, 4);
-            if (siteWords.index && homeText.length) siteWords.index.lines[1].samples = homeText.slice(0, 2);
+            const homeHeadings = [why.title, academics.title, vision.mission_title, vision.vision_title].concat(columns).map(function (item) { return clipWords(item, 160); }).filter(Boolean);
+            const homeText = [academics.description, vision.mission_text, about.content].concat(points, values).map(function (item) { return clipWords(item, 160); }).filter(Boolean);
+            if (siteWords.index && homeHeadings.length) setLineWords(siteWords.index.lines[0], homeHeadings);
+            if (siteWords.index && homeText.length) setLineWords(siteWords.index.lines[1], homeText);
             const homeButtons = [hero.cta_text, hero.cta2_text, academics.button_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
             if (homeButtons.length) {
-                if (siteWords.index) siteWords.index.lines[3].samples = homeButtons.slice(0, 3);
-                if (siteWords.buttons) siteWords.buttons.lines[0].samples = homeButtons.slice(0, 3);
+                if (siteWords.index) setLineWords(siteWords.index.lines[3], homeButtons);
+                if (siteWords.buttons) setLineWords(siteWords.buttons.lines[0], homeButtons);
             }
             if (siteWords['why-choose'] && (why.title || points.length)) {
-                siteWords['why-choose'].lines[0].samples = [clipWords(why.title, 80) || 'Why Choose Us'];
+                setLineWords(siteWords['why-choose'].lines[0], [clipWords(why.title, 160) || 'Why Choose Us']);
                 if (points.length) {
-                    siteWords['why-choose'].lines[3].samples = points;
-                    siteWords['why-choose'].lines[4].samples = [points[0]];
-                    siteWords['why-choose'].lines[5].samples = [points[0]];
+                    setLineWords(siteWords['why-choose'].lines[3], points);
+                    setLineWords(siteWords['why-choose'].lines[4], [points[0]]);
+                    setLineWords(siteWords['why-choose'].lines[5], [points[0]]);
                 }
             }
             if (siteWords.academics && (academics.title || academics.description)) {
-                siteWords.academics.lines[0].samples = [clipWords(academics.title, 80) || 'Academics'];
-                const paragraph = [academics.description, academics.motto].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
-                if (paragraph.length) siteWords.academics.lines[3].samples = paragraph;
+                setLineWords(siteWords.academics.lines[0], [clipWords(academics.title, 160) || 'Academics']);
+                const paragraph = [academics.description, academics.motto].map(function (item) { return clipWords(item, 160); }).filter(Boolean);
+                if (paragraph.length) setLineWords(siteWords.academics.lines[3], paragraph);
                 const numbers = [academics.student_count, academics.success_rate].map(function (item) { return clipWords(item, 40); }).filter(Boolean);
-                if (numbers.length) siteWords.academics.lines[4].samples = numbers;
+                if (numbers.length) setLineWords(siteWords.academics.lines[4], numbers);
             }
             if (siteWords['vision-mission'] && (vision.mission_title || vision.mission_text || vision.vision_title)) {
-                siteWords['vision-mission'].lines[0].samples = [clipWords(vision.mission_title, 80) || 'Mission'];
-                if (vision.mission_text) siteWords['vision-mission'].lines[3].samples = [clipWords(vision.mission_text, 80)];
+                setLineWords(siteWords['vision-mission'].lines[0], [clipWords(vision.mission_title, 160) || 'Mission']);
+                if (vision.mission_text) setLineWords(siteWords['vision-mission'].lines[3], [clipWords(vision.mission_text, 160)]);
                 if (vision.vision_title || vision.vision_text) {
+                    const visionWords = [vision.vision_title || 'Vision', vision.vision_text].map(function (item) { return clipWords(item, 160); }).filter(Boolean);
                     siteWords['vision-mission'].extra = [{
-                        samples: [vision.vision_title || 'Vision', vision.vision_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean).slice(0, 2),
+                        samples: visionWords.slice(0, 2),
+                        corpus: visionWords,
                         role: 'Stays white on the colored card.',
                         color: '#ffffff',
                         bg: '#4a1020'
                     }];
                 }
             }
-            if (siteWords['core-values'] && values.length) {
-                const title = clipWords(vision.core_values_title, 80) || 'Core Values';
-                siteWords['core-values'].lines[0].samples = [title];
-                siteWords['core-values'].lines[2].samples = values;
-                siteWords['core-values'].lines[3].samples = values;
-                siteWords['core-values'].lines[5].samples = [values[0]];
+            if (siteWords['core-values'] && (valueNames.length || values.length)) {
+                const title = clipWords(vision.core_values_title, 160) || 'Core Values';
+                setLineWords(siteWords['core-values'].lines[0], [title]);
+                setLineWords(siteWords['core-values'].lines[2], valueNames.length ? valueNames : values);
+                setLineWords(siteWords['core-values'].lines[3], values.length ? values : valueNames);
+                setLineWords(siteWords['core-values'].lines[5], [(valueNames[0] || values[0])]);
             }
             if (siteWords['school-life'] && life.length) {
-                siteWords['school-life'].lines[0].samples = life.slice(0, 1);
-                siteWords['school-life'].lines[3].samples = life;
+                setLineWords(siteWords['school-life'].lines[0], life.slice(0, 1));
+                setLineWords(siteWords['school-life'].lines[3], life);
                 siteWords['school-life'].note = 'Saved school-life words. This block is not on the home page, so these colors do not show there.';
             }
             if (siteWords.sports && sports.length) {
-                siteWords.sports.lines[0].samples = sports.slice(0, 1);
-                siteWords.sports.lines[3].samples = sports;
+                setLineWords(siteWords.sports.lines[0], sports.slice(0, 1));
+                setLineWords(siteWords.sports.lines[3], sports);
                 siteWords.sports.note = 'Saved sports words. This block is not on the home page, so these colors do not show there.';
             }
             if (siteWords['about-section'] && (about.title || about.content)) {
-                siteWords['about-section'].lines[0].samples = [clipWords(about.title, 80) || 'About'];
-                if (about.content) siteWords['about-section'].lines[3].samples = [clipWords(about.content, 80)];
+                setLineWords(siteWords['about-section'].lines[0], [clipWords(about.title, 160) || 'About']);
+                if (about.content) setLineWords(siteWords['about-section'].lines[3], [clipWords(about.content, 160)]);
                 siteWords['about-section'].note = 'The About page heading is colored by the About card under Pages.';
             }
             if (siteWords['join-section'] && (join.title || join.description)) {
-                siteWords['join-section'].lines[0].samples = [clipWords(join.title, 80) || 'Join'];
-                const joinText = [join.description].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
-                if (joinText.length) siteWords['join-section'].lines[3].samples = joinText;
+                setLineWords(siteWords['join-section'].lines[0], [clipWords(join.title, 160) || 'Join']);
+                const joinText = [join.description].map(function (item) { return clipWords(item, 160); }).filter(Boolean);
+                if (joinText.length) setLineWords(siteWords['join-section'].lines[3], joinText);
                 const joinButtons = [join.contact_button_text, join.learn_more_button_text].map(function (item) { return clipWords(item, 80); }).filter(Boolean);
                 if (joinButtons.length) {
                     siteWords['join-section'].lines[1] = wordLine('secondaryColor', 'The buttons', joinButtons, 'chip');
                 }
                 siteWords['join-section'].note = 'Saved Join words. This block is not on the home page, so these colors do not show there.';
             }
+            const everything = harvestPage(data);
+            if (siteWords.index && everything.titles.length) setLineWords(siteWords.index.lines[0], homeHeadings.concat(everything.titles));
+            if (siteWords.index && everything.bodies.length) setLineWords(siteWords.index.lines[1], homeText.concat(everything.bodies));
+            if (siteWords.buttons && everything.buttons.length) setLineWords(siteWords.buttons.lines[0], homeButtons.concat(everything.buttons));
             if (contact.page_title || contact.form_title) {
                 const found = harvestPage(contact);
                 siteWords.contact = pageSpec('Contact', found.titles, found.bodies, found.buttons, found.banner.length ? found.banner : ['Contact'], found.subtitles);
+            }
+        }
+
+        function applySponsorshipCta(payload) {
+            const body = payloadBody(payload) || {};
+            const root = body.sponsorship || body.content || body;
+            const lines = siteWords['sponsorship-cta'] && siteWords['sponsorship-cta'].lines;
+            if (!lines || !root) return;
+            const title = clipWords(root.cta_title, 160);
+            const subtitle = clipWords(root.cta_subtitle, 160);
+            const sponsor = clipWords(root.sponsor_button_text, 80);
+            const apply = clipWords(root.apply_button_text, 80);
+            if (title) setLineWords(lines[0], [title]);
+            if (subtitle) setLineWords(lines[1], [subtitle]);
+            if (sponsor) setLineWords(lines[3], [sponsor]);
+            if (apply) {
+                setLineWords(lines[4], [apply]);
+                setLineWords(lines[5], [apply]);
             }
         }
 
@@ -719,14 +1139,17 @@
             const headerBody = header && (header.data || header);
             if (headerBody && siteWords.header) {
                 const labels = [];
-                const nav = headerBody.navigation || [];
-                nav.forEach(function (item) {
-                    const label = clipWords(item.label || item.title || item.name, 40);
-                    if (label && labels.indexOf(label) === -1) labels.push(label);
-                });
+                (function walkNav(items) {
+                    (items || []).forEach(function (item) {
+                        if (!item || typeof item !== 'object') return;
+                        const label = clipWords(item.label || item.title || item.name, 80);
+                        if (label && labels.indexOf(label) === -1 && labels.length < 24) labels.push(label);
+                        walkNav(item.children || item.items || item.links || item.submenu);
+                    });
+                })(headerBody.navigation || []);
                 if (labels.length) {
-                    siteWords.header.lines[0].samples = labels.slice(0, 4);
-                    siteWords.header.lines[3].samples = labels.slice(0, 4);
+                    setLineWords(siteWords.header.lines[0], labels);
+                    setLineWords(siteWords.header.lines[3], labels);
                 }
             }
             const footer = await readJson('/api/public/footer-data.php');
@@ -739,12 +1162,13 @@
                     if (text) words.push(text);
                 });
                 (footerBody.quickLinks || footerBody.links || []).forEach(function (item) {
-                    const text = clipWords(item.label || item.title || item.name, 40);
-                    if (text && words.indexOf(text) === -1 && words.length < 4) words.push(text);
+                    const text = clipWords(item.label || item.title || item.name, 80);
+                    if (text && words.indexOf(text) === -1 && words.length < 24) words.push(text);
                 });
                 if (words.length) {
                     siteWords.footer.extra = [{
                         samples: words.slice(0, 4),
+                        corpus: words.slice(0, 24),
                         role: 'Colored by the page Primary color, not these swatches.',
                         color: '#ffffff',
                         bg: '#4a1020'
@@ -757,10 +1181,14 @@
                 const pageHasWords = pageBody && harvestPage(pageBody);
                 if (pageHasWords && (pageHasWords.titles.length || pageHasWords.bodies.length || (pageHasWords.subtitles || []).length)) {
                     applyPageWords(name, pageBody);
+                    if (name === 'sponsorship') applySponsorshipCta(pageBody);
                     return;
                 }
                 const fromContent = await readJson(PAGE_SOURCES[name]);
-                if (fromContent) applyPageWords(name, fromContent);
+                if (fromContent) {
+                    applyPageWords(name, fromContent);
+                    if (name === 'sponsorship') applySponsorshipCta(fromContent);
+                }
             }));
             refreshWordCards();
         }
