@@ -286,6 +286,7 @@ class Database {
             'profile_photo_height' => 'INTEGER DEFAULT 260',
             'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'",
             'coordinator_name' => 'VARCHAR(200)',
+            'story_text_style' => 'TEXT',
         ];
         foreach ($add as $column => $type) {
             if (in_array($column, $have, true)) {

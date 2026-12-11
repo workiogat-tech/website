@@ -165,6 +165,7 @@
 
                     applySponsorshipCta(s);
                     applyProfileCardSize(s);
+                    applyStoryTextStyle(s);
                 }
                 
                 renderSuccessStories(data.successStories || []);
@@ -198,6 +199,38 @@
             section.style.setProperty('--available-card-width', width);
             section.style.setProperty('--available-photo-max-height', height);
             section.style.setProperty('--available-photo-ratio', ratio);
+        }
+
+        function applyStoryTextStyle(settings) {
+            const section = document.getElementById('success-stories-section');
+            if (!section || !settings) return;
+            let style = settings.story_text_style || settings.storyTextStyle || {};
+            if (typeof style === 'string') {
+                try { style = JSON.parse(style); } catch (error) { style = {}; }
+            }
+            if (!style || typeof style !== 'object') return;
+            const sizes = {
+                heading_size: ['28', '32', '36', '40', '48'],
+                lead_size: ['16', '18', '20', '22', '24'],
+                kicker_size: ['11', '12', '13', '14', '16'],
+                name_size: ['24', '28', '32', '36', '40'],
+                age_size: ['14', '16', '18', '20'],
+                body_size: ['15', '16', '18', '20', '22'],
+                note_size: ['13', '14', '15', '16', '18'],
+                caption_size: ['11', '12', '13', '14', '16']
+            };
+            Object.keys(sizes).forEach(function (key) {
+                const value = String(style[key] || '');
+                if (sizes[key].indexOf(value) >= 0) {
+                    section.style.setProperty('--story-' + key.replace('_size', '-size'), value + 'px');
+                }
+            });
+            ['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'].forEach(function (part) {
+                const value = String(style[part + '_color'] || '').trim();
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    section.style.setProperty('--story-' + part + '-color', value);
+                }
+            });
         }
 
         function hexOr(value, fallback) {
@@ -300,13 +333,6 @@
             } catch (error) {
                 return '';
             }
-        }
-
-        function labelGender(value) {
-            if (value === 'boy') return 'Boy';
-            if (value === 'girl') return 'Girl';
-            if (!value) return '';
-            return value.charAt(0).toUpperCase() + value.slice(1);
         }
 
         function labelLevel(value) {
@@ -476,7 +502,7 @@
                 const photo = safePhotoUrl(child.photoUrl);
                 const initial = escapeHtml((child.displayName || '?').charAt(0));
                 const ageLabel = (child.age || child.age === 0) ? (child.age + ' years') : '';
-                const meta = [labelGender(child.gender), ageLabel, labelLevel(child.educationLevel)]
+                const meta = [ageLabel, labelLevel(child.educationLevel)]
                     .filter(Boolean)
                     .map(escapeHtml)
                     .join(' · ');
@@ -924,7 +950,33 @@
         @media (prefers-reduced-motion: reduce) {
             .transform-track { animation: none; flex-wrap: wrap; width: auto; }
         }
-        .success-stories-section { margin-top: 3.5rem; }
+        .success-stories-section {
+            margin-top: 3.5rem;
+            --story-heading-size: 36px;
+            --story-heading-color: var(--primary-color, #800020);
+            --story-lead-size: 20px;
+            --story-lead-color: var(--text-light, #6b7280);
+            --story-kicker-size: 13px;
+            --story-kicker-color: var(--primary-color, #800020);
+            --story-name-size: 32px;
+            --story-name-color: var(--text-color, #1f2937);
+            --story-age-size: 16px;
+            --story-age-color: #6b7280;
+            --story-body-size: 18px;
+            --story-body-color: var(--text-light, #4b5563);
+            --story-note-size: 15px;
+            --story-note-color: var(--text-light, #4b5563);
+            --story-caption-size: 13px;
+            --story-caption-color: var(--primary-color, #800020);
+        }
+        .success-stories-section .available-children-title {
+            font-size: var(--story-heading-size);
+            color: var(--story-heading-color);
+        }
+        .success-stories-section .available-children-lead {
+            font-size: var(--story-lead-size);
+            color: var(--story-lead-color);
+        }
         .story-list { display: grid; gap: 64px; margin-top: 36px; }
         .story-row {
             display: grid;
@@ -933,34 +985,38 @@
             align-items: center;
         }
         .story-row-flip .story-photos { order: -1; }
-        .story-kicker {
+        .story-copy .story-kicker {
             margin: 0 0 8px;
-            color: var(--primary-color, #800020);
-            font-size: 13px;
+            color: var(--story-kicker-color, var(--primary-color, #800020));
+            font-size: var(--story-kicker-size, 13px);
             font-weight: 700;
             letter-spacing: 0.08em;
             text-transform: uppercase;
         }
         .story-copy h3 {
             margin: 0 0 16px;
-            font-size: 32px;
+            font-size: var(--story-name-size, 32px);
             line-height: 1.2;
-            color: var(--text-color, #1f2937);
+            color: var(--story-name-color, var(--text-color, #1f2937));
         }
         .story-copy h3 span {
             display: block;
             margin-top: 6px;
-            font-size: 16px;
+            font-size: var(--story-age-size, 16px);
             font-weight: 600;
-            color: #6b7280;
+            color: var(--story-age-color, #6b7280);
         }
         .story-copy p {
             margin: 0 0 14px;
-            font-size: 18px;
+            font-size: var(--story-body-size, 18px);
             line-height: 1.75;
-            color: var(--text-light, #4b5563);
+            color: var(--story-body-color, var(--text-light, #4b5563));
         }
-        .story-note { font-size: 15px !important; }
+        .story-copy p.story-note {
+            font-size: var(--story-note-size, 15px);
+            color: var(--story-note-color, var(--text-light, #4b5563));
+        }
+        .story-note strong { color: inherit; }
         .story-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .story-photos figure { margin: 0; }
         .story-photos img,
@@ -985,16 +1041,15 @@
         .story-photos figcaption {
             margin-top: 8px;
             text-align: center;
-            font-size: 13px;
+            font-size: var(--story-caption-size, 13px);
             font-weight: 700;
             letter-spacing: 0.06em;
             text-transform: uppercase;
-            color: var(--primary-color, #800020);
+            color: var(--story-caption-color, var(--primary-color, #800020));
         }
         @media (max-width: 800px) {
             .story-row, .story-row-flip { grid-template-columns: 1fr; }
             .story-row-flip .story-photos { order: 0; }
-            .story-copy h3 { font-size: 26px; }
             .story-photos img, .story-photo-fallback { height: 220px; }
             .transform-slide { flex-basis: 220px; width: 220px; height: 150px; }
         }

@@ -58,7 +58,8 @@ try {
             'sms_shuffle_mode' => "VARCHAR(20) DEFAULT 'daily'",
             'profile_card_width' => 'INT DEFAULT 220',
             'profile_photo_height' => 'INT DEFAULT 260',
-            'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'"
+            'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'",
+            'story_text_style' => 'TEXT'
         ];
         
         foreach ($requiredColumns as $column => $type) {
@@ -143,6 +144,57 @@ if ($method === 'GET') {
         }
         if (array_key_exists('profile_photo_ratio', $input)) {
             $input['profile_photo_ratio'] = ($input['profile_photo_ratio'] === '4/5') ? '4/5' : '3/4';
+        }
+
+        if (array_key_exists('story_text_style', $input)) {
+            $rawStyle = $input['story_text_style'];
+            if (is_string($rawStyle)) {
+                $decodedStyle = json_decode($rawStyle, true);
+                $rawStyle = is_array($decodedStyle) ? $decodedStyle : [];
+            }
+            if (!is_array($rawStyle)) {
+                $rawStyle = [];
+            }
+            $styleSizes = [
+                'heading_size' => ['28', '32', '36', '40', '48'],
+                'lead_size' => ['16', '18', '20', '22', '24'],
+                'kicker_size' => ['11', '12', '13', '14', '16'],
+                'name_size' => ['24', '28', '32', '36', '40'],
+                'age_size' => ['14', '16', '18', '20'],
+                'body_size' => ['15', '16', '18', '20', '22'],
+                'note_size' => ['13', '14', '15', '16', '18'],
+                'caption_size' => ['11', '12', '13', '14', '16'],
+            ];
+            $styleSizeDefaults = [
+                'heading_size' => '36',
+                'lead_size' => '20',
+                'kicker_size' => '13',
+                'name_size' => '32',
+                'age_size' => '16',
+                'body_size' => '18',
+                'note_size' => '15',
+                'caption_size' => '13',
+            ];
+            $styleColors = [
+                'heading_color' => '#800020',
+                'lead_color' => '#6b7280',
+                'kicker_color' => '#800020',
+                'name_color' => '#1f2937',
+                'age_color' => '#6b7280',
+                'body_color' => '#4b5563',
+                'note_color' => '#4b5563',
+                'caption_color' => '#800020',
+            ];
+            $cleanStyle = [];
+            foreach ($styleSizes as $styleKey => $allowedSizes) {
+                $pickedSize = isset($rawStyle[$styleKey]) ? (string) $rawStyle[$styleKey] : $styleSizeDefaults[$styleKey];
+                $cleanStyle[$styleKey] = in_array($pickedSize, $allowedSizes, true) ? $pickedSize : $styleSizeDefaults[$styleKey];
+            }
+            foreach ($styleColors as $styleKey => $fallbackColor) {
+                $pickedColor = strtolower(trim((string) ($rawStyle[$styleKey] ?? '')));
+                $cleanStyle[$styleKey] = preg_match('/^#[0-9a-f]{6}$/', $pickedColor) ? $pickedColor : $fallbackColor;
+            }
+            $input['story_text_style'] = json_encode($cleanStyle);
         }
         
         // Process additional_slides array
@@ -242,7 +294,8 @@ if ($method === 'GET') {
             'success_stories',
             'coordinator_name', 'coordinator_email', 'coordinator_phone',
             'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode',
-            'profile_card_width', 'profile_photo_height', 'profile_photo_ratio'
+            'profile_card_width', 'profile_photo_height', 'profile_photo_ratio',
+            'story_text_style'
         ];
         
         // Filter and validate input

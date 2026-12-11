@@ -15,6 +15,14 @@
         .sponsor-fold-label { flex: 1; }
         .sponsor-fold-label strong { display: block; font-size: 16px; color: #111827; }
         .sponsor-fold-label small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: #6b7280; }
+        .story-style-row { display: grid; grid-template-columns: minmax(140px, 1.3fr) 88px 48px minmax(110px, 0.8fr); gap: 8px; align-items: center; }
+        .story-style-row .form-label { margin: 0; }
+        .story-style-row input[type="color"] { width: 48px; height: 40px; padding: 0; border: 1px solid #d1d5db; border-radius: 8px; cursor: pointer; background: #fff; }
+        .story-style-row input[type="text"] { font-family: monospace; }
+        @media (max-width: 720px) {
+            .story-style-row { grid-template-columns: 1fr 88px; }
+            .story-style-row input[type="color"], .story-style-row input[type="text"] { grid-column: auto; }
+        }
         .sponsor-fold > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #6b7280; border-bottom: 2px solid #6b7280; transform: rotate(45deg); margin-top: -4px; flex-shrink: 0; }
         .sponsor-fold[open] > summary { border-bottom: 1px solid #e5e7eb; }
         .sponsor-fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
@@ -143,6 +151,62 @@
                     <input type="text" name="transformations_subtitle" id="transformations_subtitle" class="form-input" placeholder="Photos from children whose lives have changed through sponsorship.">
                 </div>
             </div>
+            <details class="sponsor-fold" style="margin-bottom: 20px;">
+                <summary><span class="sponsor-fold-label"><strong>Text size and color</strong><small>Heading, name, story, notes, and the Before and Now labels</small></span></summary>
+                <div class="sponsor-fold-body">
+                    <p style="font-size: 13px; color: #6b7280; margin: 0 0 14px 0;">These controls change the words on the Success Stories section. Save All Changes to update the public page.</p>
+                    <div style="display: grid; gap: 12px;">
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_heading_size">Section heading</label>
+                            <select name="story_style_heading_size" id="story_style_heading_size" class="form-input"><option value="28">28</option><option value="32">32</option><option value="36" selected>36</option><option value="40">40</option><option value="48">48</option></select>
+                            <input type="color" id="story_style_heading_color_picker" value="#800020" aria-label="Section heading color" onchange="document.getElementById('story_style_heading_color').value=this.value;">
+                            <input type="text" id="story_style_heading_color" class="form-input" value="#800020" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_heading_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_lead_size">Introduction</label>
+                            <select name="story_style_lead_size" id="story_style_lead_size" class="form-input"><option value="16">16</option><option value="18">18</option><option value="20" selected>20</option><option value="22">22</option><option value="24">24</option></select>
+                            <input type="color" id="story_style_lead_color_picker" value="#6b7280" aria-label="Introduction color" onchange="document.getElementById('story_style_lead_color').value=this.value;">
+                            <input type="text" id="story_style_lead_color" class="form-input" value="#6b7280" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_lead_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_kicker_size">Success story label</label>
+                            <select name="story_style_kicker_size" id="story_style_kicker_size" class="form-input"><option value="11">11</option><option value="12">12</option><option value="13" selected>13</option><option value="14">14</option><option value="16">16</option></select>
+                            <input type="color" id="story_style_kicker_color_picker" value="#800020" aria-label="Success story label color" onchange="document.getElementById('story_style_kicker_color').value=this.value;">
+                            <input type="text" id="story_style_kicker_color" class="form-input" value="#800020" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_kicker_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_name_size">Child name</label>
+                            <select name="story_style_name_size" id="story_style_name_size" class="form-input"><option value="24">24</option><option value="28">28</option><option value="32" selected>32</option><option value="36">36</option><option value="40">40</option></select>
+                            <input type="color" id="story_style_name_color_picker" value="#1f2937" aria-label="Child name color" onchange="document.getElementById('story_style_name_color').value=this.value;">
+                            <input type="text" id="story_style_name_color" class="form-input" value="#1f2937" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_name_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_age_size">Age</label>
+                            <select name="story_style_age_size" id="story_style_age_size" class="form-input"><option value="14">14</option><option value="16" selected>16</option><option value="18">18</option><option value="20">20</option></select>
+                            <input type="color" id="story_style_age_color_picker" value="#6b7280" aria-label="Age color" onchange="document.getElementById('story_style_age_color').value=this.value;">
+                            <input type="text" id="story_style_age_color" class="form-input" value="#6b7280" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_age_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_body_size">Story</label>
+                            <select name="story_style_body_size" id="story_style_body_size" class="form-input"><option value="15">15</option><option value="16">16</option><option value="18" selected>18</option><option value="20">20</option><option value="22">22</option></select>
+                            <input type="color" id="story_style_body_color_picker" value="#4b5563" aria-label="Story color" onchange="document.getElementById('story_style_body_color').value=this.value;">
+                            <input type="text" id="story_style_body_color" class="form-input" value="#4b5563" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_body_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_note_size">Before and current notes</label>
+                            <select name="story_style_note_size" id="story_style_note_size" class="form-input"><option value="13">13</option><option value="14">14</option><option value="15" selected>15</option><option value="16">16</option><option value="18">18</option></select>
+                            <input type="color" id="story_style_note_color_picker" value="#4b5563" aria-label="Before and current notes color" onchange="document.getElementById('story_style_note_color').value=this.value;">
+                            <input type="text" id="story_style_note_color" class="form-input" value="#4b5563" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_note_color_picker').value=this.value;">
+                        </div>
+                        <div class="story-style-row">
+                            <label class="form-label" for="story_style_caption_size">Before and Now labels</label>
+                            <select name="story_style_caption_size" id="story_style_caption_size" class="form-input"><option value="11">11</option><option value="12">12</option><option value="13" selected>13</option><option value="14">14</option><option value="16">16</option></select>
+                            <input type="color" id="story_style_caption_color_picker" value="#800020" aria-label="Before and Now label color" onchange="document.getElementById('story_style_caption_color').value=this.value;">
+                            <input type="text" id="story_style_caption_color" class="form-input" value="#800020" pattern="^#[0-9A-Fa-f]{6}$" onchange="document.getElementById('story_style_caption_color_picker').value=this.value;">
+                        </div>
+                    </div>
+                </div>
+            </details>
             <div style="background: white; border-radius: 8px; padding: 16px; margin-bottom: 20px; border: 1px solid #bbf7d0;">
                 <h4 style="font-size: 16px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">Sliding photos</h4>
                 <p style="color: #6b7280; font-size: 14px; margin: 0 0 12px 0;">These pictures move sideways on the public page. Story photos are included in the same slide. Add extra pictures here when you want more in the row.</p>
@@ -393,6 +457,71 @@ window.handleAdminMediaPick = function(fieldId, imageUrl) {
     await loadSponsorshipData();
 })();
 
+const storyStyleFields = {
+    heading_size: ['28', '32', '36', '40', '48'],
+    lead_size: ['16', '18', '20', '22', '24'],
+    kicker_size: ['11', '12', '13', '14', '16'],
+    name_size: ['24', '28', '32', '36', '40'],
+    age_size: ['14', '16', '18', '20'],
+    body_size: ['15', '16', '18', '20', '22'],
+    note_size: ['13', '14', '15', '16', '18'],
+    caption_size: ['11', '12', '13', '14', '16'],
+    heading_color: '#800020',
+    lead_color: '#6b7280',
+    kicker_color: '#800020',
+    name_color: '#1f2937',
+    age_color: '#6b7280',
+    body_color: '#4b5563',
+    note_color: '#4b5563',
+    caption_color: '#800020'
+};
+
+function parseStoryStyle(value) {
+    let current = value;
+    for (let i = 0; i < 2 && typeof current === 'string'; i++) {
+        try {
+            current = JSON.parse(current);
+        } catch (error) {
+            return {};
+        }
+    }
+    return current && typeof current === 'object' ? current : {};
+}
+
+function applyStoryStyleForm(value) {
+    const style = parseStoryStyle(value);
+    Object.keys(storyStyleFields).forEach(function (key) {
+        const field = document.getElementById('story_style_' + key);
+        if (!field) return;
+        if (key.endsWith('_size')) {
+            const allowed = storyStyleFields[key];
+            const picked = String(style[key] || '');
+            if (allowed.indexOf(picked) >= 0) field.value = picked;
+            return;
+        }
+        const hex = /^#[0-9A-Fa-f]{6}$/.test(String(style[key] || '')) ? String(style[key]) : storyStyleFields[key];
+        field.value = hex;
+        const picker = document.getElementById('story_style_' + key + '_picker');
+        if (picker) picker.value = hex;
+    });
+}
+
+function collectStoryStyle() {
+    const style = {};
+    Object.keys(storyStyleFields).forEach(function (key) {
+        const field = document.getElementById('story_style_' + key);
+        if (key.endsWith('_size')) {
+            const allowed = storyStyleFields[key];
+            const picked = field ? String(field.value) : '';
+            style[key] = allowed.indexOf(picked) >= 0 ? picked : allowed[0];
+            return;
+        }
+        const raw = field ? String(field.value).trim() : '';
+        style[key] = /^#[0-9A-Fa-f]{6}$/.test(raw) ? raw : storyStyleFields[key];
+    });
+    return style;
+}
+
 function setSponsorshipColorField(id, value) {
     const hex = /^#[0-9A-Fa-f]{6}$/.test(value) ? value : '#800020';
     const text = document.getElementById(id);
@@ -453,6 +582,7 @@ async function loadSponsorshipData() {
             
             document.getElementById('transformations_title').value = sponsorshipData.transformations_title || '';
             document.getElementById('transformations_subtitle').value = sponsorshipData.transformations_subtitle || '';
+            applyStoryStyleForm(sponsorshipData.story_text_style);
             document.getElementById('impact_level_title').value = sponsorshipData.impact_level_title || '';
             document.getElementById('impact_level_subtitle').value = sponsorshipData.impact_level_subtitle || '';
             document.getElementById('how_it_works_title').value = sponsorshipData.how_it_works_title || '';
@@ -1094,6 +1224,7 @@ function handleSponsorshipFormSubmit(event, form) {
         profile_card_width: parseInt(form.querySelector('#profile_card_width')?.value, 10) || 220,
         profile_photo_height: parseInt(form.querySelector('#profile_photo_height')?.value, 10) || 260,
         profile_photo_ratio: form.querySelector('#profile_photo_ratio')?.value === '4/5' ? '4/5' : '3/4',
+        story_text_style: collectStoryStyle(),
         sponsorship_levels: levels,
         sponsorship_steps: steps,
         success_stories: stories,

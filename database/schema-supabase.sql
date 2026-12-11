@@ -335,6 +335,7 @@ CREATE TABLE IF NOT EXISTS sponsorship_content (
     profile_card_width INTEGER DEFAULT 220,
     profile_photo_height INTEGER DEFAULT 260,
     profile_photo_ratio VARCHAR(10) DEFAULT '3/4',
+    story_text_style TEXT,
     impact_stats TEXT,
     success_stories TEXT,
     sponsorship_levels TEXT,
