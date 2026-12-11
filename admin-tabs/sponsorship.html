@@ -510,8 +510,7 @@ async function loadSponsorshipData() {
             
             // Load success stories
             if (sponsorshipData.success_stories) {
-                successStories = typeof sponsorshipData.success_stories === 'string' ? JSON.parse(sponsorshipData.success_stories) : sponsorshipData.success_stories;
-                if (!Array.isArray(successStories)) successStories = [];
+                successStories = parseStoredList(sponsorshipData.success_stories).map(normalizeStoredStory);
             }
             storyIndex = successStories.length;
             displaySuccessStories();
@@ -609,6 +608,41 @@ function displaySponsorshipSteps() {
             </div>
         </div>
     `).join('');
+}
+
+function parseStoredList(value) {
+    let current = value;
+    for (let i = 0; i < 2 && typeof current === 'string'; i++) {
+        try {
+            current = JSON.parse(current);
+        } catch (error) {
+            return [];
+        }
+    }
+    return Array.isArray(current) ? current : [];
+}
+
+function storyPart(story, side, key) {
+    const block = story && story[side] && typeof story[side] === 'object' ? story[side] : {};
+    const flatKey = side + '_' + (key === 'image' ? 'image' : 'description');
+    return String(block[key] || story[flatKey] || '').trim();
+}
+
+function normalizeStoredStory(story) {
+    story = story || {};
+    return {
+        name: story.name || '',
+        age: story.age || '',
+        story: story.story || '',
+        before: {
+            image: storyPart(story, 'before', 'image'),
+            description: storyPart(story, 'before', 'description')
+        },
+        after: {
+            image: storyPart(story, 'after', 'image'),
+            description: storyPart(story, 'after', 'description')
+        }
+    };
 }
 
 function displaySuccessStories() {
@@ -1001,10 +1035,14 @@ function handleSponsorshipFormSubmit(event, form) {
         const afterDescription = item.querySelector('textarea[name*="[after_description]"]')?.value?.trim();
         const story = item.querySelector('textarea[name*="[story]"]')?.value?.trim();
         
-        if (name || beforeImage || afterImage || story) {
+        if (name || age || beforeImage || beforeDescription || afterImage || afterDescription || story) {
             stories.push({
                 name: name || '',
                 age: age || '',
+                before_image: beforeImage || '',
+                before_description: beforeDescription || '',
+                after_image: afterImage || '',
+                after_description: afterDescription || '',
                 before: {
                     image: beforeImage || '',
                     description: beforeDescription || ''

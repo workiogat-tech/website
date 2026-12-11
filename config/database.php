@@ -285,6 +285,7 @@ class Database {
             'profile_card_width' => 'INTEGER DEFAULT 220',
             'profile_photo_height' => 'INTEGER DEFAULT 260',
             'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'",
+            'coordinator_name' => 'VARCHAR(200)',
         ];
         foreach ($add as $column => $type) {
             if (in_array($column, $have, true)) {

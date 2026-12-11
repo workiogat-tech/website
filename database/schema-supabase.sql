@@ -326,6 +326,7 @@ CREATE TABLE IF NOT EXISTS sponsorship_content (
     apply_button_text VARCHAR(200),
     sponsor_button_text VARCHAR(200),
     sukrop_link VARCHAR(500),
+    coordinator_name VARCHAR(200),
     coordinator_email VARCHAR(100),
     coordinator_phone VARCHAR(50),
     sms_profiles_url VARCHAR(1000),

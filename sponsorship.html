@@ -331,9 +331,20 @@
         }
 
         function storyImage(url) {
-            const value = String(url || '').trim();
-            if (!value || /[\s"'<>]/.test(value) || /^(javascript|data):/i.test(value)) return '';
-            return value;
+            let value = String(url || '').trim();
+            if (!value || /["'<>]/.test(value) || /^(javascript|data):/i.test(value)) return '';
+            value = value.replace(/ /g, '%20');
+            if (/^https?:\/\//i.test(value) || value.charAt(0) === '/') return value;
+            return '/' + value.replace(/^\.?\//, '');
+        }
+
+        function storySideImage(story, side) {
+            const block = story && story[side];
+            if (typeof block === 'string') return block;
+            if (block && typeof block === 'object') {
+                return block.image || block.url || block.file_path || block.file_url || '';
+            }
+            return (story && (story[side + '_image'] || story[side + 'Image'])) || '';
         }
 
         function storyPhoto(url, name, label) {
@@ -368,8 +379,8 @@
                 else if (slide && typeof slide === 'object') push(slide.url || slide.image || slide.src || slide.file_path || slide.file_url);
             });
             (stories || []).forEach(function (story) {
-                push(story.before && story.before.image);
-                push(story.after && story.after.image);
+                push(storySideImage(story, 'before'));
+                push(storySideImage(story, 'after'));
             });
             return urls;
         }
@@ -405,7 +416,7 @@
             const list = document.getElementById('success-stories-list');
             if (!section || !list) return;
             const items = (stories || []).filter(function (story) {
-                return story && (story.name || story.story || (story.before && story.before.image) || (story.after && story.after.image));
+                return story && (story.name || story.story || storySideImage(story, 'before') || storySideImage(story, 'after'));
             });
             if (!items.length) {
                 section.hidden = true;
@@ -428,11 +439,11 @@
                         </div>
                         <div class="story-photos">
                             <figure>
-                                ${storyPhoto(story.before && story.before.image, name, 'Before')}
+                                ${storyPhoto(storySideImage(story, 'before'), name, 'Before')}
                                 <figcaption>Before</figcaption>
                             </figure>
                             <figure>
-                                ${storyPhoto(story.after && story.after.image, name, 'Now')}
+                                ${storyPhoto(storySideImage(story, 'after'), name, 'Now')}
                                 <figcaption>Now</figcaption>
                             </figure>
                         </div>

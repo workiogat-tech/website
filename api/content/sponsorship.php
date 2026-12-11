@@ -50,6 +50,7 @@ try {
             'how_it_works_title' => 'VARCHAR(200)',
             'how_it_works_subtitle' => 'TEXT',
             'success_stories' => 'JSON',
+            'coordinator_name' => 'VARCHAR(200)',
             'coordinator_email' => 'VARCHAR(100)',
             'coordinator_phone' => 'VARCHAR(50)',
             'sms_profiles_url' => 'VARCHAR(1000)',
@@ -162,9 +163,19 @@ if ($method === 'GET') {
         $sponsorshipLevels = [];
         if (isset($input['sponsorship_levels']) && is_array($input['sponsorship_levels'])) {
             foreach ($input['sponsorship_levels'] as $level) {
+                if (!is_array($level)) {
+                    continue;
+                }
                 $benefits = [];
-                if (!empty($level['benefits_text'])) {
-                    $benefits = array_filter(array_map('trim', explode("\n", $level['benefits_text'])));
+                if (!empty($level['benefits']) && is_array($level['benefits'])) {
+                    foreach ($level['benefits'] as $benefit) {
+                        $benefit = trim((string) $benefit);
+                        if ($benefit !== '') {
+                            $benefits[] = $benefit;
+                        }
+                    }
+                } elseif (!empty($level['benefits_text'])) {
+                    $benefits = array_values(array_filter(array_map('trim', explode("\n", (string) $level['benefits_text']))));
                 }
                 $sponsorshipLevels[] = [
                     'name' => $level['name'] ?? '',
@@ -176,26 +187,46 @@ if ($method === 'GET') {
         }
         $sponsorshipLevelsJson = !empty($sponsorshipLevels) ? json_encode($sponsorshipLevels) : null;
         
-        // Process success_stories array
+        // Process success_stories array. The admin sends the photos and notes
+        // both as before.image and as before_image. Keep whichever one has text.
+        $storyText = function ($story, $nested, $flatKey, $nestedKey) {
+            $flat = isset($story[$flatKey]) ? trim((string) $story[$flatKey]) : '';
+            $inside = isset($nested[$nestedKey]) ? trim((string) $nested[$nestedKey]) : '';
+            return $flat !== '' ? $flat : $inside;
+        };
         $successStories = [];
         if (isset($input['success_stories']) && is_array($input['success_stories'])) {
             foreach ($input['success_stories'] as $story) {
-                $successStories[] = [
-                    'name' => $story['name'] ?? '',
-                    'age' => $story['age'] ?? '',
+                if (!is_array($story)) {
+                    continue;
+                }
+                $before = is_array($story['before'] ?? null) ? $story['before'] : [];
+                $after = is_array($story['after'] ?? null) ? $story['after'] : [];
+                $saved = [
+                    'name' => trim((string) ($story['name'] ?? '')),
+                    'age' => trim((string) ($story['age'] ?? '')),
                     'before' => [
-                        'image' => $story['before_image'] ?? '',
-                        'description' => $story['before_description'] ?? ''
+                        'image' => $storyText($story, $before, 'before_image', 'image'),
+                        'description' => $storyText($story, $before, 'before_description', 'description')
                     ],
                     'after' => [
-                        'image' => $story['after_image'] ?? '',
-                        'description' => $story['after_description'] ?? ''
+                        'image' => $storyText($story, $after, 'after_image', 'image'),
+                        'description' => $storyText($story, $after, 'after_description', 'description')
                     ],
-                    'story' => $story['story'] ?? ''
+                    'story' => trim((string) ($story['story'] ?? ''))
                 ];
+                if ($saved['name'] === '' && $saved['age'] === '' && $saved['story'] === ''
+                    && $saved['before']['image'] === '' && $saved['before']['description'] === ''
+                    && $saved['after']['image'] === '' && $saved['after']['description'] === '') {
+                    continue;
+                }
+                $successStories[] = $saved;
             }
         }
-        $successStoriesJson = !empty($successStories) ? json_encode($successStories) : null;
+        $successStoriesJson = json_encode($successStories, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($successStoriesJson === false) {
+            throw new Exception('Success stories could not be saved');
+        }
         
         // Allowed fields
         $allowedFields = [
@@ -209,7 +240,7 @@ if ($method === 'GET') {
             'impact_level_title', 'impact_level_subtitle',
             'how_it_works_title', 'how_it_works_subtitle',
             'success_stories',
-            'coordinator_email', 'coordinator_phone',
+            'coordinator_name', 'coordinator_email', 'coordinator_phone',
             'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode',
             'profile_card_width', 'profile_photo_height', 'profile_photo_ratio'
         ];
@@ -245,8 +276,30 @@ if ($method === 'GET') {
         $existing = $db->fetchOne("SELECT * FROM sponsorship_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
         
         if ($existing) {
-            // Update existing - deactivate old, create new active one
-            $db->update("UPDATE sponsorship_content SET is_active = 0 WHERE id = ?", [$existing['id']]);
+            // Keep columns this form did not send, such as older slide settings.
+            foreach ($existing as $column => $current) {
+                if (in_array($column, ['id', 'created_at', 'updated_at', 'is_active'], true)) {
+                    continue;
+                }
+                if (in_array($column, $fields, true) || $current === null || $current === '') {
+                    continue;
+                }
+                $fields[] = $column;
+                $values[] = $current;
+            }
+        }
+
+        $savedPhotos = 0;
+        $savedNotes = 0;
+        foreach ($successStories as $savedStory) {
+            if ($savedStory['before']['image'] !== '') $savedPhotos++;
+            if ($savedStory['after']['image'] !== '') $savedPhotos++;
+            if ($savedStory['before']['description'] !== '') $savedNotes++;
+            if ($savedStory['after']['description'] !== '') $savedNotes++;
+        }
+        $saveMessage = 'Sponsorship content saved successfully';
+        if (isset($input['success_stories'])) {
+            $saveMessage .= '. Stories: ' . count($successStories) . ', photos: ' . $savedPhotos . ', notes: ' . $savedNotes;
         }
         
         // Insert new record
@@ -257,8 +310,12 @@ if ($method === 'GET') {
         if (!$id) {
             throw new Exception('Failed to save sponsorship content');
         }
+
+        if ($existing) {
+            $db->update("UPDATE sponsorship_content SET is_active = 0 WHERE id = ?", [$existing['id']]);
+        }
         
-        echo json_encode(['success' => true, 'id' => $id, 'message' => 'Sponsorship content saved successfully']);
+        echo json_encode(['success' => true, 'id' => $id, 'message' => $saveMessage]);
     } catch (Exception $e) {
         error_log("Sponsorship Content API Error: " . $e->getMessage());
         http_response_code(500);
