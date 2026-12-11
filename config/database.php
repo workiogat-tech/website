@@ -282,6 +282,9 @@ class Database {
             'sms_profiles_url' => 'VARCHAR(1000)',
             'sms_profile_count' => 'INTEGER DEFAULT 6',
             'sms_shuffle_mode' => "VARCHAR(20) DEFAULT 'daily'",
+            'profile_card_width' => 'INTEGER DEFAULT 220',
+            'profile_photo_height' => 'INTEGER DEFAULT 260',
+            'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'",
         ];
         foreach ($add as $column => $type) {
             if (in_array($column, $have, true)) {

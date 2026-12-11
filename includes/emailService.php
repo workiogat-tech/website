@@ -355,6 +355,12 @@ Submitted At: $submittedAt";
                         <div class=\"label\">Sponsorship Level:</div>
                         <div class=\"value\">" . htmlspecialchars($data['sponsorship_level'] ?? 'N/A') . "</div>
                     </div>
+                    " . (!empty($data['payment_method']) ? "
+                    <div class=\"field\">
+                        <div class=\"label\">Payment method:</div>
+                        <div class=\"value\">" . htmlspecialchars($data['payment_method']) . "</div>
+                    </div>
+                    " : "") . "
                     
                     " . (!empty($data['message']) ? "
                     <div class=\"field\">
@@ -389,6 +395,7 @@ Email: " . ($data['email'] ?? 'N/A') . "
 " . (!empty($data['phone']) ? "Phone: " . $data['phone'] . "\n" : "") . "
 " . (!empty($data['child_display_name']) ? "Child: " . $data['child_display_name'] . (!empty($data['child_id']) ? " (ID " . $data['child_id'] . ")" : "") . "\n" : "") . "
 Sponsorship Level: " . ($data['sponsorship_level'] ?? 'N/A') . "
+" . (!empty($data['payment_method']) ? "Payment method: " . $data['payment_method'] . "\n" : "") . "
 " . (!empty($data['message']) ? "Message: " . $data['message'] . "\n" : "") . "
 Submitted At: $submittedAt";
     }

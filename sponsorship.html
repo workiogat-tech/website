@@ -164,6 +164,7 @@
                     if (s.how_it_works_subtitle && howSub) howSub.textContent = s.how_it_works_subtitle;
 
                     applySponsorshipCta(s);
+                    applyProfileCardSize(s);
                 }
                 
                 renderSuccessStories(data.successStories || []);
@@ -186,6 +187,19 @@
                 }
         })();
         
+        function applyProfileCardSize(settings) {
+            const section = document.querySelector('.available-children-section');
+            if (!section || !settings) return;
+            const widths = { '180': '180px', '220': '220px', '260': '260px', '300': '300px' };
+            const heights = { '220': '220px', '260': '260px', '320': '320px', '360': '360px' };
+            const width = widths[String(settings.profile_card_width)] || '220px';
+            const height = heights[String(settings.profile_photo_height)] || '260px';
+            const ratio = settings.profile_photo_ratio === '4/5' ? '4 / 5' : '3 / 4';
+            section.style.setProperty('--available-card-width', width);
+            section.style.setProperty('--available-photo-max-height', height);
+            section.style.setProperty('--available-photo-ratio', ratio);
+        }
+
         function hexOr(value, fallback) {
             return /^#[0-9A-Fa-f]{6}$/.test(String(value || '').trim()) ? String(value).trim() : fallback;
         }
@@ -752,10 +766,7 @@
         }
         .available-children-section {
             margin-bottom: 3.5rem;
-            /* Card and photo size. Raise these to make them larger:
-               --available-card-width: card width (try 260px or 300px)
-               --available-photo-max-height: photo height cap (try 320px or 360px)
-               --available-photo-ratio: portrait shape, width / height (3 / 4 is taller, 4 / 5 is a bit shorter) */
+            /* Starting size. The Sponsorship admin dropdowns replace these after the page loads. */
             --available-card-width: 220px;
             --available-photo-max-height: 260px;
             --available-photo-ratio: 3 / 4;
@@ -980,11 +991,7 @@
             .available-children-grid { grid-template-columns: repeat(2, minmax(0, var(--available-card-width))); }
         }
         @media (max-width: 640px) {
-            .available-children-section {
-                --available-card-width: 200px;
-                --available-photo-max-height: 220px;
-            }
-            .available-children-grid { grid-template-columns: minmax(0, var(--available-card-width)); }
+            .available-children-grid { grid-template-columns: minmax(0, min(100%, var(--available-card-width))); }
             .available-children-title { font-size: 28px; }
             .available-children-lead { font-size: 16px; }
         }

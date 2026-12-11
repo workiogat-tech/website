@@ -49,6 +49,11 @@ try {
     $childDisplayName = function_exists('mb_substr') ? mb_substr($childDisplayName, 0, 80) : substr($childDisplayName, 0, 80);
     $childId = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($input['child_id'] ?? '')), 0, 40);
     $childSlug = substr(preg_replace('/[^a-z0-9-]/', '', strtolower((string) ($input['child_slug'] ?? ''))), 0, 80);
+    $paymentMethod = trim((string) ($input['payment_method'] ?? ''));
+    $allowedPayments = ['Card', 'Mobile money', 'Bank transfer'];
+    if (!in_array($paymentMethod, $allowedPayments, true)) {
+        $paymentMethod = '';
+    }
 
     // Prepare submission data
     $submissionData = [
@@ -60,6 +65,7 @@ try {
         'child_display_name' => $childDisplayName !== '' ? $childDisplayName : null,
         'child_id' => $childId !== '' ? $childId : null,
         'child_slug' => $childSlug !== '' ? $childSlug : null,
+        'payment_method' => $paymentMethod !== '' ? $paymentMethod : null,
         'coordinatorEmail' => $coordinatorEmail,
         'submittedAt' => date('c')
     ];

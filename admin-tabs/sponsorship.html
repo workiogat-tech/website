@@ -2,28 +2,30 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
         <div>
             <h2 style="font-size: 24px; font-weight: bold; color: #111827; margin: 0 0 8px 0;">Sponsorship</h2>
-            <p style="color: #6b7280; margin: 0;">Everything for the public Sponsorship page is in this section. Live children come from the feed. Success stories, with before and current photos, are added here.</p>
+            <p style="color: #6b7280; margin: 0;">Open one section at a time. Live children, card size, stories, and the page banners are each in their own dropdown.</p>
         </div>
         <button onclick="window.open('sponsorship.html', '_blank')" style="padding: 8px 16px; background: #4b5563; color: white; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px;">
-            <span>🔗</span> Preview
+            Preview
         </button>
     </div>
-    
-    <nav style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
-        <a href="#sponsorship-page-banner" style="padding: 8px 12px; border-radius: 999px; background: #f3f4f6; color: #111827; text-decoration: none; font-size: 13px; font-weight: 600;">Page banner</a>
-        <a href="#sponsorship-live-children" style="padding: 8px 12px; border-radius: 999px; background: #eff6ff; color: #1e3a8a; text-decoration: none; font-size: 13px; font-weight: 600;">Available children</a>
-        <a href="#sponsorship-success-stories" style="padding: 8px 12px; border-radius: 999px; background: #ecfdf5; color: #065f46; text-decoration: none; font-size: 13px; font-weight: 600;">Success stories</a>
-        <a href="#sponsorship-how" style="padding: 8px 12px; border-radius: 999px; background: #f0f9ff; color: #0c4a6e; text-decoration: none; font-size: 13px; font-weight: 600;">How it works</a>
-        <a href="#sponsorship-banner" style="padding: 8px 12px; border-radius: 999px; background: #fef2f2; color: #991b1b; text-decoration: none; font-size: 13px; font-weight: 600;">Bottom banner</a>
-        <a href="#sponsorship-coordinator" style="padding: 8px 12px; border-radius: 999px; background: #fffbeb; color: #92400e; text-decoration: none; font-size: 13px; font-weight: 600;">Coordinator</a>
-    </nav>
+    <style>
+        .sponsor-fold { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; margin-bottom: 12px; }
+        .sponsor-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 16px; padding: 16px 20px; background: #f9fafb; }
+        .sponsor-fold > summary::-webkit-details-marker { display: none; }
+        .sponsor-fold-label { flex: 1; }
+        .sponsor-fold-label strong { display: block; font-size: 16px; color: #111827; }
+        .sponsor-fold-label small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: #6b7280; }
+        .sponsor-fold > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #6b7280; border-bottom: 2px solid #6b7280; transform: rotate(45deg); margin-top: -4px; flex-shrink: 0; }
+        .sponsor-fold[open] > summary { border-bottom: 1px solid #e5e7eb; }
+        .sponsor-fold[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+        .sponsor-fold-body { padding: 20px; }
+    </style>
 
     <form method="POST" action="api/content/sponsorship.php" id="sponsorshipForm" onsubmit="return handleSponsorshipFormSubmit(event, this);">
 
-        <!-- Basic Content Section -->
-        <div id="sponsorship-page-banner" style="background: #f9fafb; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #e5e7eb;">
-            <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">Page banner</h3>
-            <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">The title and photo at the top of the Sponsorship page.</p>
+        <details class="sponsor-fold" id="sponsorship-page-banner">
+            <summary><span class="sponsor-fold-label"><strong>Page banner</strong><small>Title and photo at the top of the page</small></span></summary>
+            <div class="sponsor-fold-body">
             
             <div class="form-group">
                 <label class="form-label">Page Title</label>
@@ -53,12 +55,13 @@
                             class="btn btn-primary">🖼️ Select Image</button>
                 </div>
             </div>
-        </div>
-        
-        <!-- Live SMS profiles -->
-        <div id="sponsorship-live-children" style="background: #eff6ff; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #bfdbfe;">
-            <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">Available children</h3>
-            <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">The sponsorship page loads children who are available for sponsors from your Sponsorship Management System. Paste the feed URL, choose how many profiles to show, and how to order them. Do not add names or photos here.</p>
+            </div>
+        </details>
+
+        <details class="sponsor-fold" id="sponsorship-live-children" open>
+            <summary><span class="sponsor-fold-label"><strong>Available children</strong><small>Live profiles, order, and card size</small></span></summary>
+            <div class="sponsor-fold-body">
+            <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">Children come from the Sponsorship Management System. Paste the feed URL here. Names and photos are not added by hand.</p>
 
             <div class="form-group">
                 <label class="form-label" for="sms_profiles_url">SMS profiles URL *</label>
@@ -82,11 +85,44 @@
                     <small style="color: #6b7280; display: block; margin-top: 5px;">Keep feed order uses the SMS order. Shuffle once per day is the same for every visitor until the next day. Shuffle each visit changes the order for that browser session.</small>
                 </div>
             </div>
-        </div>
+            <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid #e5e7eb;">
+                <h4 style="font-size: 15px; font-weight: 700; color: #111827; margin: 0 0 6px 0;">Profile card size</h4>
+                <p style="font-size: 13px; color: #6b7280; margin: 0 0 14px 0;">These dropdowns set the width and photo size of the live child cards on the public page. Save All Changes after you choose.</p>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
+                    <div class="form-group" style="margin: 0;">
+                        <label class="form-label" for="profile_card_width">Card width</label>
+                        <select name="profile_card_width" id="profile_card_width" class="form-input">
+                            <option value="180">Small, 180px</option>
+                            <option value="220" selected>Medium, 220px</option>
+                            <option value="260">Large, 260px</option>
+                            <option value="300">Extra large, 300px</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label class="form-label" for="profile_photo_height">Photo height</label>
+                        <select name="profile_photo_height" id="profile_photo_height" class="form-input">
+                            <option value="220">Compact, 220px</option>
+                            <option value="260" selected>Medium, 260px</option>
+                            <option value="320">Tall, 320px</option>
+                            <option value="360">Extra tall, 360px</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label class="form-label" for="profile_photo_ratio">Photo shape</label>
+                        <select name="profile_photo_ratio" id="profile_photo_ratio" class="form-input">
+                            <option value="3/4" selected>Taller portrait</option>
+                            <option value="4/5">Shorter portrait</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </details>
 
-        <div id="sponsorship-success-stories" style="background: #ecfdf5; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #86efac;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 8px;">
-                <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0;">Success stories</h3>
+        <details class="sponsor-fold" id="sponsorship-success-stories">
+            <summary><span class="sponsor-fold-label"><strong>Success stories</strong><small>Sliding photos, before and current pictures, and the story</small></span></summary>
+            <div class="sponsor-fold-body">
+            <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
                 <button type="button" onclick="addSuccessStory()" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">Add a story</button>
             </div>
             <p style="color: #374151; font-size: 14px; margin: 0 0 16px 0;">The photos in this section slide across the Sponsorship page, the same way the homepage hero slides. Add the sliding photos here, then add each child's before photo, current photo, and story.</p>
@@ -118,11 +154,12 @@
             <div id="successStoriesContainer">
                 <div style="text-align: center; padding: 40px; color: #999;">Loading success stories...</div>
             </div>
-        </div>
+            </div>
+        </details>
 
-        <div id="sponsorship-how" style="background: #f0f9ff; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #bae6fd;">
-            <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">How sponsorship works</h3>
-            <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">The numbered steps under the success stories.</p>
+        <details class="sponsor-fold" id="sponsorship-how">
+            <summary><span class="sponsor-fold-label"><strong>How sponsorship works</strong><small>The numbered steps on the public page</small></span></summary>
+            <div class="sponsor-fold-body">
             <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e5e7eb;">
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label class="form-label">Section Title</label>
@@ -136,12 +173,13 @@
             <div id="sponsorshipStepsContainer">
                 <div style="text-align: center; padding: 40px; color: #999;">Loading steps...</div>
             </div>
-        </div>
+            </div>
+        </details>
 
-        <!-- CTA Section -->
-        <div id="sponsorship-banner" style="background: #fef2f2; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #fecaca;">
-            <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">Bottom banner</h3>
-            <p style="font-size: 13px; color: #6b7280; margin: 0 0 20px 0;">This is the maroon banner at the bottom of the sponsorship page (“Ready to Change a Life?”). Set text and button colors so they stay readable.</p>
+        <details class="sponsor-fold" id="sponsorship-banner">
+            <summary><span class="sponsor-fold-label"><strong>Bottom banner</strong><small>The closing banner and its two buttons</small></span></summary>
+            <div class="sponsor-fold-body">
+            <p style="font-size: 13px; color: #6b7280; margin: 0 0 20px 0;">This is the maroon banner at the bottom of the sponsorship page. Set the words first, then open Colors if the buttons need a different look.</p>
             
             <div class="form-group">
                 <label class="form-label">CTA Title</label>
@@ -165,8 +203,9 @@
                 </div>
             </div>
 
-            <div style="background: white; border: 1px solid #fecaca; border-radius: 10px; padding: 18px; margin-top: 8px;">
-                <h4 style="font-size: 15px; font-weight: 600; color: #991b1b; margin: 0 0 14px 0;">🎨 CTA Colors</h4>
+            <details class="sponsor-fold" style="margin-top: 8px;">
+                <summary><span class="sponsor-fold-label"><strong>Colors</strong><small>Banner, title, and button colors</small></span></summary>
+                <div class="sponsor-fold-body">
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;">
                     <div class="form-group" style="margin: 0;">
                         <label class="form-label">Banner background</label>
@@ -247,13 +286,15 @@
                         <span id="sponsorshipCtaPreviewSponsor" style="display: inline-block; padding: 10px 16px; border-radius: 8px; background: #6B0000; color: #fff; font-weight: 600; font-size: 13px;">Sponsor a Child</span>
                     </div>
                 </div>
+                </div>
+            </details>
             </div>
-        </div>
-        
+        </details>
 
-        <details style="background: #f9fafb; border-radius: 12px; padding: 8px 24px 16px; margin-bottom: 24px; border: 1px solid #e5e7eb;">
-            <summary style="cursor: pointer; font-size: 16px; font-weight: 700; color: #111827; padding: 12px 0;">More sponsorship settings</summary>
-            <p style="color: #6b7280; font-size: 14px; margin: 0 0 16px 0;">Sponsorship levels and the partner link are kept here. The public page shows the sliding photos and success stories instead of the old impact-level cards.</p>
+        <details class="sponsor-fold" id="sponsorship-more">
+            <summary><span class="sponsor-fold-label"><strong>Older settings</strong><small>Sponsorship levels and the partner link</small></span></summary>
+            <div class="sponsor-fold-body">
+            <p style="color: #6b7280; font-size: 14px; margin: 0 0 16px 0;">These settings are kept so older content is not lost. The public page shows sliding photos and success stories instead of the impact-level cards.</p>
             <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e5e7eb; margin-bottom: 20px;">
                 <h4 style="font-size: 16px; font-weight: 600; color: #333; margin: 0 0 15px 0;">Choose Your Impact Level Section</h4>
                 <div class="form-group" style="margin-bottom: 15px;">
@@ -288,12 +329,13 @@
             </div>
         </div>
         
+            </div>
         </details>
-        
-        <!-- Coordinator Info -->
-        <div id="sponsorship-coordinator" style="background: #fffbeb; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #fde68a;">
-            <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 20px 0;">👤 Coordinator Contact Information</h3>
-            <p style="font-size: 14px; color: #6b7280; margin-bottom: 20px;">Set up a coordinator contact for sponsorship inquiries. Email requests from sponsorship applications will be sent directly to this coordinator.</p>
+
+        <details class="sponsor-fold" id="sponsorship-coordinator">
+            <summary><span class="sponsor-fold-label"><strong>Coordinator</strong><small>Who receives sponsorship applications</small></span></summary>
+            <div class="sponsor-fold-body">
+            <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">Applications are emailed to this person.</p>
             
             <div class="form-group" style="margin-bottom: 20px;">
                 <label class="form-label">Coordinator Name</label>
@@ -312,13 +354,23 @@
                     <input type="text" name="coordinator_phone" id="coordinator_phone" class="form-input" placeholder="+256 XXX XXX XXX">
                 </div>
             </div>
-        </div>
-        
+            </div>
+        </details>
+
         <button type="submit" class="btn btn-primary" style="margin-top: 30px; width: 100%; padding: 12px; font-size: 16px; font-weight: 600;">💾 Save All Changes</button>
     </form>
 </div>
 
 <script>
+document.querySelectorAll('#sponsorshipForm > .sponsor-fold').forEach(function (fold) {
+    fold.addEventListener('toggle', function () {
+        if (!fold.open) return;
+        document.querySelectorAll('#sponsorshipForm > .sponsor-fold').forEach(function (other) {
+            if (other !== fold) other.open = false;
+        });
+    });
+});
+
 let sponsorshipData = {};
 let sponsorshipLevels = [];
 let sponsorshipSteps = [];
@@ -416,6 +468,14 @@ async function loadSponsorshipData() {
             document.getElementById('sms_profile_count').value = (profileCount >= 1 && profileCount <= 24) ? profileCount : 6;
             const shuffleMode = sponsorshipData.sms_shuffle_mode;
             document.getElementById('sms_shuffle_mode').value = (shuffleMode === 'none' || shuffleMode === 'daily' || shuffleMode === 'session') ? shuffleMode : 'daily';
+            const cardWidths = ['180', '220', '260', '300'];
+            const photoHeights = ['220', '260', '320', '360'];
+            const cardWidth = String(sponsorshipData.profile_card_width || '220');
+            const photoHeight = String(sponsorshipData.profile_photo_height || '260');
+            const photoRatio = sponsorshipData.profile_photo_ratio === '4/5' ? '4/5' : '3/4';
+            document.getElementById('profile_card_width').value = cardWidths.indexOf(cardWidth) >= 0 ? cardWidth : '220';
+            document.getElementById('profile_photo_height').value = photoHeights.indexOf(photoHeight) >= 0 ? photoHeight : '260';
+            document.getElementById('profile_photo_ratio').value = photoRatio;
             
             // Load levels
             if (sponsorshipData.sponsorship_levels) {
@@ -993,6 +1053,9 @@ function handleSponsorshipFormSubmit(event, form) {
         sms_profiles_url: smsUrl,
         sms_profile_count: smsCount,
         sms_shuffle_mode: smsShuffle,
+        profile_card_width: parseInt(form.querySelector('#profile_card_width')?.value, 10) || 220,
+        profile_photo_height: parseInt(form.querySelector('#profile_photo_height')?.value, 10) || 260,
+        profile_photo_ratio: form.querySelector('#profile_photo_ratio')?.value === '4/5' ? '4/5' : '3/4',
         sponsorship_levels: levels,
         sponsorship_steps: steps,
         success_stories: stories,

@@ -54,7 +54,10 @@ try {
             'coordinator_phone' => 'VARCHAR(50)',
             'sms_profiles_url' => 'VARCHAR(1000)',
             'sms_profile_count' => 'INT DEFAULT 6',
-            'sms_shuffle_mode' => "VARCHAR(20) DEFAULT 'daily'"
+            'sms_shuffle_mode' => "VARCHAR(20) DEFAULT 'daily'",
+            'profile_card_width' => 'INT DEFAULT 220',
+            'profile_photo_height' => 'INT DEFAULT 260',
+            'profile_photo_ratio' => "VARCHAR(10) DEFAULT '3/4'"
         ];
         
         foreach ($requiredColumns as $column => $type) {
@@ -126,6 +129,20 @@ if ($method === 'GET') {
                 $input[$smsKey] = $smsValue;
             }
         }
+
+        $cardWidths = [180, 220, 260, 300];
+        $photoHeights = [220, 260, 320, 360];
+        if (array_key_exists('profile_card_width', $input)) {
+            $cardWidth = (int) $input['profile_card_width'];
+            $input['profile_card_width'] = in_array($cardWidth, $cardWidths, true) ? $cardWidth : 220;
+        }
+        if (array_key_exists('profile_photo_height', $input)) {
+            $photoHeight = (int) $input['profile_photo_height'];
+            $input['profile_photo_height'] = in_array($photoHeight, $photoHeights, true) ? $photoHeight : 260;
+        }
+        if (array_key_exists('profile_photo_ratio', $input)) {
+            $input['profile_photo_ratio'] = ($input['profile_photo_ratio'] === '4/5') ? '4/5' : '3/4';
+        }
         
         // Process additional_slides array
         $additionalSlides = [];
@@ -193,7 +210,8 @@ if ($method === 'GET') {
             'how_it_works_title', 'how_it_works_subtitle',
             'success_stories',
             'coordinator_email', 'coordinator_phone',
-            'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode'
+            'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode',
+            'profile_card_width', 'profile_photo_height', 'profile_photo_ratio'
         ];
         
         // Filter and validate input

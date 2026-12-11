@@ -17,6 +17,29 @@ function sms_clip(string $value, int $max): string
     return substr($value, 0, $max);
 }
 
+function sms_public_text($value, int $max): string
+{
+    $text = preg_replace('/\s+/', ' ', trim(strip_tags((string) $value)));
+    return sms_clip($text, $max);
+}
+
+function sms_first_text($row, array $keys, int $max): string
+{
+    if (!is_array($row)) {
+        return '';
+    }
+    foreach ($keys as $key) {
+        if (empty($row[$key]) || !is_string($row[$key])) {
+            continue;
+        }
+        $text = sms_public_text($row[$key], $max);
+        if ($text !== '') {
+            return $text;
+        }
+    }
+    return '';
+}
+
 function sms_ip_is_public(string $ip): bool
 {
     return filter_var(
@@ -155,6 +178,10 @@ function sms_clean_child($row): ?array
         'monthlyUsd' => sms_money($row['monthlyUsd'] ?? null),
         'monthlyAud' => sms_money($row['monthlyAud'] ?? null),
         'updatedAt' => $updated,
+        'about' => sms_first_text($row, ['about', 'bio', 'story', 'description'], 500),
+        'favoriteSubject' => sms_first_text($row, ['favoriteSubject', 'favouriteSubject', 'favorite_subject'], 80),
+        'hopesToBecome' => sms_first_text($row, ['hopesToBecome', 'hopes_to_become', 'hope', 'aspiration'], 80),
+        'livesWith' => sms_first_text($row, ['livesWith', 'lives_with'], 80),
     ];
 }
 
