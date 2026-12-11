@@ -92,6 +92,15 @@ $isHomepage = ($currentPage === 'index.php' || $currentPage === 'index.html' || 
                         <?php foreach ($handles as $item):
                             $url = $item['url'] ?? $item['link'] ?? '';
                             $platform = $item['platform'] ?? $item['name'] ?? 'Social';
+                            $platformKey = strtolower(trim((string) $platform));
+                            $urlKey = strtolower($url);
+                            if (preg_match('/youtube|youtu\.be/', $urlKey) && preg_match('/^(tube|yt|you|youtube)$/', $platformKey)) {
+                                $platform = 'YouTube';
+                            } elseif (preg_match('/instagram/', $urlKey) && preg_match('/^(ig|insta|instagram)$/', $platformKey)) {
+                                $platform = 'Instagram';
+                            } elseif (preg_match('/facebook|fb\.com/', $urlKey) && preg_match('/^(fb|facebook)$/', $platformKey)) {
+                                $platform = 'Facebook';
+                            }
                             if ($url === '') continue;
                             $icon = trim((string)($item['icon'] ?? ''));
                         ?>

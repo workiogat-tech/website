@@ -1,12 +1,24 @@
 (function () {
     var fonts = {
+        'Playfair Display': "'Playfair Display', Georgia, serif",
+        Lora: 'Lora, Georgia, serif',
+        Merriweather: 'Merriweather, Georgia, serif',
+        'Libre Baskerville': "'Libre Baskerville', Georgia, serif",
+        'Cormorant Garamond': "'Cormorant Garamond', Georgia, serif",
         Inter: "'Inter', sans-serif",
+        Nunito: "Nunito, 'Segoe UI', sans-serif",
+        Montserrat: "Montserrat, 'Segoe UI', sans-serif",
+        Poppins: "Poppins, 'Segoe UI', sans-serif",
+        'DM Sans': "'DM Sans', 'Segoe UI', sans-serif",
         Arial: 'Arial, sans-serif',
         Georgia: 'Georgia, serif',
+        Palatino: "'Palatino Linotype', Palatino, serif",
         'Times New Roman': "'Times New Roman', serif",
         Verdana: 'Verdana, sans-serif',
         'Trebuchet MS': "'Trebuchet MS', sans-serif",
-        'Courier New': "'Courier New', monospace"
+        'Segoe UI': "'Segoe UI', Tahoma, sans-serif",
+        'Courier New': "'Courier New', monospace",
+        Impact: 'Impact, Haettenschweiler, sans-serif'
     };
 
     function pageName() {

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Parents Portal</title>
-    <link rel="stylesheet" href="css/style.css?v=20261211net">
+    <link rel="stylesheet" href="css/style.css?v=20261211clean">
     <script src="js/branding-boot.js?v=20261211fire" defer></script>
 </head>
 <body>
@@ -40,7 +40,6 @@
                     <p class="section-subtitle" id="parents-resources-line"></p>
                 </div>
                 <div class="resources-grid" id="resources-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem;"></div>
-                <div id="parents-guides"></div>
             </div>
         </section>
 
@@ -86,7 +85,7 @@
     
     <div id="footer-placeholder"></div>
     
-    <script src="js/static-pages.js?v=20261204fast"></script>
+    <script src="js/static-pages.js?v=20261211clean"></script>
     <script src="js/page-data-loader.js?v=20261211parents"></script>
     <script>
         (async function() {
@@ -196,20 +195,8 @@
                     container.innerHTML = resourcesHtml;
                 }
 
-                const guides = data.resourceDetailSections || [];
-                const guidesBox = document.getElementById('parents-guides');
-                if (guidesBox && guides.length) {
-                    guidesBox.innerHTML = guides.map(function (section, index) {
-                        const descriptionHtml = escapeHtml(section.description || '').replace(/\n/g, '<br>');
-                        const image = section.image ? '<div class="resource-detail-image"><img src="' + escapeHtml(section.image) + '" alt="' + escapeHtml(section.title || '') + '"></div>' : '';
-                        const text = '<div class="resource-detail-text"><h2 class="resource-detail-title" id="' + escapeHtml(section.id || ('guide-' + index)) + '">' + escapeHtml(section.title || '') + '</h2><p class="resource-detail-description">' + descriptionHtml + '</p></div>';
-                        const body = image ? (index % 2 === 0 ? text + image : image + text) : text;
-                        const columns = image ? '' : ' style="grid-template-columns:1fr"';
-                        return '<section class="resource-detail-section"><div class="resource-detail-content"' + columns + '>' + body + '</div></section>';
-                    }).join('');
-                }
                 const hasCards = data.resources && data.resources.length > 0;
-                if (!hasCards && !guides.length) {
+                if (!hasCards) {
                     document.getElementById('resources-section').style.display = 'none';
                 }
                 
@@ -404,7 +391,7 @@
             });
         });
     </script>
-<script src="js/main.js?v=20261211net"></script>
-<script src="js/years-ribbon.js?v=20261204fast"></script>
+<script src="js/main.js?v=20261211fonts"></script>
+<script src="js/years-ribbon.js?v=20261211fonts"></script>
 </body>
 </html>

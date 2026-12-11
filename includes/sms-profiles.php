@@ -120,6 +120,47 @@ function sms_money($value): ?float
     return round($amount, 2);
 }
 
+function sms_profile_name(array $row): string
+{
+    $english = sms_first_text($row, [
+        'englishName',
+        'english_name',
+        'givenName',
+        'given_name',
+        'firstName',
+        'first_name',
+        'otherName',
+        'other_name',
+        'otherNames',
+        'other_names',
+        'christianName',
+        'christian_name',
+        'preferredName',
+        'preferred_name',
+    ], 80);
+    if ($english !== '') {
+        return $english;
+    }
+
+    $display = preg_replace('/\s+/', ' ', trim(strip_tags((string) ($row['displayName'] ?? ''))));
+    $full = preg_replace('/\s+/', ' ', trim(strip_tags((string) ($row['name'] ?? ''))));
+    if ($full !== '' && $display !== '' && stripos($full, $display) === 0) {
+        $rest = trim(substr($full, strlen($display)));
+        if ($rest !== '') {
+            return sms_clip($rest, 80);
+        }
+    }
+
+    $source = $display !== '' ? $display : $full;
+    $parts = $source === '' ? [] : preg_split('/\s+/', $source);
+    if (count($parts) > 1) {
+        array_shift($parts);
+        return sms_clip(implode(' ', $parts), 80);
+    }
+
+    return sms_clip($source, 80);
+}
+
 function sms_clean_child($row): ?array
 {
     if (!is_array($row)) {
@@ -128,8 +169,7 @@ function sms_clean_child($row): ?array
 
     $id = preg_replace('/[^A-Za-z0-9_-]/', '', trim((string) ($row['id'] ?? '')));
     $id = sms_clip($id, 40);
-    $name = preg_replace('/\s+/', ' ', trim(strip_tags((string) ($row['displayName'] ?? ''))));
-    $name = sms_clip($name, 80);
+    $name = sms_profile_name($row);
     if ($id === '' || $name === '') {
         return null;
     }

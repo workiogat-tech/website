@@ -464,7 +464,7 @@ function applySavedAppearance() {
         const nodes = document.querySelectorAll('.page-hero-subtitle, .page-hero-caption');
         if (!nodes.length) return;
         const color = /^#[0-9A-Fa-f]{6}$/.test(record.subtitle_color || '') ? record.subtitle_color : '';
-        const allowed = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif", 'Verdana, Geneva, sans-serif', "'Courier New', Courier, monospace"];
+        const allowed = ['', 'Georgia, serif', "Georgia, 'Times New Roman', serif", "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", 'Merriweather, Georgia, serif', "'Libre Baskerville', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "Inter, 'Segoe UI', sans-serif", "Nunito, 'Segoe UI', sans-serif", "Montserrat, 'Segoe UI', sans-serif", "Poppins, 'Segoe UI', sans-serif", "'DM Sans', 'Segoe UI', sans-serif", "'Trebuchet MS', sans-serif", "'Trebuchet MS', 'Segoe UI', sans-serif", 'Verdana, Geneva, sans-serif', "'Segoe UI', Tahoma, sans-serif", "'Courier New', Courier, monospace", 'Impact, Haettenschweiler, sans-serif'];
         const font = allowed.indexOf(record.subtitle_font || '') !== -1 ? (record.subtitle_font || '') : '';
         const size = parseInt(record.subtitle_size, 10);
         const weight = parseInt(record.subtitle_weight, 10);
@@ -477,7 +477,7 @@ function applySavedAppearance() {
     }
 
     function safeSiteFont(value) {
-        const allowed = ['Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif", 'Verdana, Geneva, sans-serif', "'Courier New', Courier, monospace"];
+        const allowed = ['Georgia, serif', "Georgia, 'Times New Roman', serif", "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", 'Merriweather, Georgia, serif', "'Libre Baskerville', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "Inter, 'Segoe UI', sans-serif", "Nunito, 'Segoe UI', sans-serif", "Montserrat, 'Segoe UI', sans-serif", "Poppins, 'Segoe UI', sans-serif", "'DM Sans', 'Segoe UI', sans-serif", "'Trebuchet MS', sans-serif", "'Trebuchet MS', 'Segoe UI', sans-serif", 'Verdana, Geneva, sans-serif', "'Segoe UI', Tahoma, sans-serif", "'Courier New', Courier, monospace", 'Impact, Haettenschweiler, sans-serif'];
         return allowed.indexOf(value || '') !== -1 ? value : '';
     }
 

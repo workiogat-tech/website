@@ -135,7 +135,8 @@ const FooterLoader = {
 
     socialButton(item) {
         const url = (item && (item.url || item.link || item.href)) || '';
-        const name = (item && (item.platform || item.name || item.label)) || 'Social';
+        const rawName = (item && (item.platform || item.name || item.label)) || 'Social';
+        const name = this.socialLabel(rawName, url);
         if (!url) return '';
         const custom = item.icon && String(item.icon).trim();
         const mark = custom ? this.escapeHtml(custom) : this.socialSvg(name, url);
@@ -154,6 +155,19 @@ const FooterLoader = {
         if (/whatsapp/.test(key)) return svg('<path d="M12 2a10 10 0 0 0-8.7 15l-1 3.8 3.9-1A10 10 0 1 0 12 2zm5.7 14.1c-.2.7-1.3 1.2-2.1 1.4-.6.1-1.3.2-3.8-.8-3.2-1.3-5.3-4.5-5.4-4.7-.2-.2-1.4-1.9-1.4-3.6s.9-2.5 1.2-2.8c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.8 2c.1.3.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1.9.8 1.7 1.1 2 .1.2-.2.5-.6.8-.4l1.7.8c.3.1.4.2.5.4 0 .4-.2 1.3-.8 1.9z"/>');
         if (/telegram/.test(key)) return svg('<path d="M21.5 4.5 2.8 11.6c-1.3.5-1.2 1.2-.2 1.5l4.8 1.5 1.9 5.8c.2.7.4 1 1 .1l2.7-2.6 5.2 3.8c1 .5 1.6.2 1.9-1L23 5.7c.3-1.3-.5-1.8-1.5-1.2z"/>');
         return svg('<path d="M10.6 13.4a5 5 0 0 1 0-7.1l2.1-2.1a5 5 0 0 1 7.1 7.1l-1.2 1.2M13.4 10.6a5 5 0 0 1 0 7.1l-2.1 2.1a5 5 0 1 1-7.1-7.1l1.2-1.2"/>');
+    },
+
+    socialLabel(name, url) {
+        const raw = String(name || '').trim();
+        const link = String(url || '').toLowerCase();
+        const short = raw.toLowerCase();
+        if (/youtube|youtu\.be/.test(link) && /^(tube|yt|you|youtube)$/.test(short)) return 'YouTube';
+        if (/instagram/.test(link) && /^(ig|insta|instagram)$/.test(short)) return 'Instagram';
+        if (/facebook|fb\.com/.test(link) && /^(fb|facebook)$/.test(short)) return 'Facebook';
+        if (/(twitter\.com|x\.com)/.test(link) && /^(x|twitter)$/.test(short)) return 'X';
+        if (/tiktok/.test(link) && /^(tt|tiktok)$/.test(short)) return 'TikTok';
+        if (/linkedin/.test(link) && short === 'linkedin') return 'LinkedIn';
+        return raw || 'Social';
     }
 };
 

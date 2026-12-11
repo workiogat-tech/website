@@ -27,9 +27,21 @@ function bannerStyleFrom($colorData) {
         "'Palatino Linotype', Palatino, serif",
         'Lora, serif',
         "'Playfair Display', serif",
+        'Merriweather, Georgia, serif',
+        "'Libre Baskerville', Georgia, serif",
+        "'Cormorant Garamond', Georgia, serif",
+        "Georgia, 'Times New Roman', serif",
+        "Inter, 'Segoe UI', sans-serif",
+        "Nunito, 'Segoe UI', sans-serif",
+        "Montserrat, 'Segoe UI', sans-serif",
+        "Poppins, 'Segoe UI', sans-serif",
+        "'DM Sans', 'Segoe UI', sans-serif",
         "'Trebuchet MS', sans-serif",
+        "'Trebuchet MS', 'Segoe UI', sans-serif",
         'Verdana, Geneva, sans-serif',
+        "'Segoe UI', Tahoma, sans-serif",
         "'Courier New', Courier, monospace",
+        'Impact, Haettenschweiler, sans-serif',
     ];
     $color = $colorData['subtitleColor'] ?? $colorData['subtitle_color'] ?? '#ffffff';
     if (!is_string($color) || !preg_match('/^#[0-9A-Fa-f]{6}$/', $color)) {
@@ -57,9 +69,21 @@ function lineFontAllowed(): array {
         "'Palatino Linotype', Palatino, serif",
         'Lora, serif',
         "'Playfair Display', serif",
+        'Merriweather, Georgia, serif',
+        "'Libre Baskerville', Georgia, serif",
+        "'Cormorant Garamond', Georgia, serif",
+        "Georgia, 'Times New Roman', serif",
+        "Inter, 'Segoe UI', sans-serif",
+        "Nunito, 'Segoe UI', sans-serif",
+        "Montserrat, 'Segoe UI', sans-serif",
+        "Poppins, 'Segoe UI', sans-serif",
+        "'DM Sans', 'Segoe UI', sans-serif",
         "'Trebuchet MS', sans-serif",
+        "'Trebuchet MS', 'Segoe UI', sans-serif",
         'Verdana, Geneva, sans-serif',
+        "'Segoe UI', Tahoma, sans-serif",
         "'Courier New', Courier, monospace",
+        'Impact, Haettenschweiler, sans-serif',
     ];
 }
 

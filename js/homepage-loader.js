@@ -578,7 +578,6 @@ const HomepageLoader = {
             if (!data) return;
             this.renderAcademics(data.academicsContent);
             this.renderVision(data.visionMissionContent, data.coreValues);
-            this.renderWhyChoose(data.whyChooseContent, data.whyChoosePoints);
             this.renderCustomSection(data.customSectionContent);
             if (typeof window.refreshScrollReveal === 'function') window.refreshScrollReveal();
         } catch (error) {
@@ -690,10 +689,11 @@ const HomepageLoader = {
         if (!section || !cards) return;
         const item = content || {};
         const list = Array.isArray(values) ? values.filter((value) => this.filled(value.value_name || value.name)) : [];
-        const hasCards = this.filled(item.vision_text) || this.filled(item.mission_text) || this.filled(item.vision_title) || this.filled(item.mission_title);
-        section.hidden = !hasCards && !list.length;
+        const showVision = this.filled(item.vision_text);
+        const showMission = this.filled(item.mission_text);
+        section.hidden = !showVision && !showMission && !list.length;
         cards.innerHTML = '';
-        if (this.filled(item.vision_title) || this.filled(item.vision_text)) {
+        if (showVision) {
             const card = document.createElement('div');
             card.className = 'vision-card';
             const title = document.createElement('h2');
@@ -708,7 +708,7 @@ const HomepageLoader = {
             }
             cards.appendChild(card);
         }
-        if (this.filled(item.mission_title) || this.filled(item.mission_text)) {
+        if (showMission) {
             const card = document.createElement('div');
             card.className = 'mission-card';
             const title = document.createElement('h2');
@@ -740,32 +740,6 @@ const HomepageLoader = {
                 grid.appendChild(card);
             });
         }
-    },
-
-    renderWhyChoose(content, points) {
-        const section = document.getElementById('home-why');
-        const list = document.getElementById('whyPoints');
-        if (!section || !list) return;
-        const item = content || {};
-        const rows = Array.isArray(points) ? points.map((point) => {
-            if (typeof point === 'string') return point;
-            return point.point_text || point.text || '';
-        }).filter((point) => this.filled(point)) : [];
-        const visible = this.filled(item.title) || this.filled(item.image) || rows.length > 0;
-        section.hidden = !visible;
-        this.setText('whyTitle', item.title);
-        list.innerHTML = '';
-        rows.forEach((point) => {
-            const row = document.createElement('div');
-            row.className = 'point-item';
-            const dot = document.createElement('div');
-            dot.className = 'point-dot';
-            const text = document.createElement('p');
-            text.textContent = point;
-            row.append(dot, text);
-            list.appendChild(row);
-        });
-        this.setPhoto('whyImage', item.image, item.title);
     },
 
     renderCustomSection(content) {

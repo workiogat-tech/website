@@ -502,17 +502,29 @@ function parseStoryStyle(value) {
 
 const storyFontChoices = [
     ['', 'Site font'],
+    ["'Playfair Display', serif", 'Playfair Display'],
+    ['Lora, serif', 'Lora'],
+    ['Merriweather, Georgia, serif', 'Merriweather'],
+    ["'Libre Baskerville', Georgia, serif", 'Libre Baskerville'],
+    ["'Cormorant Garamond', Georgia, serif", 'Cormorant Garamond'],
     ['Georgia, serif', 'Georgia'],
     ["'Palatino Linotype', Palatino, serif", 'Palatino'],
-    ['Lora, serif', 'Lora'],
-    ["'Playfair Display', serif", 'Playfair'],
-    ["'Trebuchet MS', sans-serif", 'Trebuchet']
+    ["Inter, 'Segoe UI', sans-serif", 'Inter'],
+    ["Nunito, 'Segoe UI', sans-serif", 'Nunito'],
+    ["Montserrat, 'Segoe UI', sans-serif", 'Montserrat'],
+    ["Poppins, 'Segoe UI', sans-serif", 'Poppins'],
+    ["'DM Sans', 'Segoe UI', sans-serif", 'DM Sans'],
+    ["'Trebuchet MS', sans-serif", 'Trebuchet'],
+    ['Verdana, Geneva, sans-serif', 'Verdana'],
+    ["'Segoe UI', Tahoma, sans-serif", 'Segoe UI'],
+    ["'Courier New', Courier, monospace", 'Courier']
 ];
 
 function storyFontMarkup(selected) {
     return storyFontChoices.map(function (item) {
         const chosen = item[0] === selected ? ' selected' : '';
-        return '<option value="' + item[0].replace(/"/g, '&quot;') + '"' + chosen + '>' + item[1] + '</option>';
+        const face = item[0] ? ' style="font-family: ' + item[0].replace(/"/g, '&quot;') + '"' : '';
+        return '<option value="' + item[0].replace(/"/g, '&quot;') + '"' + face + chosen + '>' + item[1] + '</option>';
     }).join('');
 }
 

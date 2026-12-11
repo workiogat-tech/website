@@ -283,6 +283,19 @@ const StaticPages = {
         return String(value || '').split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
     },
 
+    socialLabel(name, url) {
+        const raw = String(name || '').trim();
+        const link = String(url || '').toLowerCase();
+        const short = raw.toLowerCase();
+        if (/youtube|youtu\.be/.test(link) && /^(tube|yt|you|youtube)$/.test(short)) return 'YouTube';
+        if (/instagram/.test(link) && /^(ig|insta|instagram)$/.test(short)) return 'Instagram';
+        if (/facebook|fb\.com/.test(link) && /^(fb|facebook)$/.test(short)) return 'Facebook';
+        if (/(twitter\.com|x\.com)/.test(link) && /^(x|twitter)$/.test(short)) return 'X';
+        if (/tiktok/.test(link) && /^(tt|tiktok)$/.test(short)) return 'TikTok';
+        if (/linkedin/.test(link) && short === 'linkedin') return 'LinkedIn';
+        return raw || 'Social';
+    },
+
     // Render footer HTML
     renderFooter() {
         const branding = this.branding;
@@ -347,8 +360,9 @@ const StaticPages = {
             ];
         }
         const socialHtml = social.map(item => {
-            const name = String((item && (item.platform || item.name || item.label)) || 'Social').trim();
+            const rawName = String((item && (item.platform || item.name || item.label)) || 'Social').trim();
             const rawUrl = String((item && (item.url || item.link || item.href)) || '').trim();
+            const name = this.socialLabel(rawName, rawUrl);
             const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : '';
             if (!name) return '';
             if (url) {

@@ -202,7 +202,18 @@ if ($method === 'GET') {
                 "'Palatino Linotype', Palatino, serif",
                 'Lora, serif',
                 "'Playfair Display', serif",
+                'Merriweather, Georgia, serif',
+                "'Libre Baskerville', Georgia, serif",
+                "'Cormorant Garamond', Georgia, serif",
+                "Inter, 'Segoe UI', sans-serif",
+                "Nunito, 'Segoe UI', sans-serif",
+                "Montserrat, 'Segoe UI', sans-serif",
+                "Poppins, 'Segoe UI', sans-serif",
+                "'DM Sans', 'Segoe UI', sans-serif",
                 "'Trebuchet MS', sans-serif",
+                'Verdana, Geneva, sans-serif',
+                "'Segoe UI', Tahoma, sans-serif",
+                "'Courier New', Courier, monospace",
             ];
             foreach (['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'] as $stylePart) {
                 $fontKey = $stylePart . '_font';

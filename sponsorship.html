@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Sponsorship</title>
-    <link rel="stylesheet" href="css/style.css?v=20261211net">
+    <link rel="stylesheet" href="css/style.css?v=20261211clean">
     <script src="js/branding-boot.js?v=20261211fire" defer></script>
 </head>
 <body>
@@ -126,7 +126,7 @@
         </div>
     </div>
     
-    <script src="js/static-pages.js?v=20261204fast"></script>
+    <script src="js/static-pages.js?v=20261211clean"></script>
     <script src="js/page-data-loader.js?v=20261203fast"></script>
     <script>
         (async function() {
@@ -225,7 +225,7 @@
                     section.style.setProperty('--story-' + key.replace('_size', '-size'), value + 'px');
                 }
             });
-            const storyFonts = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", "'Trebuchet MS', sans-serif"];
+            const storyFonts = ['', 'Georgia, serif', "'Palatino Linotype', Palatino, serif", 'Lora, serif', "'Playfair Display', serif", 'Merriweather, Georgia, serif', "'Libre Baskerville', Georgia, serif", "'Cormorant Garamond', Georgia, serif", "Inter, 'Segoe UI', sans-serif", "Nunito, 'Segoe UI', sans-serif", "Montserrat, 'Segoe UI', sans-serif", "Poppins, 'Segoe UI', sans-serif", "'DM Sans', 'Segoe UI', sans-serif", "'Trebuchet MS', sans-serif", 'Verdana, Geneva, sans-serif', "'Segoe UI', Tahoma, sans-serif", "'Courier New', Courier, monospace"];
             ['heading', 'lead', 'kicker', 'name', 'age', 'body', 'note', 'caption'].forEach(function (part) {
                 const value = String(style[part + '_color'] || '').trim();
                 if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
@@ -704,8 +704,8 @@
             return escapeHtml(text).replace(/"/g, '&quot;');
         }
     </script>
-    <script src="js/main.js?v=20261211net"></script>
-<script src="js/years-ribbon.js?v=20261204fast"></script>
+    <script src="js/main.js?v=20261211fonts"></script>
+<script src="js/years-ribbon.js?v=20261211fonts"></script>
     <style>
         .sponsorship-cta-section {
             margin-top: 3rem;
@@ -1072,7 +1072,7 @@
         }
         @media (max-width: 800px) {
             .story-row, .story-row-flip { grid-template-columns: 1fr; }
-            .story-row-flip .story-photos { order: 0; }
+            .story-photos { order: -1; }
             .story-photos img, .story-photo-fallback { height: 220px; }
             .transform-slide { flex-basis: 220px; width: 220px; height: 150px; }
         }

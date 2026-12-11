@@ -159,13 +159,23 @@
         const siteWords = {};
         const BANNER_FONTS = [
             ['', 'Same as the rest of the site'],
+            ["'Playfair Display', serif", 'Playfair Display'],
+            ['Lora, serif', 'Lora'],
+            ['Merriweather, Georgia, serif', 'Merriweather'],
+            ["'Libre Baskerville', Georgia, serif", 'Libre Baskerville'],
+            ["'Cormorant Garamond', Georgia, serif", 'Cormorant Garamond'],
             ['Georgia, serif', 'Georgia'],
             ["'Palatino Linotype', Palatino, serif", 'Palatino'],
-            ['Lora, serif', 'Lora'],
-            ["'Playfair Display', serif", 'Playfair'],
+            ["Inter, 'Segoe UI', sans-serif", 'Inter'],
+            ["Nunito, 'Segoe UI', sans-serif", 'Nunito'],
+            ["Montserrat, 'Segoe UI', sans-serif", 'Montserrat'],
+            ["Poppins, 'Segoe UI', sans-serif", 'Poppins'],
+            ["'DM Sans', 'Segoe UI', sans-serif", 'DM Sans'],
             ["'Trebuchet MS', sans-serif", 'Trebuchet'],
             ['Verdana, Geneva, sans-serif', 'Verdana'],
-            ["'Courier New', Courier, monospace", 'Courier']
+            ["'Segoe UI', Tahoma, sans-serif", 'Segoe UI'],
+            ["'Courier New', Courier, monospace", 'Courier'],
+            ['Impact, Haettenschweiler, sans-serif', 'Impact']
         ];
         const LINE_FONTS = BANNER_FONTS;
         var colorSections = FALLBACK_SECTIONS.slice();
@@ -238,7 +248,8 @@
             const saved = savedLineFont(colorData, role);
             const name = escapeHtml(sectionName);
             const fontOptions = LINE_FONTS.map(function (item) {
-                return `<option value="${escapeHtml(item[0])}"${item[0] === saved.font ? ' selected' : ''}>${escapeHtml(item[1])}</option>`;
+                const face = item[0] ? ` style="font-family: ${escapeHtml(item[0])}"` : '';
+                return `<option value="${escapeHtml(item[0])}"${face}${item[0] === saved.font ? ' selected' : ''}>${escapeHtml(item[1])}</option>`;
             }).join('');
             const weights = [['0', 'As it is now'], ['300', 'Light'], ['400', 'Regular'], ['600', 'Semibold'], ['700', 'Bold']];
             const weightOptions = weights.map(function (item) {
@@ -500,7 +511,8 @@
             const weight = parseInt(colorData.subtitle_weight, 10);
             const name = escapeHtml(section.name);
             const fontOptions = BANNER_FONTS.map(function (item) {
-                return `<option value="${escapeHtml(item[0])}"${item[0] === font ? ' selected' : ''}>${escapeHtml(item[1])}</option>`;
+                const face = item[0] ? ` style="font-family: ${escapeHtml(item[0])}"` : '';
+                return `<option value="${escapeHtml(item[0])}"${face}${item[0] === font ? ' selected' : ''}>${escapeHtml(item[1])}</option>`;
             }).join('');
             const weights = [['0', 'As it is now'], ['300', 'Light'], ['400', 'Regular'], ['600', 'Semibold'], ['700', 'Bold']];
             const weightOptions = weights.map(function (item) {
