@@ -55,6 +55,28 @@
         <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); padding: 25px; border-radius: 12px; border: 2px solid #3b82f6; margin-bottom: 30px;">
             <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 20px;">📞 Contact Information</h3>
             
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px;">
+                <div class="form-group">
+                    <label class="form-label">Contact card title</label>
+                    <input type="text" name="contact_card_title" id="contact_card_title" class="form-input" placeholder="School Contact">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Payment card title</label>
+                    <input type="text" name="payment_card_title" id="payment_card_title" class="form-input" placeholder="How to Give">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Get in touch title</label>
+                    <input type="text" name="touch_title" id="touch_title" class="form-input" placeholder="Get in Touch">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Get in touch button</label>
+                    <input type="text" name="touch_button" id="touch_button" class="form-input" placeholder="Contact Us">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Get in touch text</label>
+                <textarea name="touch_text" id="touch_text" class="form-input" rows="3" placeholder="Have questions about how to contribute? Contact us to learn more about our needs and how your donation can make a difference."></textarea>
+            </div>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
                 <div class="form-group">
                     <label class="form-label">Phone</label>
@@ -161,6 +183,11 @@ async function loadGivebackData() {
             updateGivebackHeroPreview(givebackData.hero_image || '');
             document.getElementById('contact_phone').value = givebackData.contact_phone || '';
             document.getElementById('contact_email').value = givebackData.contact_email || '';
+            document.getElementById('contact_card_title').value = givebackData.contact_card_title || '';
+            document.getElementById('payment_card_title').value = givebackData.payment_card_title || '';
+            document.getElementById('touch_title').value = givebackData.touch_title || '';
+            document.getElementById('touch_text').value = givebackData.touch_text || '';
+            document.getElementById('touch_button').value = givebackData.touch_button || '';
             
             // Load payment details
             let paymentDetails = {};
@@ -409,6 +436,11 @@ function handleGivebackFormSubmit(event, form) {
         hero_image: form.querySelector('input[name="hero_image"]')?.value || '',
         contact_phone: form.querySelector('input[name="contact_phone"]')?.value || '',
         contact_email: form.querySelector('input[name="contact_email"]')?.value || '',
+        contact_card_title: form.querySelector('input[name="contact_card_title"]')?.value || '',
+        payment_card_title: form.querySelector('input[name="payment_card_title"]')?.value || '',
+        touch_title: form.querySelector('input[name="touch_title"]')?.value || '',
+        touch_text: form.querySelector('textarea[name="touch_text"]')?.value || '',
+        touch_button: form.querySelector('input[name="touch_button"]')?.value || '',
         payment_details: paymentDetails,
         needs: needs
     };

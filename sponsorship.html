@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Sponsorship</title>
-    <link rel="stylesheet" href="css/style.css?v=20261207line">
-    <script src="js/branding-boot.js?v=20261207lock" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261211site">
+    <script src="js/branding-boot.js?v=20261211fire" defer></script>
 </head>
 <body>
     <div id="header-placeholder"><header class="site-header" id="mainHeader"><div class="header-top"><div class="container"><div class="header-top-content"><div class="contact-info"></div><nav class="top-nav-desktop"><a href="index.html" class="top-nav-link">Home</a><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="top-nav-link">Contact</a></nav></div></div></div><div class="header-main"><div class="container"><div class="header-content"><div class="logo"><a href="index.html" class="logo-link"></a></div><div class="header-actions"><button type="button" class="search-button" id="searchButton" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span></button></div></div><nav class="main-nav mobile-nav" id="mainNav"><a href="index.html" class="nav-link">Home</a><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="nav-link">Contact</a></nav></div></div></header></div>
@@ -24,6 +24,15 @@
 
         <section class="section-padding bg-white">
             <div class="container">
+                <div id="available-children-section" class="available-children-section" hidden>
+                    <div class="available-children-header">
+                        <h2 class="available-children-title">Available for sponsorship</h2>
+                        <p class="available-children-lead">These children are waiting for a sponsor.</p>
+                    </div>
+                    <div id="available-children-grid" class="available-children-grid" aria-live="polite"></div>
+                    <p id="available-children-status" class="available-children-status" hidden></p>
+                </div>
+
                 <div class="section-header text-center">
                     <h2 class="section-title"></h2>
                     <p class="section-subtitle"></p>
@@ -71,6 +80,10 @@
             </div>
             
             <form id="sponsorshipApplicationForm" class="sponsorship-modal-body">
+                <p id="sponsorshipChildNote" class="sponsorship-child-note" hidden></p>
+                <input type="hidden" name="child_id" value="">
+                <input type="hidden" name="child_slug" value="">
+                <input type="hidden" name="child_display_name" value="">
                 <div class="form-group">
                     <label>Full Name *</label>
                     <input type="text" name="name" required placeholder="Enter your full name">
@@ -114,6 +127,7 @@
     <script src="js/page-data-loader.js?v=20261203fast"></script>
     <script>
         (async function() {
+            loadAvailableChildren();
             const data = await PageDataLoader.loadSponsorshipData();
                 
                 // Update hero
@@ -308,13 +322,219 @@
             section.hidden = false;
         }
 
+        let availableChildrenById = {};
+
+        function sessionShuffleSeed() {
+            const key = 'smsAvailableChildrenSeed';
+            try {
+                let seed = sessionStorage.getItem(key);
+                if (!seed) {
+                    seed = Date.now().toString(36) + Math.random().toString(36).slice(2);
+                    sessionStorage.setItem(key, seed);
+                }
+                return seed;
+            } catch (error) {
+                return 'session';
+            }
+        }
+
+        function seededShuffle(items, seed) {
+            const list = items.slice();
+            for (let i = list.length - 1; i > 0; i--) {
+                let hash = 2166136261;
+                const text = seed + '|' + i;
+                for (let c = 0; c < text.length; c++) {
+                    hash ^= text.charCodeAt(c);
+                    hash = Math.imul(hash, 16777619);
+                }
+                const j = (hash >>> 0) % (i + 1);
+                const tmp = list[i];
+                list[i] = list[j];
+                list[j] = tmp;
+            }
+            return list;
+        }
+
+        function safePhotoUrl(url) {
+            if (!url || typeof url !== 'string') return '';
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'https:' ? parsed.href : '';
+            } catch (error) {
+                return '';
+            }
+        }
+
+        function labelGender(value) {
+            if (value === 'boy') return 'Boy';
+            if (value === 'girl') return 'Girl';
+            if (!value) return '';
+            return value.charAt(0).toUpperCase() + value.slice(1);
+        }
+
+        function labelLevel(value) {
+            if (!value) return '';
+            return value.replace(/[-_]/g, ' ').replace(/\b\w/g, function (letter) {
+                return letter.toUpperCase();
+            });
+        }
+
+        function labelWaiting(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
+            const date = new Date(value + 'T00:00:00');
+            if (Number.isNaN(date.getTime())) return '';
+            return 'Waiting since ' + date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        }
+
+        function labelAmount(usd, aud) {
+            const parts = [];
+            if (typeof usd === 'number' && Number.isFinite(usd)) parts.push('USD ' + usd.toLocaleString('en-US'));
+            if (typeof aud === 'number' && Number.isFinite(aud)) parts.push('AUD ' + aud.toLocaleString('en-US'));
+            return parts.length ? parts.join(' · ') + ' / month' : '';
+        }
+
+        function renderAvailableChildren(children) {
+            const grid = document.getElementById('available-children-grid');
+            if (!grid) return;
+            availableChildrenById = {};
+            grid.innerHTML = children.map(function (child) {
+                availableChildrenById[child.id] = child;
+                const photo = safePhotoUrl(child.photoUrl);
+                const initial = escapeHtml((child.displayName || '?').charAt(0));
+                const ageLabel = (child.age || child.age === 0) ? (child.age + ' years') : '';
+                const meta = [labelGender(child.gender), ageLabel, labelLevel(child.educationLevel)]
+                    .filter(Boolean)
+                    .map(escapeHtml)
+                    .join(' · ');
+                const waiting = labelWaiting(child.waitingSince);
+                const amount = labelAmount(child.monthlyUsd, child.monthlyAud);
+                return `
+                    <article class="available-child-card">
+                        <div class="available-child-photo">
+                            ${photo ? `<img src="${escapeAttr(photo)}" alt="${escapeAttr(child.displayName || 'Child')}" decoding="async">` : ''}
+                            <div class="available-child-fallback"${photo ? ' hidden' : ''}>${initial}</div>
+                        </div>
+                        <div class="available-child-body">
+                            <h3 class="available-child-name">${escapeHtml(child.displayName || '')}</h3>
+                            ${meta ? `<p class="available-child-meta">${meta}</p>` : ''}
+                            ${waiting ? `<p class="available-child-waiting">${escapeHtml(waiting)}</p>` : ''}
+                            ${amount ? `<p class="available-child-amount">${escapeHtml(amount)}</p>` : ''}
+                            <button type="button" class="available-child-button" data-sponsor-child="${escapeAttr(child.id)}">Sponsor ${escapeHtml(child.displayName || '')}</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('img').forEach(function (img) {
+                img.addEventListener('error', function () {
+                    img.hidden = true;
+                    const fallback = img.parentElement && img.parentElement.querySelector('.available-child-fallback');
+                    if (fallback) fallback.hidden = false;
+                });
+            });
+        }
+
+        async function loadAvailableChildren() {
+            const section = document.getElementById('available-children-section');
+            const status = document.getElementById('available-children-status');
+            const grid = document.getElementById('available-children-grid');
+            if (!section || !status || !grid) return;
+
+            try {
+                const response = await fetch('/api/public/available-children');
+                if (!response.ok) return;
+                const payload = await response.json();
+                if (!payload || payload.configured === false) {
+                    section.hidden = true;
+                    return;
+                }
+
+                section.hidden = false;
+                if (payload.error) {
+                    grid.innerHTML = '';
+                    status.hidden = false;
+                    status.textContent = 'Available profiles could not be loaded right now. Please try again later.';
+                    return;
+                }
+
+                let children = Array.isArray(payload.children) ? payload.children : [];
+                const limit = Math.max(1, Math.min(24, parseInt(payload.limit, 10) || children.length || 1));
+                if (payload.shuffle === 'session') {
+                    children = seededShuffle(children, sessionShuffleSeed());
+                }
+                children = children.slice(0, limit);
+
+                if (!children.length) {
+                    grid.innerHTML = '';
+                    status.hidden = false;
+                    status.textContent = 'No children are waiting for a sponsor right now.';
+                    return;
+                }
+
+                status.hidden = true;
+                status.textContent = '';
+                renderAvailableChildren(children);
+            } catch (error) {
+                section.hidden = true;
+            }
+        }
+
+        function clearSelectedChild() {
+            const note = document.getElementById('sponsorshipChildNote');
+            if (note) {
+                note.hidden = true;
+                note.textContent = '';
+            }
+            const header = document.querySelector('#sponsorshipApplicationModal .sponsorship-modal-header h2');
+            if (header) header.textContent = 'Apply for Sponsorship';
+            const form = document.getElementById('sponsorshipApplicationForm');
+            if (!form) return;
+            ['child_id', 'child_slug', 'child_display_name'].forEach(function (name) {
+                const input = form.querySelector('[name="' + name + '"]');
+                if (input) input.value = '';
+            });
+        }
+
         function openApplicationModal() {
+            clearSelectedChild();
             const modal = document.getElementById('sponsorshipApplicationModal');
             if (modal) {
                 modal.style.display = 'flex';
                 document.body.style.overflow = 'hidden';
             }
         }
+
+        function openChildSponsorship(childId) {
+            const child = availableChildrenById[childId];
+            if (!child) return;
+            openApplicationModal();
+            const form = document.getElementById('sponsorshipApplicationForm');
+            if (!form) return;
+            const setField = function (name, value) {
+                const input = form.querySelector('[name="' + name + '"]');
+                if (input) input.value = value || '';
+            };
+            setField('child_id', child.id);
+            setField('child_slug', child.slug);
+            setField('child_display_name', child.displayName);
+            const note = document.getElementById('sponsorshipChildNote');
+            if (note) {
+                note.hidden = false;
+                note.textContent = 'You are asking to sponsor ' + child.displayName + '.';
+            }
+            const header = document.querySelector('#sponsorshipApplicationModal .sponsorship-modal-header h2');
+            if (header) header.textContent = 'Sponsor ' + child.displayName;
+            const message = form.querySelector('textarea[name="message"]');
+            if (message && !message.value.trim()) {
+                message.value = 'I would like to sponsor ' + child.displayName + '.';
+            }
+        }
+
+        document.getElementById('available-children-grid')?.addEventListener('click', function (event) {
+            const button = event.target.closest('[data-sponsor-child]');
+            if (!button) return;
+            openChildSponsorship(button.getAttribute('data-sponsor-child'));
+        });
         
         function closeApplicationModal() {
             const modal = document.getElementById('sponsorshipApplicationModal');
@@ -323,6 +543,7 @@
                 document.body.style.overflow = '';
                 const form = document.getElementById('sponsorshipApplicationForm');
                 if (form) form.reset();
+                clearSelectedChild();
             }
         }
         
@@ -376,6 +597,10 @@
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        function escapeAttr(text) {
+            return escapeHtml(text).replace(/"/g, '&quot;');
         }
     </script>
     <script src="js/main.js?v=20261207line"></script>
@@ -474,6 +699,120 @@
         .btn-submit { flex: 1; padding: 0.625rem; border: none; background: var(--primary-color); color: white; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
         .btn-submit:hover { opacity: 0.9; }
         .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .sponsorship-child-note {
+            margin: 0 0 1rem;
+            padding: 0.75rem 1rem;
+            background: #fdf2f4;
+            border-radius: 0.5rem;
+            color: #800020;
+            font-weight: 600;
+        }
+        .available-children-section { margin-bottom: 3.5rem; }
+        .available-children-header { text-align: center; margin-bottom: 8px; }
+        .available-children-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary-color, #800020);
+            margin: 0 0 10px;
+        }
+        .available-children-lead {
+            font-size: 20px;
+            color: var(--text-light, #6b7280);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .available-children-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 32px;
+        }
+        .available-children-status {
+            margin: 32px 0 0;
+            text-align: center;
+            color: #6b7280;
+            font-size: 16px;
+        }
+        .available-child-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+        }
+        .available-child-photo {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            background: linear-gradient(135deg, var(--primary-color, #800020), #a00028);
+        }
+        .available-child-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .available-child-fallback {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 48px;
+            font-weight: 700;
+        }
+        .available-child-photo img[hidden],
+        .available-child-fallback[hidden] {
+            display: none;
+        }
+        .available-child-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .available-child-name {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color, #1f2937);
+        }
+        .available-child-meta,
+        .available-child-waiting {
+            margin: 0;
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .available-child-amount {
+            margin: 0;
+            color: var(--primary-color, #800020);
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .available-child-button {
+            margin-top: auto;
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--primary-color, #800020);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .available-child-button:hover { background: #6B0000; }
+        @media (max-width: 1023px) {
+            .available-children-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .available-children-grid { grid-template-columns: 1fr; }
+            .available-children-title { font-size: 28px; }
+            .available-children-lead { font-size: 16px; }
+        }
     </style>
 </body>
 </html>

@@ -20,7 +20,7 @@ header('Content-Type: application/json');
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'GET') {
-    header('Cache-Control: public, max-age=60, stale-while-revalidate=300');
+    header('Cache-Control: private, no-store, no-cache, must-revalidate');
 }
 
 // Check if table exists, create if not (skip on public page reads)

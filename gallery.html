@@ -12,9 +12,9 @@
 
     <title>School Gallery</title>
 
-    <link rel="stylesheet" href="css/style.css?v=20261207line">
+    <link rel="stylesheet" href="css/style.css?v=20261211site">
 
-    <script src="js/branding-boot.js?v=20261207lock" defer></script>
+    <script src="js/branding-boot.js?v=20261211fire" defer></script>
 
 </head>
 
@@ -66,9 +66,9 @@
 
                         </div>
 
-                        <h3 class="gallery-empty-title">No Photos Available</h3>
+                        <h3 class="gallery-empty-title" id="gallery-empty-title">No Photos Available</h3>
 
-                        <p class="gallery-empty-text">Photos will appear here once they are uploaded to the Gallery section in the admin panel.</p>
+                        <p class="gallery-empty-text" id="gallery-empty-text">Photos will appear here once they are uploaded to the Gallery section in the admin panel.</p>
 
                     </div>
 
@@ -176,6 +176,11 @@
                     if (title) title.textContent = data.gallerySettings.title;
 
                 }
+
+                const emptyTitle = document.getElementById('gallery-empty-title');
+                const emptyText = document.getElementById('gallery-empty-text');
+                if (emptyTitle && data.gallerySettings.empty_title) emptyTitle.textContent = data.gallerySettings.empty_title;
+                if (emptyText && data.gallerySettings.empty_text) emptyText.textContent = data.gallerySettings.empty_text;
 
                 if (data.gallerySettings.subtitle) {
 

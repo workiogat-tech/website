@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/hero-boot.js?v=20261203hero"></script>
     <title>Parents Portal</title>
-    <link rel="stylesheet" href="css/style.css?v=20261207line">
-    <script src="js/branding-boot.js?v=20261207lock" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261211site">
+    <script src="js/branding-boot.js?v=20261211fire" defer></script>
 </head>
 <body>
     <div id="header-placeholder"><header class="site-header" id="mainHeader"><div class="header-top"><div class="container"><div class="header-top-content"><div class="contact-info"></div><nav class="top-nav-desktop"><a href="index.html" class="top-nav-link">Home</a><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="top-nav-link">Contact</a></nav></div></div></div><div class="header-main"><div class="container"><div class="header-content"><div class="logo"><a href="index.html" class="logo-link"></a></div><div class="header-actions"><button type="button" class="search-button" id="searchButton" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span></button></div></div><nav class="main-nav mobile-nav" id="mainNav"><a href="index.html" class="nav-link">Home</a><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="nav-link">Contact</a></nav></div></div></header></div>
@@ -25,8 +25,8 @@
         <section class="section-padding bg-white">
             <div class="container">
                 <div class="section-header text-center">
-                    <h2 class="section-title"></h2>
-                    <p class="section-subtitle"></p>
+                    <h2 class="section-title" id="parents-events-title">Upcoming Events</h2>
+                    <p class="section-subtitle" id="parents-events-line"></p>
                 </div>
                 <div class="events-grid" id="upcoming-events" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem;"></div>
             </div>
@@ -35,8 +35,8 @@
         <section class="section-padding bg-gray-50" id="resources-section">
             <div class="container">
                 <div class="section-header text-center">
-                    <h2 class="section-title"></h2>
-                    <p class="section-subtitle"></p>
+                    <h2 class="section-title" id="parents-resources-title">Resources</h2>
+                    <p class="section-subtitle" id="parents-resources-line"></p>
                 </div>
                 <div class="resources-grid" id="resources-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem;"></div>
             </div>
@@ -45,8 +45,8 @@
         <section class="section-padding bg-white">
             <div class="container">
                 <div class="section-header text-center">
-                    <h2 class="section-title"></h2>
-                    <p class="section-subtitle"></p>
+                    <h2 class="section-title" id="parents-contacts-title">Contact</h2>
+                    <p class="section-subtitle" id="parents-contacts-line"></p>
                 </div>
                 <div class="contact-grid" id="contact-info" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;"></div>
             </div>
@@ -54,43 +54,29 @@
 
         <section class="section-padding bg-white">
             <div class="container">
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; align-items: center;">
+                <div class="parents-newsletter">
                     <div>
-                        <h2 style="font-size: 2rem; font-weight: bold; color: #111827; margin-bottom: 1rem;">Stay Updated</h2>
-                        <p style="font-size: 1.125rem; color: #4b5563; margin-bottom: 1.5rem;">Subscribe to our newsletter to receive important updates about school events and academic progress.</p>
-                        <ul style="list-style: none; padding: 0; margin: 0;">
-                            <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #374151;">
-                                <span style="color: #10b981;">✓</span>
-                                <span>Monthly school newsletters</span>
-                            </li>
-                            <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #374151;">
-                                <span style="color: #10b981;">✓</span>
-                                <span>Event announcements</span>
-                            </li>
-                            <li style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; color: #374151;">
-                                <span style="color: #10b981;">✓</span>
-                                <span>Academic updates</span>
-                            </li>
-                            <li style="display: flex; align-items: center; gap: 0.75rem; color: #374151;">
-                                <span style="color: #10b981;">✓</span>
-                                <span>Educational tips and updates</span>
-                            </li>
+                        <h2 id="parents-news-title">Stay Updated</h2>
+                        <p id="parents-news-text">Subscribe to our newsletter to receive important updates about school events and academic progress.</p>
+                        <ul class="parents-newsletter-points" id="parents-news-points">
+                            <li>Monthly school newsletters</li>
+                            <li>Event announcements</li>
+                            <li>Academic updates</li>
+                            <li>Educational tips and updates</li>
                         </ul>
                     </div>
-                    <div>
-                        <form id="parentsNewsletterForm" style="background: #f9fafb; padding: 1.5rem; border-radius: 0.75rem;">
-                            <div style="margin-bottom: 1rem;">
-                                <label style="display: block; font-weight: 500; color: #374151; margin-bottom: 0.5rem;">Name</label>
-                                <input type="text" name="name" style="width: 100%; padding: 0.625rem; border: 1px solid #d1d5db; border-radius: 0.5rem;">
-                            </div>
-                            <div style="margin-bottom: 1rem;">
-                                <label style="display: block; font-weight: 500; color: #374151; margin-bottom: 0.5rem;">Email Address</label>
-                                <input type="email" name="email" required style="width: 100%; padding: 0.625rem; border: 1px solid #d1d5db; border-radius: 0.5rem;">
-                            </div>
-                            <button type="submit" style="width: 100%; padding: 0.75rem; background: #800020; color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer;">Subscribe</button>
-                            <div id="newsletterMessage" style="display: none; margin-top: 1rem; padding: 0.75rem; border-radius: 0.5rem;"></div>
+                    <form id="parentsNewsletterForm" class="parents-newsletter-form">
+                        <div>
+                            <label for="parentsNewsName">Name</label>
+                            <input type="text" id="parentsNewsName" name="name">
+                        </div>
+                        <div>
+                            <label for="parentsNewsEmail">Email Address</label>
+                            <input type="email" id="parentsNewsEmail" name="email" required>
+                        </div>
+                        <button type="submit" id="parents-news-button">Subscribe</button>
+                            <div id="newsletterMessage" class="parents-newsletter-message" hidden></div>
                         </form>
-                    </div>
                 </div>
             </div>
         </section>
@@ -114,6 +100,34 @@
                     if (data.parentsContent.subtitle) {
                         const subtitle = hero.querySelector('.page-hero-subtitle');
                         if (subtitle) subtitle.textContent = data.parentsContent.subtitle;
+                    }
+                        const rawLabels = data.parentsContent.page_labels;
+                    let labels = rawLabels;
+                    if (typeof rawLabels === 'string' && rawLabels.trim()) {
+                        try { labels = JSON.parse(rawLabels); } catch (e) { labels = null; }
+                    }
+                    const pick = function (key, fallback) {
+                        if (!labels || typeof labels !== 'object' || labels[key] === undefined || labels[key] === null || labels[key] === '') return fallback;
+                        return labels[key];
+                    };
+                    const setText = function (id, value) {
+                        const el = document.getElementById(id);
+                        if (el && value) el.textContent = value;
+                    };
+                    setText('parents-events-title', pick('events_title', 'Upcoming Events'));
+                    setText('parents-events-line', pick('events_subtitle', ''));
+                    setText('parents-resources-title', pick('resources_title', 'Resources'));
+                    setText('parents-contacts-title', pick('contacts_title', 'Contact'));
+                    setText('parents-contacts-line', pick('contacts_subtitle', ''));
+                    setText('parents-resources-line', pick('resources_subtitle', ''));
+                    setText('parents-news-title', pick('newsletter_title', 'Stay Updated'));
+                    setText('parents-news-text', pick('newsletter_text', ''));
+                    setText('parents-news-button', pick('newsletter_button', 'Subscribe'));
+                    if (labels && Array.isArray(labels.newsletter_points) && labels.newsletter_points.length) {
+                        const list = document.getElementById('parents-news-points');
+                        if (list) list.innerHTML = labels.newsletter_points.map(function (point) {
+                            return '<li>' + escapeHtml(point) + '</li>';
+                        }).join('');
                     }
                     if (data.parentsContent.hero_image) {
                         const bg = hero.querySelector('.page-hero-background');

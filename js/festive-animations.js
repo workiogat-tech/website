@@ -23,15 +23,17 @@
             try { raw = JSON.parse(raw); } catch (e) { raw = null; }
         }
         let fireworks = false;
+        let firework = null;
         let colors = ['#FFFFFF'];
         if (Array.isArray(raw)) {
             if (raw.length) colors = raw;
         } else if (raw && typeof raw === 'object') {
             fireworks = raw.fireworks == 1 || raw.fireworks === true || raw.fireworks === '1';
+            if (raw.firework && typeof raw.firework === 'object') firework = raw.firework;
             const list = raw.palette || raw.colors;
             if (Array.isArray(list) && list.length) colors = list;
         }
-        return { colors: colors, fireworks: fireworks };
+        return { colors: colors, fireworks: fireworks, firework: firework };
     }
     
     // Load settings from API
@@ -56,7 +58,7 @@
             }
         }
         try {
-            const response = await fetch('/api/content/festive-animations.php');
+            const response = await fetch('/api/content/festive-animations.php?fresh=' + Date.now(), { cache: 'no-store' });
             const text = await response.text();
             
             // Check if we got PHP code instead of JSON
@@ -87,7 +89,8 @@
                     size: Math.max(0.3, num(row.size, 2.0)),
                     intensity: num(row.intensity, 1.0),
                     colors: show.colors,
-                    fireworks: show.fireworks || row.fireworks == 1 || row.fireworks === true || row.fireworks === '1'
+                    fireworks: show.fireworks || row.fireworks == 1 || row.fireworks === true || row.fireworks === '1',
+                    firework: show.firework || null
                 };
                 
                 // Start animations if enabled
@@ -210,7 +213,31 @@
         animationContainer.appendChild(snowflake);
     }
 
+    function hexList(list) {
+        if (!Array.isArray(list)) return [];
+        return list.filter(function (color) {
+            return typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color);
+        });
+    }
+
+    function fireworkLook(settings) {
+        const fw = settings && settings.firework && typeof settings.firework === 'object' ? settings.firework : null;
+        if (!fw) return null;
+        return {
+            speed: clamp(num(fw.speed, settings.speed), 0.4, 3),
+            size: clamp(num(fw.size, settings.size), 0.4, 3),
+            thickness: clamp(num(fw.thickness, 1), 0.4, 3),
+            impact: clamp(num(fw.impact, 1), 0.4, 3),
+            duration: clamp(num(fw.duration, 1.2), 0.4, 4),
+            opacity: clamp(num(fw.opacity, settings.opacity), 0, 1),
+            interval: clamp(num(fw.interval, 2.2), 0.4, 8),
+            colors: hexList(fw.colors)
+        };
+    }
+
     function launchGap(settings) {
+        const look = fireworkLook(settings);
+        if (look) return Math.round(look.interval * 1000);
         const speed = clamp(num(settings.speed, 1), 0.5, 2);
         const intensity = clamp(num(settings.intensity, 0.5), 0.05, 1);
         return Math.round((2200 / speed) * (1.2 - intensity * 0.7));
@@ -218,11 +245,13 @@
 
     function launchFirework(settings, colors) {
         if (!animationContainer) return;
-        const palette = colors && colors.length ? colors : ['#FFD700'];
+        const look = fireworkLook(settings);
+        const palette = (look && look.colors.length) ? look.colors : (colors && colors.length ? colors : ['#FFD700']);
         const color = palette[Math.floor(Math.random() * palette.length)];
-        const size = clamp(num(settings.size, 1), 0.5, 2);
-        const speed = clamp(num(settings.speed, 1), 0.5, 2);
-        const opacity = clamp(num(settings.opacity, 1), 0, 1);
+        const size = look ? look.size : clamp(num(settings.size, 1), 0.5, 2);
+        const speed = look ? look.speed : clamp(num(settings.speed, 1), 0.5, 2);
+        const opacity = look ? look.opacity : clamp(num(settings.opacity, 1), 0, 1);
+        const thickness = look ? look.thickness : 1;
         const left = 8 + Math.random() * 84;
         const rise = 32 + Math.random() * 38;
         const riseTime = (1.05 + Math.random() * 0.55) / speed;
@@ -232,7 +261,7 @@
             position: absolute;
             left: ${left}%;
             bottom: 0;
-            width: ${Math.max(3, Math.round(4 * size))}px;
+            width: ${Math.max(3, Math.round(4 * size * thickness))}px;
             height: ${Math.max(12, Math.round(16 * size))}px;
             border-radius: 999px;
             background: ${color};
@@ -252,11 +281,18 @@
 
     function burstFirework(left, rise, palette, settings) {
         if (!animationContainer) return;
-        const size = clamp(num(settings.size, 1), 0.5, 2);
-        const opacity = clamp(num(settings.opacity, 1), 0, 1);
-        const count = Math.min(16, Math.round(12 + size * 4));
+        const look = fireworkLook(settings);
+        const size = look ? look.size : clamp(num(settings.size, 1), 0.5, 2);
+        const opacity = look ? look.opacity : clamp(num(settings.opacity, 1), 0, 1);
+        const thickness = look ? look.thickness : 1;
+        const impact = look ? look.impact : 1;
+        const duration = look ? look.duration : 0;
+        const count = look
+            ? Math.min(28, Math.max(6, Math.round((12 + size * 4) * impact)))
+            : Math.min(16, Math.round(12 + size * 4));
         const flash = document.createElement('div');
-        const flashSize = Math.round(22 * size);
+        const flashSize = Math.round(22 * size * (look ? impact : 1));
+        const flashHold = look ? Math.max(0.35, duration * 0.7) : 0.85;
         const flashColor = palette[Math.floor(Math.random() * palette.length)];
         flash.className = 'festive-spark';
         flash.style.cssText = `
@@ -273,20 +309,20 @@
             --dx: 0px;
             --dy: 0px;
             box-shadow: 0 0 28px 10px ${flashColor};
-            animation: firework-spark 0.85s ease-out forwards;
+            animation: firework-spark ${flashHold.toFixed(2)}s ease-out forwards;
             pointer-events: none;
         `;
         animationContainer.appendChild(flash);
-        setTimeout(function () { if (flash.parentNode) flash.remove(); }, 900);
+        setTimeout(function () { if (flash.parentNode) flash.remove(); }, flashHold * 1000 + 40);
         for (let i = 0; i < count; i++) {
             const spark = document.createElement('div');
             const angle = (Math.PI * 2 * i) / count;
-            const dist = (70 + Math.random() * 90) * size;
+            const dist = (70 + Math.random() * 90) * size * impact;
             const dx = Math.cos(angle) * dist;
             const dy = Math.sin(angle) * dist + 24;
             const color = palette[Math.floor(Math.random() * palette.length)];
-            const dur = 0.9 + Math.random() * 0.45;
-            const dot = Math.max(7, Math.round((7 + Math.random() * 5) * size));
+            const dur = look ? duration * (0.85 + Math.random() * 0.3) : (0.9 + Math.random() * 0.45);
+            const dot = Math.max(look ? 4 : 7, Math.round((7 + Math.random() * 5) * size * thickness));
             spark.className = 'festive-spark';
             spark.textContent = i % 4 === 0 ? '✦' : '';
             spark.style.cssText = `
@@ -378,7 +414,7 @@
         const channel = new BroadcastChannel('festive-animations');
         channel.addEventListener('message', function(event) {
             if (event.data.action === 'reload') {
-                loadSettings();
+                loadSettings(true);
             }
         });
     }

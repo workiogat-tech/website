@@ -39,6 +39,24 @@
                     </div>
                 </div>
             </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px;">
+                <div class="form-group">
+                    <label class="form-label">Page title</label>
+                    <input type="text" name="title" id="gallery_title" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Page subtitle</label>
+                    <input type="text" name="subtitle" id="gallery_subtitle" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Empty heading</label>
+                    <input type="text" name="empty_title" id="gallery_empty_title" class="form-input" placeholder="No Photos Available">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Empty message</label>
+                    <input type="text" name="empty_text" id="gallery_empty_text" class="form-input" placeholder="Photos will appear here once they are uploaded.">
+                </div>
+            </div>
             <button type="submit" class="btn btn-primary" style="margin-top: 20px; background: linear-gradient(135deg, #3b82f6, #2563eb);">
                 💾 Save Hero Image
             </button>
@@ -122,6 +140,14 @@ async function loadGallerySettings() {
         const response = await fetch('/api/content/gallery-settings.php', { credentials: 'same-origin', cache: 'no-store' });
         gallerySettings = response.ok ? await response.json() : {};
         const heroImage = gallerySettings.hero_image || '';
+        const galleryTitle = document.getElementById('gallery_title');
+        const gallerySubtitle = document.getElementById('gallery_subtitle');
+        const galleryEmptyTitle = document.getElementById('gallery_empty_title');
+        const galleryEmptyText = document.getElementById('gallery_empty_text');
+        if (galleryTitle) galleryTitle.value = gallerySettings.title || '';
+        if (gallerySubtitle) gallerySubtitle.value = gallerySettings.subtitle || '';
+        if (galleryEmptyTitle) galleryEmptyTitle.value = gallerySettings.empty_title || '';
+        if (galleryEmptyText) galleryEmptyText.value = gallerySettings.empty_text || '';
         const input = document.getElementById('gallery_hero_image');
         if (input) {
             input.value = heroImage;
@@ -221,7 +247,13 @@ async function handleGalleryFormSubmit(event, form) {
             method: 'POST',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ hero_image: heroImage })
+            body: JSON.stringify({
+                hero_image: heroImage,
+                title: document.getElementById('gallery_title') ? document.getElementById('gallery_title').value : '',
+                subtitle: document.getElementById('gallery_subtitle') ? document.getElementById('gallery_subtitle').value : '',
+                empty_title: document.getElementById('gallery_empty_title') ? document.getElementById('gallery_empty_title').value : '',
+                empty_text: document.getElementById('gallery_empty_text') ? document.getElementById('gallery_empty_text').value : ''
+            })
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || result.error) {

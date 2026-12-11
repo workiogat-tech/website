@@ -343,7 +343,14 @@ Submitted At: $submittedAt";
                         <div class=\"value\">" . htmlspecialchars($data['phone']) . "</div>
                     </div>
                     " : "") . "
-                    
+
+                    " . (!empty($data['child_display_name']) ? "
+                    <div class=\"field\">
+                        <div class=\"label\">Child:</div>
+                        <div class=\"value\">" . htmlspecialchars($data['child_display_name']) . (!empty($data['child_id']) ? " (ID " . htmlspecialchars($data['child_id']) . ")" : "") . "</div>
+                    </div>
+                    " : "") . "
+
                     <div class=\"field\">
                         <div class=\"label\">Sponsorship Level:</div>
                         <div class=\"value\">" . htmlspecialchars($data['sponsorship_level'] ?? 'N/A') . "</div>
@@ -380,6 +387,7 @@ A new sponsorship application has been submitted through the website.
 Name: " . ($data['name'] ?? 'N/A') . "
 Email: " . ($data['email'] ?? 'N/A') . "
 " . (!empty($data['phone']) ? "Phone: " . $data['phone'] . "\n" : "") . "
+" . (!empty($data['child_display_name']) ? "Child: " . $data['child_display_name'] . (!empty($data['child_id']) ? " (ID " . $data['child_id'] . ")" : "") . "\n" : "") . "
 Sponsorship Level: " . ($data['sponsorship_level'] ?? 'N/A') . "
 " . (!empty($data['message']) ? "Message: " . $data['message'] . "\n" : "") . "
 Submitted At: $submittedAt";

@@ -78,6 +78,23 @@
             <input type="hidden" name="resources" id="resources_json" value='[]'>
             <input type="hidden" name="contact_info" id="contact_info_json" value='[]'>
             
+            <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:20px;margin:24px 0;">
+                <h3 style="margin:0 0 8px;">Section words</h3>
+                <p style="margin:0 0 16px;color:#666;font-size:14px;">These are the headings on the parents page, including the newsletter block.</p>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+                    <div class="form-group"><label class="form-label">Events heading</label><input type="text" id="parents_events_title" class="form-input" placeholder="Upcoming Events"></div>
+                    <div class="form-group"><label class="form-label">Events line</label><input type="text" id="parents_events_subtitle" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Resources heading</label><input type="text" id="parents_resources_title" class="form-input" placeholder="Resources"></div>
+                    <div class="form-group"><label class="form-label">Resources line</label><input type="text" id="parents_resources_subtitle" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Contact heading</label><input type="text" id="parents_contacts_title" class="form-input" placeholder="Contact"></div>
+                    <div class="form-group"><label class="form-label">Contact line</label><input type="text" id="parents_contacts_subtitle" class="form-input"></div>
+                    <div class="form-group"><label class="form-label">Newsletter heading</label><input type="text" id="parents_news_title" class="form-input" placeholder="Stay Updated"></div>
+                    <div class="form-group"><label class="form-label">Subscribe button</label><input type="text" id="parents_news_button" class="form-input" placeholder="Subscribe"></div>
+                </div>
+                <div class="form-group"><label class="form-label">Newsletter text</label><textarea id="parents_news_text" class="form-input" rows="3" placeholder="Subscribe to our newsletter to receive important updates about school events and academic progress."></textarea></div>
+                <div class="form-group"><label class="form-label">Newsletter points</label><textarea id="parents_news_points" class="form-input" rows="4" placeholder="One point on each line"></textarea></div>
+            </div>
+
             <button type="submit" class="btn btn-primary" style="margin-top: 30px;">Save Changes</button>
         </form>
     </div>
@@ -256,6 +273,19 @@
                         renderParentsSlides();
                     }
 
+                    var labels = parseMaybeJson(data.page_labels, {});
+                    if (labels && typeof labels === 'object') {
+                        document.getElementById('parents_events_title').value = labels.events_title || '';
+                        document.getElementById('parents_events_subtitle').value = labels.events_subtitle || '';
+                        document.getElementById('parents_resources_title').value = labels.resources_title || '';
+                        document.getElementById('parents_resources_subtitle').value = labels.resources_subtitle || '';
+                        document.getElementById('parents_contacts_title').value = labels.contacts_title || '';
+                        document.getElementById('parents_contacts_subtitle').value = labels.contacts_subtitle || '';
+                        document.getElementById('parents_news_title').value = labels.newsletter_title || '';
+                        document.getElementById('parents_news_text').value = labels.newsletter_text || '';
+                        document.getElementById('parents_news_button').value = labels.newsletter_button || '';
+                        document.getElementById('parents_news_points').value = Array.isArray(labels.newsletter_points) ? labels.newsletter_points.join('\n') : '';
+                    }
                     parentsEvents = parseMaybeJson(data.upcoming_events || data.upcomingEvents, []);
                     parentsResources = parseMaybeJson(data.resources, []);
                     parentsContacts = parseMaybeJson(data.contact_info || data.contactInfo, []);
@@ -280,7 +310,19 @@
                 resource_detail_sections: parseMaybeJson(document.getElementById('resourceSectionsJson').value, []),
                 upcoming_events: parentsEvents,
                 resources: parentsResources,
-                contact_info: parentsContacts
+                contact_info: parentsContacts,
+                page_labels: {
+                    events_title: document.getElementById('parents_events_title').value,
+                    events_subtitle: document.getElementById('parents_events_subtitle').value,
+                    resources_title: document.getElementById('parents_resources_title').value,
+                    resources_subtitle: document.getElementById('parents_resources_subtitle').value,
+                    contacts_title: document.getElementById('parents_contacts_title').value,
+                    contacts_subtitle: document.getElementById('parents_contacts_subtitle').value,
+                    newsletter_title: document.getElementById('parents_news_title').value,
+                    newsletter_text: document.getElementById('parents_news_text').value,
+                    newsletter_button: document.getElementById('parents_news_button').value,
+                    newsletter_points: document.getElementById('parents_news_points').value.split(/\n+/).map(function (line) { return line.trim(); }).filter(Boolean)
+                }
             };
 
             fetch(form.action, {

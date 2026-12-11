@@ -156,4 +156,4 @@ $isHomepage = ($currentPage === 'index.php' || $currentPage === 'index.html' || 
 </button>
 
 <!-- Festive Animations Script - Loads settings and starts animations when enabled -->
-<script src="js/festive-animations.js"></script>
+<script src="js/festive-animations.js?v=20261211fire"></script>

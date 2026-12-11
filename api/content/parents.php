@@ -30,6 +30,9 @@ try {
         if (!in_array('resource_detail_sections', $columnNames)) {
             $db->query("ALTER TABLE parents_portal_content ADD COLUMN resource_detail_sections TEXT NULL");
         }
+        if (!in_array('page_labels', $columnNames)) {
+            $db->query("ALTER TABLE parents_portal_content ADD COLUMN page_labels TEXT NULL");
+        }
     }
 } catch (Exception $e) {
     error_log("Schema check for resource_detail_sections: " . $e->getMessage());
@@ -137,7 +140,7 @@ if ($method === 'GET') {
         $contactInfoJson = isset($input['contact_info']) ? $encodeJsonField($input['contact_info']) : (isset($input['contactInfo']) ? $encodeJsonField($input['contactInfo']) : null);
         
         // Allowed fields
-        $allowedFields = ['title', 'subtitle', 'description', 'hero_image', 'additional_slides', 'resource_detail_sections', 'upcoming_events', 'resources', 'contact_info'];
+        $allowedFields = ['title', 'subtitle', 'description', 'hero_image', 'additional_slides', 'resource_detail_sections', 'upcoming_events', 'resources', 'contact_info', 'page_labels'];
         
         // Filter and validate input
         $fields = ['is_active'];
@@ -160,6 +163,8 @@ if ($method === 'GET') {
                     $values[] = $resourcesJson;
                 } elseif ($key === 'contact_info') {
                     $values[] = $contactInfoJson;
+                } elseif ($key === 'page_labels') {
+                    $values[] = $encodeJsonField($value);
                 } else {
                     $values[] = ($value === '' || $value === null) ? null : $value;
                 }

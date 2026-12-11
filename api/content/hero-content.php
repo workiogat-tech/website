@@ -85,6 +85,7 @@ ob_start(); // Start fresh buffer for JSON output
 
 // Set JSON header
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store, no-cache, must-revalidate');
 
 try {
     $db = getDB();

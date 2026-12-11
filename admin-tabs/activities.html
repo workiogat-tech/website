@@ -81,6 +81,18 @@
                            id="activities_page_subtitle"
                            placeholder="Upcoming Events">
                 </div>
+                <div>
+                    <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">List heading</label>
+                    <input type="text" name="section_title" class="form-input" id="activities_section_title" placeholder="Upcoming events">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">List line</label>
+                    <input type="text" name="section_subtitle" class="form-input" id="activities_section_subtitle">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; font-weight: 500; color: #374151; margin-bottom: 8px;">Empty message</label>
+                    <input type="text" name="empty_message" class="form-input" id="activities_empty_message" placeholder="No events have been added yet.">
+                </div>
             </div>
             
             <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
@@ -177,6 +189,12 @@ async function loadActivitiesSettings() {
                 activitiesSettings = data.settings;
                 document.getElementById('activities_page_title').value = activitiesSettings.title || '';
                 document.getElementById('activities_page_subtitle').value = activitiesSettings.subtitle || '';
+                const sectionTitle = document.getElementById('activities_section_title');
+                const sectionLine = document.getElementById('activities_section_subtitle');
+                const emptyMessage = document.getElementById('activities_empty_message');
+                if (sectionTitle) sectionTitle.value = activitiesSettings.section_title || '';
+                if (sectionLine) sectionLine.value = activitiesSettings.section_subtitle || '';
+                if (emptyMessage) emptyMessage.value = activitiesSettings.empty_message || '';
                 document.getElementById('activities_hero_image').value = activitiesSettings.hero_image || '';
                 updateActivitiesHeroPreview(activitiesSettings.hero_image || '');
             }

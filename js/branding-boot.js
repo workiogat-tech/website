@@ -160,7 +160,7 @@
     if (!/admin\.html|login\.html|admin\.php|login\.php/i.test(location.pathname || '')) {
         if (!document.querySelector('script[src*="festive-animations.js"]')) {
             var festiveScript = document.createElement('script');
-            festiveScript.src = '/js/festive-animations.js?v=20261204fast';
+            festiveScript.src = '/js/festive-animations.js?v=20261211fire';
             festiveScript.defer = true;
             document.head.appendChild(festiveScript);
         }

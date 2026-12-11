@@ -16,6 +16,7 @@ ob_clean();
 
 // Set JSON header
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store, no-cache, must-revalidate');
 
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];

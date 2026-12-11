@@ -70,7 +70,7 @@ if ($method === 'GET') {
         }
         
         // Allowed fields
-        $allowedFields = ['title', 'subtitle', 'content', 'content_title', 'hero_image', 'history_image', 'content_image', 'video_url', 'video_embed_code', 'history_section', 'milestones'];
+        $allowedFields = ['title', 'subtitle', 'content', 'content_title', 'hero_image', 'history_image', 'content_image', 'video_url', 'video_embed_code', 'history_section', 'milestones', 'milestones_title', 'video_title'];
         
         // Ensure columns exist
         try {
@@ -93,6 +93,12 @@ if ($method === 'GET') {
             }
             if (!in_array('content_title', $columnNames)) {
                 $db->query("ALTER TABLE school_background_content ADD COLUMN content_title VARCHAR(255) AFTER content");
+            }
+            if (!in_array('milestones_title', $columnNames)) {
+                $db->query("ALTER TABLE school_background_content ADD COLUMN milestones_title VARCHAR(255)");
+            }
+            if (!in_array('video_title', $columnNames)) {
+                $db->query("ALTER TABLE school_background_content ADD COLUMN video_title VARCHAR(255)");
             }
         } catch (Exception $e) {
             error_log("School background column check error: " . $e->getMessage());
@@ -120,7 +126,26 @@ if ($method === 'GET') {
         
         // Get existing content to update or create new
         $existing = $db->fetchOne("SELECT * FROM school_background_content WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
-        
+        if (is_array($existing)) {
+            foreach ($allowedFields as $keep) {
+                if (!array_key_exists($keep, $input) && array_key_exists($keep, $existing) && $existing[$keep] !== null && $existing[$keep] !== '') {
+                    $input[$keep] = $existing[$keep];
+                }
+            }
+            $fields = ['is_active'];
+            $values = [1];
+            foreach ($input as $key => $value) {
+                if ($key !== 'id' && $key !== 'is_active' && in_array($key, $allowedFields)) {
+                    $fields[] = $key;
+                    if ($key === 'history_section' || $key === 'milestones') {
+                        $values[] = is_array($value) ? json_encode($value) : ($value ?: null);
+                    } else {
+                        $values[] = ($value === '' || $value === null) ? null : $value;
+                    }
+                }
+            }
+        }
+
         if ($existing) {
             // Update existing - deactivate old, create new active one
             $db->update("UPDATE school_background_content SET is_active = 0 WHERE id = ?", [$existing['id']]);

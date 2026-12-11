@@ -266,7 +266,33 @@ class Database {
         $this->ensureContactMapColumns();
         $this->ensureTeachersSettingsColumns();
         $this->ensureFooterColumns();
+        $this->ensureSponsorshipColumns();
         $ready = true;
+    }
+
+    private function ensureSponsorshipColumns(): void {
+        $table = $this->conn->query("SELECT to_regclass('public.sponsorship_content')")->fetchColumn();
+        if (!$table) {
+            return;
+        }
+        $have = $this->conn->query(
+            "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'sponsorship_content'"
+        )->fetchAll(PDO::FETCH_COLUMN);
+        $add = [
+            'sms_profiles_url' => 'VARCHAR(1000)',
+            'sms_profile_count' => 'INTEGER DEFAULT 6',
+            'sms_shuffle_mode' => "VARCHAR(20) DEFAULT 'daily'",
+        ];
+        foreach ($add as $column => $type) {
+            if (in_array($column, $have, true)) {
+                continue;
+            }
+            try {
+                $this->conn->exec("ALTER TABLE sponsorship_content ADD COLUMN IF NOT EXISTS {$column} {$type}");
+            } catch (PDOException $e) {
+                error_log("sponsorship_content {$column} add failed: " . $e->getMessage());
+            }
+        }
     }
 
     private function ensureFooterColumns(): void {

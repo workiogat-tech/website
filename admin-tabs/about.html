@@ -330,11 +330,16 @@ let whyChoosePoints = [];
     await loadAboutData();
 })();
 
-async function loadAboutData() {
+async function loadAboutData(prefer) {
     try {
-        const response = await fetch('/api/content/about.php', { credentials: 'same-origin', cache: 'no-store' });
+        const response = await fetch('/api/content/about.php?fresh=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
         const payload = response.ok ? await response.json() : {};
         aboutData = (payload && !payload.error && !Array.isArray(payload)) ? payload : {};
+        if (prefer && typeof prefer === 'object') {
+            Object.keys(prefer).forEach(function (key) {
+                if (prefer[key] !== undefined) aboutData[key] = prefer[key];
+            });
+        }
             
             document.getElementById('about_hero_caption').value = String(aboutData.hero_caption || '').trim();
             document.getElementById('about_title').value = aboutData.title || '';
@@ -703,7 +708,7 @@ async function handleAboutFormSubmit(event) {
                     alert('About content saved successfully!');
                 }
                 
-                setTimeout(() => loadAboutData(), 500);
+                setTimeout(() => loadAboutData(data), 500);
             } else {
                 throw new Error('Save failed');
             }

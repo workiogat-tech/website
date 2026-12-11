@@ -10,6 +10,7 @@ require_once __DIR__ . '/../../config/config.php';
 
 ob_clean();
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store, no-cache, must-revalidate');
 
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];

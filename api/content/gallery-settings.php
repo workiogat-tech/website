@@ -34,6 +34,13 @@ try {
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
+    foreach (['empty_title VARCHAR(200)', 'empty_text TEXT'] as $column) {
+        try {
+            $db->query("ALTER TABLE gallery_settings ADD COLUMN IF NOT EXISTS {$column}");
+        } catch (Exception $columnError) {
+            error_log('Gallery column was not added: ' . $columnError->getMessage());
+        }
+    }
 } catch (Exception $e) {
     error_log("Gallery settings table check error: " . $e->getMessage());
 }
@@ -79,8 +86,17 @@ if ($method === 'GET') {
         }
         
         // Allowed fields
-        $allowedFields = ['hero_image', 'title', 'subtitle'];
+        $allowedFields = ['hero_image', 'title', 'subtitle', 'empty_title', 'empty_text'];
         
+        $existing = $db->fetchOne("SELECT * FROM gallery_settings WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
+        if (is_array($existing)) {
+            foreach ($allowedFields as $keep) {
+                if (!array_key_exists($keep, $input) && array_key_exists($keep, $existing) && $existing[$keep] !== null && $existing[$keep] !== '') {
+                    $input[$keep] = $existing[$keep];
+                }
+            }
+        }
+
         // Filter and validate input
         $fields = ['is_active'];
         $values = [1];
@@ -95,9 +111,6 @@ if ($method === 'GET') {
         if (count($fields) <= 1) {
             throw new Exception('No valid fields to save');
         }
-        
-        // Get existing content to update or create new
-        $existing = $db->fetchOne("SELECT * FROM gallery_settings WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
         
         if ($existing) {
             // Update existing - deactivate old, create new active one

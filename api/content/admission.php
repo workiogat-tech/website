@@ -87,6 +87,7 @@ function admissionPrepareRow($row) {
         $fee = ['content' => $fee[0]];
     }
     $row['fee_structure'] = $fee;
+    $row['page_copy'] = admissionDecode($row['page_copy'] ?? null, []);
     return $row;
 }
 
@@ -115,7 +116,8 @@ function admissionPrepareRow($row) {
                     'admission_levels' => 'JSON',
                     'olevel_content' => 'JSON',
                     'alevel_content' => 'JSON',
-                    'fee_structure' => 'JSON'
+                    'fee_structure' => 'JSON',
+                    'page_copy' => 'TEXT'
                 ];
                 
                 foreach ($requiredColumns as $column => $type) {
@@ -211,8 +213,12 @@ if ($method === 'GET') {
 
         $feeStructure = [
             'content' => is_array($existingFee) ? (string)($existingFee['content'] ?? '') : '',
-            'image' => $feeImage ?: (is_array($existingFee) ? (string)($existingFee['image'] ?? '') : '')
+            'image' => $feeImage ?: (is_array($existingFee) ? (string)($existingFee['image'] ?? '') : ''),
+            'title' => is_array($existingFee) ? (string)($existingFee['title'] ?? '') : ''
         ];
+        if (array_key_exists('fee_title', $input)) {
+            $feeStructure['title'] = trim((string)$input['fee_title']);
+        }
         if (array_key_exists('fee_structure', $input)) {
             if (is_array($input['fee_structure'])) {
                 if (array_key_exists('content', $input['fee_structure'])) {
@@ -235,9 +241,30 @@ if ($method === 'GET') {
             $heroImage = $existing['hero_image'] ?? '';
         }
 
+        $pageCopy = admissionDecode($existing['page_copy'] ?? null, []);
+        if (!is_array($pageCopy)) $pageCopy = [];
+        foreach (['sidebar_title', 'contact_title'] as $copyKey) {
+            if (array_key_exists($copyKey, $input)) {
+                $pageCopy[$copyKey] = trim((string)$input[$copyKey]);
+            }
+        }
+        if (array_key_exists('sidebar_links', $input)) {
+            $links = [];
+            $lines = preg_split('/\r\n|\n|\r/', (string)$input['sidebar_links']);
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '') continue;
+                $parts = array_map('trim', explode('|', $line, 2));
+                if ($parts[0] === '') continue;
+                $links[] = ['label' => $parts[0], 'href' => $parts[1] ?? ''];
+            }
+            $pageCopy['links'] = $links;
+        }
+        $pageCopyJson = json_encode($pageCopy, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
         $admissionLevelsJson = json_encode(array_values($admissionLevels), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $feeStructureJson = json_encode($feeStructure, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        if ($admissionLevelsJson === false || $feeStructureJson === false) {
+        if ($admissionLevelsJson === false || $feeStructureJson === false || $pageCopyJson === false) {
             throw new Exception('The admission details could not be saved.');
         }
 
@@ -245,15 +272,15 @@ if ($method === 'GET') {
         try {
             if (!empty($existing['id'])) {
                 $db->update(
-                    "UPDATE admission_content SET hero_image = ?, admission_levels = ?, fee_structure = ?, is_active = 1, updated_at = NOW() WHERE id = ?",
-                    [$heroImage, $admissionLevelsJson, $feeStructureJson, $existing['id']]
+                    "UPDATE admission_content SET hero_image = ?, admission_levels = ?, fee_structure = ?, page_copy = ?, is_active = 1, updated_at = NOW() WHERE id = ?",
+                    [$heroImage, $admissionLevelsJson, $feeStructureJson, $pageCopyJson, $existing['id']]
                 );
                 $db->update("UPDATE admission_content SET is_active = 0 WHERE id <> ?", [$existing['id']]);
                 $savedId = $existing['id'];
             } else {
                 $savedId = $db->insert(
-                    "INSERT INTO admission_content (hero_image, admission_levels, fee_structure, is_active, created_at) VALUES (?, ?, ?, 1, NOW())",
-                    [$heroImage, $admissionLevelsJson, $feeStructureJson]
+                    "INSERT INTO admission_content (hero_image, admission_levels, fee_structure, page_copy, is_active, created_at) VALUES (?, ?, ?, ?, 1, NOW())",
+                    [$heroImage, $admissionLevelsJson, $feeStructureJson, $pageCopyJson]
                 );
             }
             $db->commit();

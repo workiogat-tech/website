@@ -59,7 +59,7 @@ let programIndex = 0;
 
 async function loadCurriculum() {
     try {
-        const response = await fetch('api/content/curriculum.php');
+        const response = await fetch('api/content/curriculum.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
         if (response.ok) {
             const data = await response.json();
             if (data.success && data.data) {

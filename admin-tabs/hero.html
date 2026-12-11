@@ -569,7 +569,7 @@ async function loadHeroData() {
     try {
         heroData = {};
         try {
-            const response = await fetch('/api/content/hero-content.php', { credentials: 'same-origin', cache: 'no-store' });
+            const response = await fetch('/api/content/hero-content.php?fresh=' + Date.now(), { credentials: 'same-origin', cache: 'no-store' });
             if (response.ok) {
                 const remote = await response.json();
                 if (remote && !remote.error && typeof remote === 'object' && !Array.isArray(remote)) {

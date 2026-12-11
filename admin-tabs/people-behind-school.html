@@ -185,7 +185,7 @@ let peopleList = [];
 
 async function loadPeopleData() {
     try {
-        const response = await fetch('api/content/people-behind-school.php');
+        const response = await fetch('api/content/people-behind-school.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
         if (response.ok) {
             const data = await response.json();
             aboutData = data || {};

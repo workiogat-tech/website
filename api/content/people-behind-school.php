@@ -31,7 +31,7 @@ ob_start();
 // Set JSON header IMMEDIATELY - before any includes
 if (!headers_sent()) {
     header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-cache, must-revalidate');
+    header('Cache-Control: private, no-store, no-cache, must-revalidate');
 }
 
 // Shutdown function to catch ANY errors
@@ -47,7 +47,7 @@ register_shutdown_function(function() {
         if (!headers_sent()) {
             http_response_code(500);
             header('Content-Type: application/json; charset=utf-8');
-            header('Cache-Control: no-cache, must-revalidate');
+            header('Cache-Control: private, no-store, no-cache, must-revalidate');
         }
         
         // Clean error message - remove any special characters that might break JSON

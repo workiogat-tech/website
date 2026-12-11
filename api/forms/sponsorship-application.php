@@ -45,6 +45,11 @@ try {
     );
     $coordinatorEmail = $sponsorshipContent['coordinator_email'] ?? null;
     
+    $childDisplayName = preg_replace('/\s+/', ' ', trim((string) ($input['child_display_name'] ?? '')));
+    $childDisplayName = function_exists('mb_substr') ? mb_substr($childDisplayName, 0, 80) : substr($childDisplayName, 0, 80);
+    $childId = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($input['child_id'] ?? '')), 0, 40);
+    $childSlug = substr(preg_replace('/[^a-z0-9-]/', '', strtolower((string) ($input['child_slug'] ?? ''))), 0, 80);
+
     // Prepare submission data
     $submissionData = [
         'name' => $name,
@@ -52,6 +57,9 @@ try {
         'phone' => $input['phone'] ?? null,
         'sponsorship_level' => $input['sponsorship_level'] ?? null,
         'message' => $input['message'] ?? null,
+        'child_display_name' => $childDisplayName !== '' ? $childDisplayName : null,
+        'child_id' => $childId !== '' ? $childId : null,
+        'child_slug' => $childSlug !== '' ? $childSlug : null,
         'coordinatorEmail' => $coordinatorEmail,
         'submittedAt' => date('c')
     ];

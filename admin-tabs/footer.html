@@ -177,9 +177,9 @@ let hours = [];
 async function loadFooterData() {
     try {
         const [footerResponse, linksResponse, hoursResponse] = await Promise.all([
-            fetch('api/content/footer.php'),
-            fetch('api/content/footer-links.php'),
-            fetch('api/content/footer-hours.php')
+            fetch('api/content/footer.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }),
+            fetch('api/content/footer-links.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' }),
+            fetch('api/content/footer-hours.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
         ]);
         if (footerResponse.ok) {
             const data = await footerResponse.json();

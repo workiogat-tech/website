@@ -94,6 +94,10 @@
         
         <!-- Key Milestones Section -->
         <div style="background: linear-gradient(135deg, #fef3c7, #fde68a); padding: 25px; border-radius: 12px; border: 2px solid #f59e0b; margin-bottom: 30px;">
+            <div class="form-group">
+                <label class="form-label">Milestones heading</label>
+                <input type="text" id="milestones_title" class="form-input" placeholder="Key Milestones">
+            </div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                 <h3 style="font-size: 20px; font-weight: 600; color: #333; margin: 0;">🏆 Key Milestones</h3>
                 <button type="button" onclick="addMilestone()" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
@@ -103,6 +107,22 @@
             
             <div id="milestonesContainer">
                 <div style="text-align: center; padding: 40px; color: #999;">Loading milestones...</div>
+            </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 25px; border-radius: 12px; border: 2px solid #e2e8f0; margin-bottom: 30px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #333; margin: 0 0 16px;">Video</h3>
+            <div class="form-group">
+                <label class="form-label">Video heading</label>
+                <input type="text" id="video_title" class="form-input" placeholder="Watch Our Story">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Video URL</label>
+                <input type="text" id="video_url" class="form-input" placeholder="https://">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Embed code</label>
+                <textarea id="video_embed_code" class="form-input" rows="3" placeholder="Paste an iframe if you have one"></textarea>
             </div>
         </div>
         
@@ -123,7 +143,7 @@ let backgroundData = {};
 
 async function loadBackgroundData() {
     try {
-        const response = await fetch('api/content/school-background.php');
+        const response = await fetch('api/content/school-background.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
         if (response.ok) {
             const data = await response.json();
             backgroundData = data || {};
@@ -140,6 +160,10 @@ async function loadBackgroundData() {
             document.getElementById('content_title').value = backgroundData.content_title || '';
             document.getElementById('background_content').value = backgroundData.content || '';
             document.getElementById('background_content_image').value = backgroundData.content_image || '';
+            document.getElementById('milestones_title').value = backgroundData.milestones_title || '';
+            document.getElementById('video_title').value = backgroundData.video_title || '';
+            document.getElementById('video_url').value = backgroundData.video_url || '';
+            document.getElementById('video_embed_code').value = backgroundData.video_embed_code || '';
             
             updateBackgroundHeroPreview(backgroundData.hero_image || '');
             updateHistoryImagePreview(backgroundData.history_image || '');
@@ -151,13 +175,7 @@ async function loadBackgroundData() {
                 milestones = typeof backgroundData.milestones === 'string' ? JSON.parse(backgroundData.milestones) : backgroundData.milestones;
                 if (!Array.isArray(milestones)) milestones = [];
             }
-            if (milestones.length === 0) {
-                milestones = [
-                    { title: 'Established', description: 'Founded with a vision to provide quality education', icon_color: '#ef4444' },
-                    { title: 'Growth', description: 'Currently serving over 2,500 students', icon_color: '#3b82f6' },
-                    { title: 'Excellence', description: 'Recognized for academic and moral excellence', icon_color: '#f59e0b' }
-                ];
-            }
+            if (!Array.isArray(milestones)) milestones = [];
             milestoneIndex = milestones.length;
             displayMilestones(milestones);
         }
@@ -348,6 +366,10 @@ function handleBackgroundFormSubmit(event, form) {
         content_title: form.querySelector('input[name="content_title"]')?.value || '',
         content: form.querySelector('textarea[name="content"]')?.value || '',
         content_image: form.querySelector('input[name="content_image"]')?.value || '',
+        milestones_title: document.getElementById('milestones_title').value,
+        video_title: document.getElementById('video_title').value,
+        video_url: document.getElementById('video_url').value,
+        video_embed_code: document.getElementById('video_embed_code').value,
         milestones: milestones
     };
     

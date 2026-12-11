@@ -48,6 +48,11 @@ function givebackEnsureColumns($db): void {
         'contact_email VARCHAR(100)',
         'payment_details TEXT',
         'needs TEXT',
+        'contact_card_title TEXT',
+        'payment_card_title TEXT',
+        'touch_title TEXT',
+        'touch_text TEXT',
+        'touch_button TEXT',
         'is_active SMALLINT DEFAULT 1',
         'updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP',
     ] as $column) {
@@ -118,6 +123,11 @@ if ($method === 'GET') {
         $heroImage = trim((string)($input['hero_image'] ?? ''));
         $contactPhone = trim((string)($input['contact_phone'] ?? ''));
         $contactEmail = trim((string)($input['contact_email'] ?? ''));
+        $contactCardTitle = trim((string)($input['contact_card_title'] ?? ''));
+        $paymentCardTitle = trim((string)($input['payment_card_title'] ?? ''));
+        $touchTitle = trim((string)($input['touch_title'] ?? ''));
+        $touchText = trim((string)($input['touch_text'] ?? ''));
+        $touchButton = trim((string)($input['touch_button'] ?? ''));
         
         $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE;
 
@@ -159,18 +169,23 @@ if ($method === 'GET') {
             $contactEmail !== '' ? $contactEmail : null,
             $paymentDetails,
             $needs,
+            $contactCardTitle !== '' ? $contactCardTitle : null,
+            $paymentCardTitle !== '' ? $paymentCardTitle : null,
+            $touchTitle !== '' ? $touchTitle : null,
+            $touchText !== '' ? $touchText : null,
+            $touchButton !== '' ? $touchButton : null,
         ];
 
         if (!empty($existing['id'])) {
             $values[] = $existing['id'];
             $db->update(
-                "UPDATE giveback_content SET title = ?, subtitle = ?, description = ?, hero_image = ?, contact_phone = ?, contact_email = ?, payment_details = ?, needs = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                "UPDATE giveback_content SET title = ?, subtitle = ?, description = ?, hero_image = ?, contact_phone = ?, contact_email = ?, payment_details = ?, needs = ?, contact_card_title = ?, payment_card_title = ?, touch_title = ?, touch_text = ?, touch_button = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
                 $values
             );
             $savedId = $existing['id'];
         } else {
             $savedId = $db->insert(
-                "INSERT INTO giveback_content (title, subtitle, description, hero_image, contact_phone, contact_email, payment_details, needs, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)",
+                "INSERT INTO giveback_content (title, subtitle, description, hero_image, contact_phone, contact_email, payment_details, needs, contact_card_title, payment_card_title, touch_title, touch_text, touch_button, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, CURRENT_TIMESTAMP)",
                 $values
             );
         }

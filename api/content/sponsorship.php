@@ -16,6 +16,7 @@ ob_clean();
 
 // Set JSON header
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store, no-cache, must-revalidate');
 
 $db = getDB();
 $method = $_SERVER['REQUEST_METHOD'];
@@ -50,7 +51,10 @@ try {
             'how_it_works_subtitle' => 'TEXT',
             'success_stories' => 'JSON',
             'coordinator_email' => 'VARCHAR(100)',
-            'coordinator_phone' => 'VARCHAR(50)'
+            'coordinator_phone' => 'VARCHAR(50)',
+            'sms_profiles_url' => 'VARCHAR(1000)',
+            'sms_profile_count' => 'INT DEFAULT 6',
+            'sms_shuffle_mode' => "VARCHAR(20) DEFAULT 'daily'"
         ];
         
         foreach ($requiredColumns as $column => $type) {
@@ -101,6 +105,26 @@ if ($method === 'GET') {
         
         if (empty($input)) {
             throw new Exception('No data provided');
+        }
+
+        require_once __DIR__ . '/../../includes/sms-profiles.php';
+        $smsKeys = ['sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode'];
+        $hasSmsInput = false;
+        foreach ($smsKeys as $smsKey) {
+            if (array_key_exists($smsKey, $input)) {
+                $hasSmsInput = true;
+                break;
+            }
+        }
+        if ($hasSmsInput) {
+            try {
+                $smsSettings = sms_normalize_admin_input($input);
+            } catch (InvalidArgumentException $invalid) {
+                throw new Exception($invalid->getMessage());
+            }
+            foreach ($smsSettings as $smsKey => $smsValue) {
+                $input[$smsKey] = $smsValue;
+            }
         }
         
         // Process additional_slides array
@@ -168,7 +192,8 @@ if ($method === 'GET') {
             'impact_level_title', 'impact_level_subtitle',
             'how_it_works_title', 'how_it_works_subtitle',
             'success_stories',
-            'coordinator_email', 'coordinator_phone'
+            'coordinator_email', 'coordinator_phone',
+            'sms_profiles_url', 'sms_profile_count', 'sms_shuffle_mode'
         ];
         
         // Filter and validate input

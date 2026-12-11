@@ -3,6 +3,7 @@
  * Footer Hours API
  */
 header('Content-Type: application/json');
+header('Cache-Control: private, no-store, no-cache, must-revalidate');
 ob_start();
 
 require_once __DIR__ . '/../../config/config.php';

@@ -2,7 +2,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
         <div>
             <h2 style="font-size: 24px; font-weight: bold; color: #111827; margin: 0 0 8px 0;">❤️ Sponsorship Management</h2>
-            <p style="color: #6b7280; margin: 0;">Manage all sponsorship page content including CTA section, steps, and buttons.</p>
+            <p style="color: #6b7280; margin: 0;">Manage sponsorship page content. Live child profiles come from the Sponsorship Management System feed below.</p>
         </div>
         <button onclick="window.open('sponsorship.html', '_blank')" style="padding: 8px 16px; background: #4b5563; color: white; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px;">
             <span>🔗</span> Preview
@@ -10,6 +10,35 @@
     </div>
     
     <form method="POST" action="api/content/sponsorship.php" id="sponsorshipForm" onsubmit="return handleSponsorshipFormSubmit(event, this);">
+        <!-- Live SMS profiles -->
+        <div style="background: #eff6ff; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #bfdbfe;">
+            <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 8px 0;">Available children</h3>
+            <p style="font-size: 14px; color: #6b7280; margin: 0 0 20px 0;">The sponsorship page loads children who are available for sponsors from your Sponsorship Management System. Paste the feed URL, choose how many profiles to show, and how to order them. Do not add names or photos here.</p>
+
+            <div class="form-group">
+                <label class="form-label" for="sms_profiles_url">SMS profiles URL *</label>
+                <input type="url" name="sms_profiles_url" id="sms_profiles_url" class="form-input" placeholder="https://spo.sukrop.org/api/public/available-children" inputmode="url" autocomplete="off">
+                <small style="color: #6b7280; display: block; margin-top: 5px;">Required for live profiles. Use the https link that returns the available-children JSON. Leave it blank to hide the live section.</small>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label" for="sms_profile_count">Number of profiles to show *</label>
+                    <input type="number" name="sms_profile_count" id="sms_profile_count" class="form-input" min="1" max="24" step="1" value="6" required>
+                    <small style="color: #6b7280; display: block; margin-top: 5px;">1–24. If the feed has fewer children, the page shows all of them.</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="sms_shuffle_mode">Shuffle mode *</label>
+                    <select name="sms_shuffle_mode" id="sms_shuffle_mode" class="form-input" required>
+                        <option value="none">Keep feed order</option>
+                        <option value="daily" selected>Shuffle once per day</option>
+                        <option value="session">Shuffle each visit</option>
+                    </select>
+                    <small style="color: #6b7280; display: block; margin-top: 5px;">Keep feed order uses the SMS order. Shuffle once per day is the same for every visitor until the next day. Shuffle each visit changes the order for that browser session.</small>
+                </div>
+            </div>
+        </div>
+
         <!-- Basic Content Section -->
         <div style="background: #f9fafb; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #e5e7eb;">
             <h3 style="font-size: 18px; font-weight: 600; color: #111827; margin: 0 0 20px 0;">📄 Basic Content</h3>
@@ -338,7 +367,7 @@ function updateSponsorshipCtaPreview() {
 
 async function loadSponsorshipData() {
     try {
-        const response = await fetch('api/content/sponsorship.php');
+        const response = await fetch('api/content/sponsorship.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
         if (response.ok) {
             const data = await response.json();
             sponsorshipData = data || {};
@@ -373,6 +402,12 @@ async function loadSponsorshipData() {
             document.getElementById('coordinator_name').value = sponsorshipData.coordinator_name || '';
             document.getElementById('coordinator_email').value = sponsorshipData.coordinator_email || '';
             document.getElementById('coordinator_phone').value = sponsorshipData.coordinator_phone || '';
+
+            document.getElementById('sms_profiles_url').value = sponsorshipData.sms_profiles_url || '';
+            const profileCount = parseInt(sponsorshipData.sms_profile_count, 10);
+            document.getElementById('sms_profile_count').value = (profileCount >= 1 && profileCount <= 24) ? profileCount : 6;
+            const shuffleMode = sponsorshipData.sms_shuffle_mode;
+            document.getElementById('sms_shuffle_mode').value = (shuffleMode === 'none' || shuffleMode === 'daily' || shuffleMode === 'session') ? shuffleMode : 'daily';
             
             // Load levels
             if (sponsorshipData.sponsorship_levels) {
@@ -836,6 +871,22 @@ function reindexStories() {
 
 function handleSponsorshipFormSubmit(event, form) {
     event.preventDefault();
+
+    const smsUrl = (form.querySelector('#sms_profiles_url')?.value || '').trim();
+    const smsCount = parseInt(form.querySelector('#sms_profile_count')?.value, 10);
+    const smsShuffle = form.querySelector('#sms_shuffle_mode')?.value || 'daily';
+    if (smsUrl && !/^https:\/\/[^\s]+$/i.test(smsUrl)) {
+        showToast('SMS profiles URL must be a public https link.', 'error');
+        return false;
+    }
+    if (!Number.isFinite(smsCount) || smsCount < 1 || smsCount > 24) {
+        showToast('Number of profiles must be between 1 and 24.', 'error');
+        return false;
+    }
+    if (smsShuffle !== 'none' && smsShuffle !== 'daily' && smsShuffle !== 'session') {
+        showToast('Choose a shuffle mode.', 'error');
+        return false;
+    }
     
     // Collect levels
     const levels = [];
@@ -930,6 +981,9 @@ function handleSponsorshipFormSubmit(event, form) {
         coordinator_name: form.querySelector('input[name="coordinator_name"]').value || '',
         coordinator_email: form.querySelector('input[name="coordinator_email"]').value || '',
         coordinator_phone: form.querySelector('input[name="coordinator_phone"]').value || '',
+        sms_profiles_url: smsUrl,
+        sms_profile_count: smsCount,
+        sms_shuffle_mode: smsShuffle,
         sponsorship_levels: levels,
         sponsorship_steps: steps,
         success_stories: stories,

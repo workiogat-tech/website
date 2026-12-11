@@ -26,12 +26,23 @@
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background: white; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
                 <div>
                     <label style="font-size: 18px; font-weight: 600; color: #111827; display: block; margin-bottom: 5px;">Fireworks</label>
-                    <p style="font-size: 14px; color: #6b7280; margin: 0;">Rockets rise from the bottom of the page and burst in the sky. Turn this on, save, then refresh the site.</p>
+                    <p style="font-size: 14px; color: #6b7280; margin: 0;">Rockets rise and burst. The controls under this switch change only the fireworks. Snow keeps its own speed, size, and colors.</p>
                 </div>
                 <label class="toggle-switch">
                     <input type="checkbox" id="enableFireworks" onchange="updatePreview();">
                     <span class="toggle-slider"></span>
                 </label>
+            </div>
+
+            <div style="background: linear-gradient(135deg, #fff1f2, #ffe4e6); padding: 22px; border-radius: 12px; border: 2px solid #e11d48; margin-bottom: 20px;">
+                <h3 style="font-size: 18px; font-weight: 650; color: #111827; margin: 0 0 6px;">Firework controls</h3>
+                <p style="font-size: 13px; color: #6b7280; margin: 0 0 16px;">Speed, size, thickness, burst, how long they last, how see-through they are, and how often they launch.</p>
+                <div id="fireworkSliders"></div>
+                <div style="margin-top: 8px;">
+                    <div style="font-size: 15px; font-weight: 650; color: #111827; margin-bottom: 6px;">Firework colors</div>
+                    <p style="font-size: 13px; color: #6b7280; margin: 0 0 12px;">These colors paint the rockets and the burst. If you leave this empty, fireworks use the snow colors.</p>
+                    <div id="fireworkColorGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px;"></div>
+                </div>
             </div>
 
             <div style="background: white; padding: 20px; border-radius: 10px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
@@ -174,6 +185,16 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         { name: 'Violet', value: '#7C4DFF' }
     ];
     var selectedColors = [];
+    var fireworkColors = [];
+    var fireworkRanges = [
+        { id: 'fwSpeed', label: 'Speed', hint: 'How fast the rocket climbs.', min: 0.4, max: 3, step: 0.1, value: 1, suffix: 'x', color: '#e11d48' },
+        { id: 'fwSize', label: 'Size', hint: 'How large the rocket and the burst are.', min: 0.4, max: 3, step: 0.1, value: 1, suffix: 'x', color: '#9333ea' },
+        { id: 'fwThickness', label: 'Thickness', hint: 'How thick the rocket trail and the sparks are.', min: 0.4, max: 3, step: 0.1, value: 1, suffix: 'x', color: '#c2410c' },
+        { id: 'fwImpact', label: 'Impact', hint: 'How wide the burst opens and how many sparks fly out.', min: 0.4, max: 3, step: 0.1, value: 1, suffix: 'x', color: '#b45309' },
+        { id: 'fwDuration', label: 'Duration', hint: 'How long the burst stays in the sky.', min: 0.4, max: 4, step: 0.1, value: 1.2, suffix: 's', color: '#0f766e' },
+        { id: 'fwOpacity', label: 'Opacity', hint: 'How solid the fireworks look. 0% is invisible.', min: 0, max: 100, step: 1, value: 100, suffix: '%', color: '#0369a1' },
+        { id: 'fwInterval', label: 'Interval', hint: 'Seconds between one firework and the next.', min: 0.4, max: 8, step: 0.1, value: 2.2, suffix: 's', color: '#7c3aed' }
+    ];
 
     function parseColors(value) {
         if (!value) return [];
@@ -227,21 +248,85 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         });
     }
 
+    function renderFireworkSliders() {
+        var box = document.getElementById('fireworkSliders');
+        if (!box) return;
+        box.innerHTML = fireworkRanges.map(function (range) {
+            var shown = range.suffix === '%' ? String(range.value) + '%' : Number(range.value).toFixed(1) + range.suffix;
+            return '<div style="background:white;padding:14px 16px;border-radius:10px;margin-bottom:12px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                '<label style="font-weight:650;color:#111827;">' + range.label + '</label>' +
+                '<span id="' + range.id + 'Value" style="background:' + range.color + ';color:#fff;padding:3px 10px;border-radius:20px;font-size:13px;font-weight:650;">' + shown + '</span></div>' +
+                '<p style="font-size:13px;color:#6b7280;margin:0 0 10px;">' + range.hint + '</p>' +
+                '<input type="range" id="' + range.id + '" min="' + range.min + '" max="' + range.max + '" step="' + range.step + '" value="' + range.value + '" style="width:100%;accent-color:' + range.color + ';" oninput="showFireworkRange(\'' + range.id + '\')">' +
+                '</div>';
+        }).join('');
+    }
+
+    window.showFireworkRange = function (id) {
+        var input = document.getElementById(id);
+        var label = document.getElementById(id + 'Value');
+        var range = fireworkRanges.filter(function (item) { return item.id === id; })[0];
+        if (!input || !label || !range) return;
+        var value = parseFloat(input.value);
+        label.textContent = range.suffix === '%' ? Math.round(value) + '%' : value.toFixed(1) + range.suffix;
+    };
+
+    function readFireworkRange(id) {
+        var input = document.getElementById(id);
+        var range = fireworkRanges.filter(function (item) { return item.id === id; })[0];
+        var value = input ? parseFloat(input.value) : (range ? range.value : 1);
+        if (isNaN(value)) value = range ? range.value : 1;
+        return value;
+    }
+
+    function setFireworkRange(id, value) {
+        var input = document.getElementById(id);
+        var range = fireworkRanges.filter(function (item) { return item.id === id; })[0];
+        if (!input || !range) return;
+        var next = parseFloat(value);
+        if (isNaN(next)) next = range.value;
+        next = Math.min(range.max, Math.max(range.min, next));
+        input.value = next;
+        showFireworkRange(id);
+    }
+
     function unpackColors(value) {
         var raw = value;
         var fireworks = false;
         if (typeof raw === 'string' && raw.trim()) {
             try { raw = JSON.parse(raw); } catch (e) { raw = []; }
         }
+        var firework = {};
         if (raw && !Array.isArray(raw) && typeof raw === 'object') {
             fireworks = raw.fireworks == 1 || raw.fireworks === true || raw.fireworks === '1';
+            firework = raw.firework && typeof raw.firework === 'object' ? raw.firework : {};
             raw = raw.palette || raw.colors || [];
         }
         return {
             colors: Array.isArray(raw) ? raw.filter(Boolean) : [],
-            fireworks: fireworks
+            fireworks: fireworks,
+            firework: firework
         };
     }
+
+    function renderFireworkColors() {
+        var grid = document.getElementById('fireworkColorGrid');
+        if (!grid) return;
+        grid.innerHTML = availableColors.map(function (color) {
+            var on = fireworkColors.indexOf(color.value) !== -1;
+            return '<button type="button" onclick="toggleFireworkColor(\'' + color.value + '\')" style="border:2px solid ' + (on ? color.value : '#e5e7eb') + ';background:#fff;border-radius:10px;padding:8px;cursor:pointer;">' +
+                '<span style="display:block;width:36px;height:36px;border-radius:50%;margin:0 auto 6px;background:' + color.value + ';"></span>' +
+                '<span style="display:block;font-size:11px;font-weight:650;color:#111827;">' + color.name + (on ? ' ✓' : '') + '</span></button>';
+        }).join('');
+    }
+
+    window.toggleFireworkColor = function (colorValue) {
+        var index = fireworkColors.indexOf(colorValue);
+        if (index > -1) fireworkColors.splice(index, 1);
+        else fireworkColors.push(colorValue);
+        renderFireworkColors();
+    };
 
     window.updatePreview = function() {
         var enabled = document.getElementById('enableAnimations').checked;
@@ -249,7 +334,9 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         var statusDiv = document.getElementById('previewStatus');
         if (!statusDiv) return;
         if (enabled) {
-            var extra = fireworks ? ' Snow and fireworks are on.' : ' Snow is on.';
+            var extra = fireworks
+                ? ' Fireworks are on. Speed ' + readFireworkRange('fwSpeed').toFixed(1) + 'x, size ' + readFireworkRange('fwSize').toFixed(1) + 'x, thickness ' + readFireworkRange('fwThickness').toFixed(1) + 'x, impact ' + readFireworkRange('fwImpact').toFixed(1) + 'x, duration ' + readFireworkRange('fwDuration').toFixed(1) + 's, opacity ' + Math.round(readFireworkRange('fwOpacity')) + '%, every ' + readFireworkRange('fwInterval').toFixed(1) + 's.'
+                : ' Snow is on. Turn Fireworks on to use the firework controls.';
             statusDiv.style.borderLeftColor = '#22c55e';
             statusDiv.querySelector('p').innerHTML = '<span style="color: #22c55e;">●</span> Animations are currently <strong>active</strong> across all pages.' + extra;
         } else {
@@ -302,11 +389,24 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         selectedColors = packed.colors;
         if (festive.fireworks == 1 || festive.fireworks === true || festive.fireworks === '1') packed.fireworks = true;
         document.getElementById('enableFireworks').checked = packed.fireworks;
+        var fw = packed.firework || {};
+        var savedOpacity = num(fw.opacity, opacity / 100);
+        if (savedOpacity > 1) savedOpacity = savedOpacity / 100;
+        var gap = (2.2 / Math.min(2, Math.max(0.5, speed))) * (1.2 - Math.min(1, Math.max(0.05, intensity / 100)) * 0.7);
+        setFireworkRange('fwSpeed', num(fw.speed, speed));
+        setFireworkRange('fwSize', num(fw.size, size));
+        setFireworkRange('fwThickness', num(fw.thickness, 1));
+        setFireworkRange('fwImpact', num(fw.impact, 1));
+        setFireworkRange('fwDuration', num(fw.duration, 1.2));
+        setFireworkRange('fwOpacity', Math.round(savedOpacity * 100));
+        setFireworkRange('fwInterval', num(fw.interval, Math.round(gap * 10) / 10));
+        fireworkColors = Array.isArray(fw.colors) ? fw.colors.filter(Boolean) : [];
         renderColorOptions();
+        renderFireworkColors();
         updatePreview();
     }
 
-    fetch('api/content/festive-animations.php', { cache: 'no-store', credentials: 'same-origin' })
+    fetch('/api/content/festive-animations.php?fresh=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
         .then(function(response) { return response.ok ? response.json() : null; })
         .then(function(data) {
             var festive = data && (data.festive || data);
@@ -314,13 +414,17 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
                 applySettings(festive);
             } else {
                 selectedColors = ['#FFFFFF', '#87CEEB'];
+                fireworkColors = [];
                 renderColorOptions();
+                renderFireworkColors();
                 updatePreview();
             }
         })
         .catch(function() {
             selectedColors = ['#FFFFFF', '#87CEEB'];
+            fireworkColors = [];
             renderColorOptions();
+            renderFireworkColors();
             updatePreview();
         });
 
@@ -334,7 +438,17 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
             intensity: document.getElementById('intensityInput').value,
             colors: {
                 palette: selectedColors,
-                fireworks: document.getElementById('enableFireworks').checked ? 1 : 0
+                fireworks: document.getElementById('enableFireworks').checked ? 1 : 0,
+                firework: {
+                    speed: readFireworkRange('fwSpeed'),
+                    size: readFireworkRange('fwSize'),
+                    thickness: readFireworkRange('fwThickness'),
+                    impact: readFireworkRange('fwImpact'),
+                    duration: readFireworkRange('fwDuration'),
+                    opacity: readFireworkRange('fwOpacity') / 100,
+                    interval: readFireworkRange('fwInterval'),
+                    colors: fireworkColors.slice()
+                }
             }
         };
 
@@ -367,7 +481,9 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius
         return false;
     };
 
+    renderFireworkSliders();
     renderColorOptions();
+    renderFireworkColors();
     updatePreview();
 })();
 </script>
