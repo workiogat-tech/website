@@ -33,22 +33,25 @@
                     <p id="available-children-status" class="available-children-status" hidden></p>
                 </div>
 
-                <div class="section-header text-center">
-                    <h2 class="section-title"></h2>
-                    <p class="section-subtitle"></p>
-                </div>
-                
-                <div id="success-stories-container" style="margin-top: 60px;"></div>
-
-                <div class="sponsorship-impact-section" style="margin-top: 60px;">
-                    <div class="section-header text-center">
-                        <h2 class="section-title"></h2>
-                        <p class="section-subtitle"></p>
+                <div id="transformations-slider" class="transformations-slider" hidden>
+                    <div class="available-children-header">
+                        <h2 class="available-children-title" id="transformationsTitle">Transformations That Inspire</h2>
+                        <p class="available-children-lead" id="transformationsLead">Photos from children whose lives have changed through sponsorship.</p>
                     </div>
-                    <div class="sponsorship-levels-grid" id="sponsorship-levels"></div>
+                    <div class="transform-marquee">
+                        <div class="transform-track" id="transformationsTrack"></div>
+                    </div>
                 </div>
 
-                <div class="sponsorship-how-section" style="margin-top: 60px;">
+                <div id="success-stories-section" class="success-stories-section" hidden>
+                    <div class="available-children-header">
+                        <h2 class="available-children-title" id="successStoriesTitle">Success Stories</h2>
+                        <p class="available-children-lead" id="successStoriesLead">Before and now. Each story is a child whose life changed through sponsorship.</p>
+                    </div>
+                    <div id="success-stories-list" class="story-list"></div>
+                </div>
+
+                <div class="sponsorship-how-section" id="sponsorshipHow" style="margin-top: 60px;">
                     <div class="section-header text-center">
                         <h2 class="section-title"></h2>
                         <p class="section-subtitle"></p>
@@ -150,101 +153,21 @@
                         }
                     }
 
-                    const sectionTitles = document.querySelectorAll('.section-header .section-title');
-                    const sectionSubs = document.querySelectorAll('.section-header .section-subtitle');
-                    if (s.transformations_title && sectionTitles[0]) sectionTitles[0].textContent = s.transformations_title;
-                    if (s.transformations_subtitle && sectionSubs[0]) sectionSubs[0].textContent = s.transformations_subtitle;
-                    if (s.impact_level_title && sectionTitles[1]) sectionTitles[1].textContent = s.impact_level_title;
-                    if (s.impact_level_subtitle && sectionSubs[1]) sectionSubs[1].textContent = s.impact_level_subtitle;
-                    if (s.how_it_works_title && sectionTitles[2]) sectionTitles[2].textContent = s.how_it_works_title;
-                    if (s.how_it_works_subtitle && sectionSubs[2]) sectionSubs[2].textContent = s.how_it_works_subtitle;
+                    const transformTitle = document.getElementById('transformationsTitle');
+                    const transformLead = document.getElementById('transformationsLead');
+                    if (s.transformations_title && transformTitle) transformTitle.textContent = s.transformations_title;
+                    if (s.transformations_subtitle && transformLead) transformLead.textContent = s.transformations_subtitle;
+
+                    const howTitle = document.querySelector('#sponsorshipHow .section-title');
+                    const howSub = document.querySelector('#sponsorshipHow .section-subtitle');
+                    if (s.how_it_works_title && howTitle) howTitle.textContent = s.how_it_works_title;
+                    if (s.how_it_works_subtitle && howSub) howSub.textContent = s.how_it_works_subtitle;
 
                     applySponsorshipCta(s);
                 }
                 
-                // Render success stories
-                if (data.successStories && data.successStories.length > 0) {
-                    const container = document.getElementById('success-stories-container');
-                    let storiesHtml = `
-                        <div class="success-stories-section" style="margin-top: 60px;">
-                            <div class="success-stories-grid" style="display: grid; grid-template-columns: 1fr; gap: 30px;">
-                    `;
-                    data.successStories.forEach(story => {
-                        const beforeImage = story.before?.image || '';
-                        const afterImage = story.after?.image || '';
-                        storiesHtml += `
-                            <div class="success-story-card" style="background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0;">
-                                    <div style="background: linear-gradient(135deg, #fee2e2, #fecaca); padding: 30px; text-align: center; position: relative;">
-                                        <div style="position: absolute; top: 15px; right: 15px; font-size: 32px;">😢</div>
-                                        <div style="background: rgba(220, 38, 38, 0.2); color: #991b1b; padding: 8px 16px; border-radius: 20px; display: inline-block; margin-bottom: 20px; font-weight: 600; font-size: 14px;">Before</div>
-                                        ${beforeImage ? `
-                                            <img src="${escapeHtml(beforeImage)}" alt="${escapeHtml(story.name || '')} before" style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 4px solid rgba(220, 38, 38, 0.3); margin: 0 auto 20px; display: block;">
-                                        ` : `
-                                            <div style="width: 120px; height: 120px; background: rgba(220, 38, 38, 0.2); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 48px;">📷</div>
-                                        `}
-                                        <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin: 0 0 10px 0;">
-                                            ${escapeHtml(story.name || '')}${story.age ? `, <span style="color: #6b7280; font-weight: 400;">${escapeHtml(story.age)}</span>` : ''}
-                                        </h3>
-                                        <p style="font-size: 14px; color: #4b5563; line-height: 1.6; margin: 0;">${escapeHtml(story.before?.description || '')}</p>
-                                    </div>
-                                    <div style="background: linear-gradient(135deg, #d1fae5, #a7f3d0); padding: 30px; text-align: center; position: relative;">
-                                        <div style="position: absolute; top: 15px; right: 15px; font-size: 32px;">😊</div>
-                                        <div style="background: rgba(16, 185, 129, 0.2); color: #065f46; padding: 8px 16px; border-radius: 20px; display: inline-block; margin-bottom: 20px; font-weight: 600; font-size: 14px;">After</div>
-                                        ${afterImage ? `
-                                            <img src="${escapeHtml(afterImage)}" alt="${escapeHtml(story.name || '')} after" style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 4px solid rgba(16, 185, 129, 0.3); margin: 0 auto 20px; display: block;">
-                                        ` : `
-                                            <div style="width: 120px; height: 120px; background: rgba(16, 185, 129, 0.2); border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 48px;">✨</div>
-                                        `}
-                                        <h3 style="font-size: 18px; font-weight: 700; color: #1f2937; margin: 0 0 10px 0;">
-                                            ${escapeHtml(story.name || '')}${story.age ? `, <span style="color: #6b7280; font-weight: 400;">${escapeHtml(story.age)}</span>` : ''}
-                                        </h3>
-                                        <p style="font-size: 14px; color: #065f46; line-height: 1.6; margin: 0; font-weight: 500;">${escapeHtml(story.after?.description || '')}</p>
-                                    </div>
-                                </div>
-                                ${story.story ? `
-                                    <div style="padding: 25px; background: #f9fafb; border-top: 2px solid #e5e7eb;">
-                                        <p style="font-size: 15px; color: #374151; line-height: 1.7; margin: 0; font-style: italic;">
-                                            "${escapeHtml(story.story)}"
-                                        </p>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        `;
-                    });
-                    storiesHtml += `
-                            </div>
-                        </div>
-                    `;
-                    document.getElementById('success-stories-container').innerHTML = storiesHtml;
-                }
-                
-                // Render sponsorship levels
-                if (data.sponsorshipLevels && data.sponsorshipLevels.length > 0) {
-                    const levelsContainer = document.getElementById('sponsorship-levels');
-                    let levelsHtml = '';
-                    data.sponsorshipLevels.forEach(level => {
-                        levelsHtml += `
-                            <div class="sponsorship-level-card">
-                                <div class="level-icon">
-                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-                                    </svg>
-                                </div>
-                                <h3 class="level-name">${escapeHtml(level.name || '')}</h3>
-                                <div class="level-amount">${escapeHtml(level.amount || '')}</div>
-                                <p class="level-description">${escapeHtml(level.description || '')}</p>
-                                ${level.benefits && level.benefits.length > 0 ? `
-                                    <ul class="level-benefits">
-                                        ${level.benefits.map(benefit => `<li>${escapeHtml(benefit)}</li>`).join('')}
-                                    </ul>
-                                ` : ''}
-                                <button class="level-button" onclick="openSponsorshipModal('${escapeHtml(level.name || '')}')">Sponsor Now</button>
-                            </div>
-                        `;
-                    });
-                    levelsContainer.innerHTML = levelsHtml;
-                }
+                renderSuccessStories(data.successStories || []);
+                renderTransformationSlider(data.sponsorship || {}, data.successStories || []);
                 
                 // Render steps
                 if (data.steps && data.steps.length > 0) {
@@ -386,6 +309,132 @@
             return 'Waiting since ' + date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
         }
 
+        function childProfileHref(child) {
+            const params = new URLSearchParams();
+            if (child.slug) params.set('slug', child.slug);
+            if (child.id) params.set('id', child.id);
+            return 'sponsor-child.html?' + params.toString();
+        }
+
+        function storyImage(url) {
+            const value = String(url || '').trim();
+            if (!value || /[\s"'<>]/.test(value) || /^(javascript|data):/i.test(value)) return '';
+            return value;
+        }
+
+        function storyPhoto(url, name, label) {
+            const src = storyImage(url);
+            if (!src) {
+                return `<div class="story-photo-fallback" aria-hidden="true">${escapeHtml(label.charAt(0))}</div>`;
+            }
+            return `<img src="${escapeAttr(src)}" alt="${escapeAttr((name || 'Child') + ' ' + label.toLowerCase())}" decoding="async">`;
+        }
+
+        function slideList(value) {
+            if (Array.isArray(value)) return value;
+            if (typeof value === 'string' && value.trim()) {
+                try {
+                    const parsed = JSON.parse(value);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (error) {
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        function transformationPhotos(sponsorship, stories) {
+            const urls = [];
+            const push = function (url) {
+                const src = storyImage(url);
+                if (src && urls.indexOf(src) === -1) urls.push(src);
+            };
+            slideList(sponsorship && sponsorship.additional_slides).forEach(function (slide) {
+                if (typeof slide === 'string') push(slide);
+                else if (slide && typeof slide === 'object') push(slide.url || slide.image || slide.src || slide.file_path || slide.file_url);
+            });
+            (stories || []).forEach(function (story) {
+                push(story.before && story.before.image);
+                push(story.after && story.after.image);
+            });
+            return urls;
+        }
+
+        function renderTransformationSlider(sponsorship, stories) {
+            const section = document.getElementById('transformations-slider');
+            const track = document.getElementById('transformationsTrack');
+            if (!section || !track) return;
+            const photos = transformationPhotos(sponsorship, stories);
+            if (!photos.length) {
+                section.hidden = true;
+                track.innerHTML = '';
+                return;
+            }
+            section.hidden = false;
+            const loop = photos.concat(photos, photos);
+            track.innerHTML = loop.map(function (src) {
+                return '<div class="transform-slide"><img src="' + escapeAttr(src) + '" alt="" decoding="async"></div>';
+            }).join('');
+            const seconds = Math.max(16, photos.length * 4);
+            track.style.animationDuration = seconds + 's';
+            track.querySelectorAll('img').forEach(function (img) {
+                img.addEventListener('error', function () {
+                    const slide = img.closest('.transform-slide');
+                    if (slide) slide.remove();
+                    if (!track.querySelector('.transform-slide')) section.hidden = true;
+                });
+            });
+        }
+
+        function renderSuccessStories(stories) {
+            const section = document.getElementById('success-stories-section');
+            const list = document.getElementById('success-stories-list');
+            if (!section || !list) return;
+            const items = (stories || []).filter(function (story) {
+                return story && (story.name || story.story || (story.before && story.before.image) || (story.after && story.after.image));
+            });
+            if (!items.length) {
+                section.hidden = true;
+                list.innerHTML = '';
+                return;
+            }
+            section.hidden = false;
+            list.innerHTML = items.map(function (story, index) {
+                const name = story.name || 'A student';
+                const beforeNote = story.before && story.before.description ? story.before.description : '';
+                const nowNote = story.after && story.after.description ? story.after.description : '';
+                return `
+                    <article class="story-row${index % 2 ? ' story-row-flip' : ''}">
+                        <div class="story-copy">
+                            <p class="story-kicker">Success story</p>
+                            <h3>${escapeHtml(name)}${story.age ? `<span>Age ${escapeHtml(story.age)}</span>` : ''}</h3>
+                            ${story.story ? `<p>${escapeHtml(story.story)}</p>` : ''}
+                            ${beforeNote ? `<p class="story-note"><strong>Before.</strong> ${escapeHtml(beforeNote)}</p>` : ''}
+                            ${nowNote ? `<p class="story-note"><strong>Now.</strong> ${escapeHtml(nowNote)}</p>` : ''}
+                        </div>
+                        <div class="story-photos">
+                            <figure>
+                                ${storyPhoto(story.before && story.before.image, name, 'Before')}
+                                <figcaption>Before</figcaption>
+                            </figure>
+                            <figure>
+                                ${storyPhoto(story.after && story.after.image, name, 'Now')}
+                                <figcaption>Now</figcaption>
+                            </figure>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+            list.querySelectorAll('img').forEach(function (img) {
+                img.addEventListener('error', function () {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'story-photo-fallback';
+                    fallback.textContent = 'Photo';
+                    img.replaceWith(fallback);
+                });
+            });
+        }
+
         function labelAmount(usd, aud) {
             const parts = [];
             if (typeof usd === 'number' && Number.isFinite(usd)) parts.push('USD ' + usd.toLocaleString('en-US'));
@@ -419,7 +468,7 @@
                             ${meta ? `<p class="available-child-meta">${meta}</p>` : ''}
                             ${waiting ? `<p class="available-child-waiting">${escapeHtml(waiting)}</p>` : ''}
                             ${amount ? `<p class="available-child-amount">${escapeHtml(amount)}</p>` : ''}
-                            <button type="button" class="available-child-button" data-sponsor-child="${escapeAttr(child.id)}">Sponsor ${escapeHtml(child.displayName || '')}</button>
+                            <a class="available-child-button" href="${escapeAttr(childProfileHref(child))}">Sponsor ${escapeHtml(child.displayName || '')}</a>
                         </div>
                     </article>
                 `;
@@ -530,12 +579,6 @@
             }
         }
 
-        document.getElementById('available-children-grid')?.addEventListener('click', function (event) {
-            const button = event.target.closest('[data-sponsor-child]');
-            if (!button) return;
-            openChildSponsorship(button.getAttribute('data-sponsor-child'));
-        });
-        
         function closeApplicationModal() {
             const modal = document.getElementById('sponsorshipApplicationModal');
             if (modal) {
@@ -822,6 +865,117 @@
             cursor: pointer;
         }
         .available-child-button:hover { background: #6B0000; }
+        a.available-child-button { display: inline-block; text-align: center; text-decoration: none; box-sizing: border-box; }
+        .transformations-slider { margin-top: 3.5rem; }
+        .transform-marquee {
+            overflow: hidden;
+            margin-top: 28px;
+        }
+        .transform-track {
+            display: flex;
+            width: max-content;
+            animation: transformMarquee var(--transform-duration, 28s) linear infinite;
+        }
+        .transform-marquee:hover .transform-track,
+        .transform-marquee:focus-within .transform-track { animation-play-state: paused; }
+        .transform-slide {
+            flex: 0 0 280px;
+            width: 280px;
+            height: 190px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-right: 16px;
+            box-shadow: 0 10px 24px rgba(80, 0, 32, 0.12);
+            background: #f3e8eb;
+        }
+        .transform-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+        }
+        @keyframes transformMarquee {
+            from { transform: translate3d(0, 0, 0); }
+            to { transform: translate3d(calc(-100% / 3), 0, 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .transform-track { animation: none; flex-wrap: wrap; width: auto; }
+        }
+        .success-stories-section { margin-top: 3.5rem; }
+        .story-list { display: grid; gap: 64px; margin-top: 36px; }
+        .story-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 40px;
+            align-items: center;
+        }
+        .story-row-flip .story-photos { order: -1; }
+        .story-kicker {
+            margin: 0 0 8px;
+            color: var(--primary-color, #800020);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .story-copy h3 {
+            margin: 0 0 16px;
+            font-size: 32px;
+            line-height: 1.2;
+            color: var(--text-color, #1f2937);
+        }
+        .story-copy h3 span {
+            display: block;
+            margin-top: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6b7280;
+        }
+        .story-copy p {
+            margin: 0 0 14px;
+            font-size: 18px;
+            line-height: 1.75;
+            color: var(--text-light, #4b5563);
+        }
+        .story-note { font-size: 15px !important; }
+        .story-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .story-photos figure { margin: 0; }
+        .story-photos img,
+        .story-photo-fallback {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            object-position: top center;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(80, 0, 32, 0.12);
+            display: block;
+        }
+        .story-photo-fallback {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color, #800020), #a00028);
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .story-photos figcaption {
+            margin-top: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--primary-color, #800020);
+        }
+        @media (max-width: 800px) {
+            .story-row, .story-row-flip { grid-template-columns: 1fr; }
+            .story-row-flip .story-photos { order: 0; }
+            .story-copy h3 { font-size: 26px; }
+            .story-photos img, .story-photo-fallback { height: 220px; }
+            .transform-slide { flex-basis: 220px; width: 220px; height: 150px; }
+        }
         @media (max-width: 1023px) {
             .available-children-grid { grid-template-columns: repeat(2, minmax(0, var(--available-card-width))); }
         }

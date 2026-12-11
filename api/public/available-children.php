@@ -55,6 +55,30 @@ if ($settings['sms_profiles_url'] === null) {
 
 try {
     $feed = sms_fetch_feed($settings['sms_profiles_url']);
+    $lookupId = substr(preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($_GET['id'] ?? '')), 0, 40);
+    $lookupSlug = substr(preg_replace('/[^a-z0-9-]/', '', strtolower((string) ($_GET['slug'] ?? ''))), 0, 80);
+    if ($lookupId !== '' || $lookupSlug !== '') {
+        $match = null;
+        foreach (array_slice($feed['children'], 0, SMS_FEED_ROW_CAP) as $row) {
+            $child = sms_clean_child($row);
+            if (!$child) {
+                continue;
+            }
+            $idMatch = $lookupId !== '' && $child['id'] === $lookupId;
+            $slugMatch = $lookupSlug !== '' && $child['slug'] !== '' && $child['slug'] === $lookupSlug;
+            if ($idMatch || $slugMatch) {
+                $match = $child;
+                break;
+            }
+        }
+        if ($match === null) {
+            sms_public_response(['configured' => true, 'child' => null], 404);
+            return;
+        }
+        sms_public_response(['configured' => true, 'child' => $match], 200, 120);
+        return;
+    }
+
     $children = sms_prepare_children(
         $feed['children'],
         $settings['sms_profile_count'],

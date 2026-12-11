@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/hero-boot.js?v=20261203hero"></script>
+    <title>Sponsor a child</title>
+    <link rel="stylesheet" href="css/style.css?v=20261211site">
+    <script src="js/branding-boot.js?v=20261211fire" defer></script>
+</head>
+<body>
+    <div id="header-placeholder"><header class="site-header" id="mainHeader"><div class="header-top"><div class="container"><div class="header-top-content"><div class="contact-info"></div><nav class="top-nav-desktop"><a href="index.html" class="top-nav-link">Home</a><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="top-nav-dropdown"><a href="#" class="top-nav-link">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="top-dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="top-nav-link">Contact</a></nav></div></div></div><div class="header-main"><div class="container"><div class="header-content"><div class="logo"><a href="index.html" class="logo-link"></a></div><div class="header-actions"><button type="button" class="search-button" id="searchButton" aria-label="Search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menu" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg></span></button></div></div><nav class="main-nav mobile-nav" id="mainNav"><a href="index.html" class="nav-link">Home</a><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Who We Are <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="about.html">About Us</a><a href="school-background.html">School Background</a><a href="teachers.html">Meet Our Staff</a><a href="testimonials.html">Testimonials</a><a href="gallery.html">School Gallery</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">School Life <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="events.html">Events</a><a href="clubs.html">Clubs</a><a href="facilities.html">School Facilities</a></div></div><div class="nav-dropdown"><a href="#" class="nav-link dropdown-trigger">Support Our Work <svg class="icon-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg></a><div class="dropdown-menu"><a href="sponsorship.html">Sponsorship</a><a href="give-back.html">Give Back</a><a href="people-behind-school.html">People Behind the School</a><a href="parents.html">Parent Portal</a></div></div><a href="contact.html" class="nav-link">Contact</a></nav></div></div></header></div>
+
+    <main class="child-profile-page">
+        <div class="container">
+            <p class="child-crumb"><a href="sponsorship.html">Sponsor a child</a> <span aria-hidden="true">/</span> <span id="childCrumbName">Profile</span></p>
+            <div id="childProfileStatus" class="child-profile-status" hidden></div>
+            <div id="childProfile" class="child-profile-layout" hidden>
+                <div>
+                    <p class="child-waiting" id="childWaiting"></p>
+                    <h1 id="childName"></h1>
+                    <div class="child-badges" id="childBadges"></div>
+                    <div class="child-photo" id="childPhoto"></div>
+                    <section class="child-about" id="childAbout" hidden>
+                        <h2 id="childAboutTitle"></h2>
+                        <p id="childAboutText"></p>
+                    </section>
+                </div>
+                <aside class="child-sponsor-card">
+                    <h2 id="childSponsorHeading"></h2>
+                    <p class="child-sponsor-level" id="childSponsorLevel"></p>
+                    <div class="child-price-box">
+                        <span class="child-price-dot" aria-hidden="true"></span>
+                        <div>
+                            <div class="child-price" id="childPrice"></div>
+                            <div class="child-price-note" id="childPriceNote"></div>
+                        </div>
+                    </div>
+                    <button type="button" class="child-currency-link" id="childCurrencyToggle" hidden></button>
+                    <button type="button" class="child-continue" id="childContinue">Continue</button>
+                    <p class="child-pay-note">Continue sends your request to the sponsorship coordinator. They will contact you to finish the sponsorship.</p>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <div id="sponsorshipApplicationModal" class="sponsorship-modal" style="display: none;">
+        <div class="sponsorship-modal-overlay"></div>
+        <div class="sponsorship-modal-content">
+            <div class="sponsorship-modal-header">
+                <h2 id="childModalTitle">Sponsor a child</h2>
+                <button class="sponsorship-modal-close" type="button" id="childModalClose">×</button>
+            </div>
+            <form id="sponsorshipApplicationForm" class="sponsorship-modal-body">
+                <p id="sponsorshipChildNote" class="sponsorship-child-note" hidden></p>
+                <input type="hidden" name="child_id" value="">
+                <input type="hidden" name="child_slug" value="">
+                <input type="hidden" name="child_display_name" value="">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="name" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label>Email Address *</label>
+                    <input type="email" name="email" required placeholder="your.email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" placeholder="+256 123 456 789">
+                </div>
+                <div class="form-group">
+                    <label>Sponsorship Level *</label>
+                    <select name="sponsorship_level" required>
+                        <option value="Full Scholarship">Full Scholarship</option>
+                        <option value="Partial Scholarship">Partial Scholarship</option>
+                        <option value="Book & Uniform">Book & Uniform</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Additional Message</label>
+                    <textarea name="message" rows="4" placeholder="Tell us why you're interested in sponsoring a child..."></textarea>
+                </div>
+                <div id="sponsorshipFormMessage" style="display: none; padding: 1rem; margin-bottom: 1rem; border-radius: 0.5rem;"></div>
+                <div class="sponsorship-modal-footer">
+                    <button type="button" class="btn-cancel" id="childModalCancel">Cancel</button>
+                    <button type="submit" class="btn-submit">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/static-pages.js?v=20261204fast"></script>
+    <script>
+        let selectedChild = null;
+        let showAud = false;
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function labelLevel(value) {
+            if (!value) return '';
+            return String(value).replace(/[-_]/g, ' ').replace(/\b\w/g, function (letter) {
+                return letter.toUpperCase();
+            });
+        }
+
+        function waitingLabel(value) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
+            const date = new Date(value + 'T00:00:00');
+            if (Number.isNaN(date.getTime())) return '';
+            return 'Waiting for a sponsor since ' + date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        }
+
+        function money(value) {
+            const amount = Number(value);
+            return Number.isFinite(amount) ? amount.toLocaleString('en-US') : '';
+        }
+
+        function renderPrice() {
+            if (!selectedChild) return;
+            const usd = money(selectedChild.monthlyUsd);
+            const aud = money(selectedChild.monthlyAud);
+            const usingAud = showAud && aud;
+            const amount = usingAud ? aud : usd;
+            const price = document.getElementById('childPrice');
+            const note = document.getElementById('childPriceNote');
+            const toggle = document.getElementById('childCurrencyToggle');
+            const box = document.querySelector('.child-price-box');
+            if (!amount) {
+                if (box) box.hidden = true;
+                if (toggle) toggle.hidden = true;
+                return;
+            }
+            if (box) box.hidden = false;
+            if (price) price.textContent = '$' + amount + ' / month';
+            if (note) note.textContent = usingAud ? 'In Australian dollars' : 'In US dollars';
+            if (toggle) {
+                const otherReady = usingAud ? usd : aud;
+                toggle.hidden = !otherReady;
+                toggle.textContent = usingAud ? 'Pay in US dollars instead' : 'Pay in Australian dollars instead';
+            }
+        }
+
+        function renderChild(child) {
+            selectedChild = child;
+            const name = child.displayName || 'Child';
+            document.title = 'Sponsor ' + name;
+            document.getElementById('childCrumbName').textContent = name;
+            document.getElementById('childName').textContent = name;
+            const waiting = waitingLabel(child.waitingSince);
+            const waitingEl = document.getElementById('childWaiting');
+            waitingEl.textContent = waiting;
+            waitingEl.hidden = !waiting;
+
+            const badges = document.getElementById('childBadges');
+            const bits = [];
+            if (child.age || child.age === 0) bits.push('Age ' + child.age);
+            const level = labelLevel(child.educationLevel);
+            if (level) bits.push(level);
+            badges.innerHTML = bits.map(function (bit) {
+                return '<span>' + escapeHtml(bit) + '</span>';
+            }).join('');
+
+            const photo = document.getElementById('childPhoto');
+            const safePhoto = (function () {
+                try {
+                    const parsed = new URL(child.photoUrl || '');
+                    return parsed.protocol === 'https:' ? parsed.href : '';
+                } catch (error) {
+                    return '';
+                }
+            })();
+            photo.innerHTML = safePhoto
+                ? '<img src="' + escapeHtml(safePhoto).replace(/"/g, '&quot;') + '" alt="' + escapeHtml(name) + '">'
+                : '<div class="child-photo-fallback">' + escapeHtml(name.charAt(0) || '?') + '</div>';
+            const img = photo.querySelector('img');
+            if (img) {
+                img.addEventListener('error', function () {
+                    photo.innerHTML = '<div class="child-photo-fallback">' + escapeHtml(name.charAt(0) || '?') + '</div>';
+                });
+            }
+
+            const facts = [];
+            const since = waiting.replace(/^Waiting for a sponsor since /i, '');
+            if ((child.age || child.age === 0) && level) {
+                facts.push(name + ' is ' + child.age + ' and in ' + level.toLowerCase() + ' school.');
+            } else if (child.age || child.age === 0) {
+                facts.push(name + ' is ' + child.age + '.');
+            } else if (level) {
+                facts.push(name + ' is in ' + level.toLowerCase() + ' school.');
+            }
+            if (since) facts.push(name + ' has been waiting for a sponsor since ' + since + '.');
+            if (!facts.length) facts.push(name + ' is waiting for a sponsor.');
+            const about = document.getElementById('childAbout');
+            document.getElementById('childAboutTitle').textContent = 'About ' + name;
+            document.getElementById('childAboutText').textContent = facts.join(' ');
+            about.hidden = false;
+
+            document.getElementById('childSponsorHeading').textContent = 'Become ' + name + "'s sponsor";
+            document.getElementById('childSponsorLevel').textContent = level ? level + ' school' : 'Monthly sponsorship';
+            showAud = false;
+            renderPrice();
+            document.getElementById('childProfile').hidden = false;
+        }
+
+        function openApplication() {
+            if (!selectedChild) return;
+            const modal = document.getElementById('sponsorshipApplicationModal');
+            const form = document.getElementById('sponsorshipApplicationForm');
+            const name = selectedChild.displayName || '';
+            document.getElementById('childModalTitle').textContent = 'Sponsor ' + name;
+            const note = document.getElementById('sponsorshipChildNote');
+            note.hidden = false;
+            note.textContent = 'You are asking to sponsor ' + name + '.';
+            form.querySelector('[name="child_id"]').value = selectedChild.id || '';
+            form.querySelector('[name="child_slug"]').value = selectedChild.slug || '';
+            form.querySelector('[name="child_display_name"]').value = name;
+            const message = form.querySelector('[name="message"]');
+            if (message && !message.value.trim()) {
+                const amount = document.getElementById('childPrice').textContent;
+                message.value = 'I would like to sponsor ' + name + (amount ? ' (' + amount + ').' : '.');
+            }
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeApplication() {
+            const modal = document.getElementById('sponsorshipApplicationModal');
+            modal.style.display = 'none';
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('childContinue').addEventListener('click', openApplication);
+        document.getElementById('childCurrencyToggle').addEventListener('click', function () {
+            showAud = !showAud;
+            renderPrice();
+        });
+        document.getElementById('childModalClose').addEventListener('click', closeApplication);
+        document.getElementById('childModalCancel').addEventListener('click', closeApplication);
+        document.querySelector('.sponsorship-modal-overlay').addEventListener('click', closeApplication);
+
+        document.getElementById('sponsorshipApplicationForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const data = {};
+            new FormData(this).forEach(function (value, key) { data[key] = value; });
+            const messageDiv = document.getElementById('sponsorshipFormMessage');
+            try {
+                const response = await fetch('/api/forms/sponsorship-application.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                messageDiv.style.display = 'block';
+                if (result.error) {
+                    messageDiv.style.background = '#fee';
+                    messageDiv.style.color = '#c33';
+                    messageDiv.textContent = result.error;
+                } else {
+                    messageDiv.style.background = '#efe';
+                    messageDiv.style.color = '#3c3';
+                    messageDiv.textContent = 'Application submitted successfully. We will contact you soon.';
+                    this.reset();
+                    setTimeout(closeApplication, 2500);
+                }
+            } catch (error) {
+                messageDiv.style.display = 'block';
+                messageDiv.style.background = '#fee';
+                messageDiv.style.color = '#c33';
+                messageDiv.textContent = 'The application could not be sent. Please try again.';
+            }
+        });
+
+        (async function () {
+            const params = new URLSearchParams(location.search);
+            const slug = params.get('slug') || '';
+            const id = params.get('id') || '';
+            const status = document.getElementById('childProfileStatus');
+            if (!slug && !id) {
+                status.hidden = false;
+                status.textContent = 'Choose a child from the sponsorship page.';
+                return;
+            }
+            try {
+                const query = new URLSearchParams();
+                if (slug) query.set('slug', slug);
+                if (id) query.set('id', id);
+                const response = await fetch('/api/public/available-children?' + query.toString());
+                const payload = await response.json();
+                if (!payload || !payload.child) {
+                    status.hidden = false;
+                    status.textContent = 'This child is no longer listed as waiting for a sponsor.';
+                    return;
+                }
+                renderChild(payload.child);
+            } catch (error) {
+                status.hidden = false;
+                status.textContent = 'This profile could not be loaded right now.';
+            }
+        })();
+    </script>
+    <script src="js/main.js?v=20261207line"></script>
+    <script src="js/years-ribbon.js?v=20261204fast"></script>
+    <style>
+        .child-profile-page { padding: 32px 0 72px; background: #fff; }
+        .child-crumb { margin: 0 0 22px; color: #6b7280; font-size: 14px; }
+        .child-crumb a { color: var(--primary-color, #800020); font-weight: 700; text-decoration: none; }
+        .child-profile-status { color: #6b7280; font-size: 18px; }
+        .child-profile-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.72fr);
+            gap: 36px;
+            align-items: start;
+        }
+        .child-waiting {
+            margin: 0 0 8px;
+            color: var(--primary-color, #800020);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .child-profile-page h1 {
+            margin: 0 0 16px;
+            color: var(--primary-color, #800020);
+            font-size: clamp(42px, 6vw, 68px);
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+        .child-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+        .child-badges span {
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 14px;
+            color: #374151;
+        }
+        .child-photo {
+            position: relative;
+            margin-top: 22px;
+            aspect-ratio: 16 / 10;
+            max-height: 460px;
+            overflow: hidden;
+            border-radius: 6px;
+            background: linear-gradient(135deg, var(--primary-color, #800020), #a00028);
+        }
+        .child-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+        .child-photo-fallback {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 72px; font-weight: 700;
+        }
+        .child-about { margin-top: 36px; max-width: 640px; }
+        .child-about h2 { margin: 0 0 12px; font-size: 28px; letter-spacing: -0.02em; text-transform: uppercase; color: #111827; }
+        .child-about p { margin: 0; font-size: 17px; line-height: 1.7; color: #4b5563; }
+        .child-sponsor-card {
+            border: 2px solid var(--primary-color, #800020);
+            padding: 28px 24px 22px;
+            background: #fff;
+        }
+        .child-sponsor-card h2 { margin: 0 0 18px; font-size: 28px; line-height: 1.15; text-transform: uppercase; color: #111827; }
+        .child-sponsor-level { margin: 0 0 6px; font-weight: 800; color: #111827; }
+        .child-price-box {
+            display: flex; gap: 12px; align-items: flex-start;
+            margin: 18px 0; padding: 16px; border: 2px solid var(--primary-color, #800020);
+        }
+        .child-price-dot {
+            width: 16px; height: 16px; margin-top: 4px; border-radius: 50%;
+            border: 2px solid var(--primary-color, #800020); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 8px var(--primary-color, #800020);
+        }
+        .child-price { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+        .child-price-note { color: #6b7280; font-size: 14px; }
+        .child-currency-link {
+            display: inline; margin: 0 0 18px; padding: 0; border: 0; background: none;
+            color: #1d4ed8; font-size: 15px; text-decoration: underline; cursor: pointer;
+        }
+        .child-continue {
+            width: 100%; padding: 14px 16px; border: 0; border-radius: 2px;
+            background: var(--primary-color, #800020); color: #fff; font-size: 16px;
+            font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+        }
+        .child-continue:hover { background: #6B0000; }
+        .child-pay-note { margin: 14px 0 0; color: #6b7280; font-size: 13px; line-height: 1.5; }
+        .sponsorship-child-note { margin: 0 0 1rem; padding: 0.75rem 1rem; background: #fdf2f4; border-radius: 0.5rem; color: #800020; font-weight: 600; }
+        .sponsorship-modal { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        .sponsorship-modal-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
+        .sponsorship-modal-content { position: relative; background: white; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); max-width: 28rem; width: 100%; max-height: 90vh; overflow-y: auto; }
+        .sponsorship-modal-header { background: linear-gradient(135deg, var(--primary-color, #800020), #6B0000); color: white; padding: 1rem; border-radius: 1rem 1rem 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .sponsorship-modal-header h2 { font-size: 1.25rem; font-weight: bold; margin: 0; }
+        .sponsorship-modal-close { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+        .sponsorship-modal-body { padding: 1rem; }
+        .sponsorship-modal-body .form-group { margin-bottom: 1.25rem; }
+        .sponsorship-modal-body label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.5rem; }
+        .sponsorship-modal-body input, .sponsorship-modal-body select, .sponsorship-modal-body textarea { width: 100%; padding: 0.625rem 0.75rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-size: 0.875rem; }
+        .sponsorship-modal-footer { display: flex; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; }
+        .btn-cancel, .btn-submit { flex: 1; padding: 0.625rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; }
+        .btn-cancel { border: 1px solid #d1d5db; background: white; color: #374151; }
+        .btn-submit { border: none; background: var(--primary-color, #800020); color: white; }
+        @media (max-width: 900px) {
+            .child-profile-layout { grid-template-columns: 1fr; }
+            .child-sponsor-card { order: 2; }
+        }
+    </style>
+</body>
+</html>
