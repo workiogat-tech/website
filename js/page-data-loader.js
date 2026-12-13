@@ -99,7 +99,7 @@ const PageDataLoader = {
                 const cached = sessionStorage.getItem(cacheKey);
                 if (cached) {
                     const parsed = JSON.parse(cached);
-                    if (parsed && parsed.d && parsed.t && (Date.now() - parsed.t) < 60000) {
+                    if (parsed && parsed.d && parsed.t && (Date.now() - parsed.t) < 180000) {
                         fetch(this.baseURL + '/' + path).then(function (response) {
                             return response.ok ? response.json() : null;
                         }).then(function (fresh) {

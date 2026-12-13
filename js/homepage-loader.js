@@ -39,10 +39,18 @@ const HomepageLoader = {
 
     fetchHomepage() {
         if (!this._homepagePromise) {
+            let cached = null;
+            try {
+                const saved = sessionStorage.getItem('sjs_api_homepage-data.php');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.d && parsed.t && (Date.now() - parsed.t) < 180000) cached = parsed.d;
+                }
+            } catch (e) {}
             const early = window.__pageData;
-            this._homepagePromise = early || fetch('/api/public/homepage-data.php')
+            this._homepagePromise = Promise.resolve(cached || early || fetch('/api/public/homepage-data.php')
                 .then(response => response.ok ? response.json() : null)
-                .catch(() => null);
+                .catch(() => null));
         }
         return this._homepagePromise;
     },

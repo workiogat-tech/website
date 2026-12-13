@@ -202,11 +202,12 @@
         'contact.html': '/api/content/contact.php'
     };
     var warmed = {};
-    function warm(url) {
+    function warm(url, asDocument) {
         if (!url || warmed[url]) return;
         warmed[url] = 1;
         var link = document.createElement('link');
         link.rel = 'prefetch';
+        if (asDocument) link.as = 'document';
         link.href = url;
         document.head.appendChild(link);
         try {
@@ -227,18 +228,63 @@
         if (!href || href.charAt(0) === '#' || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return;
         if (/^(https?:|javascript:)/i.test(href) && href.indexOf(location.origin) !== 0) return;
         var file = (href.split('?')[0].split('/').pop() || '').toLowerCase();
-        if (!file && href.indexOf('index') !== -1) file = 'index.html';
+        if (!file && (href === '/' || href.indexOf('index') !== -1)) file = 'index.html';
         if (!/\.html$/.test(file)) return;
-        warm(anchor.href || href);
-        if (pageApis[file]) warm(pageApis[file]);
+        if (/^(admin|login)\.html$/.test(file)) return;
+        warm(anchor.href || href, true);
+        if (pageApis[file]) warm(pageApis[file], false);
     }
-    document.addEventListener('pointerover', function (e) {
+    function onLinkIntent(e) {
         warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
-    }, { capture: true, passive: true });
-    document.addEventListener('pointerdown', function (e) {
-        warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
-    }, { capture: true, passive: true });
-    document.addEventListener('touchstart', function (e) {
-        warmFromAnchor(e.target && e.target.closest ? e.target.closest('a[href]') : null);
-    }, { capture: true, passive: true });
+    }
+    document.addEventListener('pointerover', onLinkIntent, { capture: true, passive: true });
+    document.addEventListener('pointerdown', onLinkIntent, { capture: true, passive: true });
+    document.addEventListener('touchstart', onLinkIntent, { capture: true, passive: true });
+    document.addEventListener('click', onLinkIntent, { capture: true, passive: true });
+
+    if (!/admin\.html|login\.html|admin\.php|login\.php/i.test(location.pathname || '')) {
+        var rules = document.createElement('script');
+        rules.type = 'speculationrules';
+        rules.text = JSON.stringify({
+            prerender: [{
+                source: 'document',
+                where: {
+                    and: [
+                        { href_matches: '/*' },
+                        { not: { href_matches: '/admin*' } },
+                        { not: { href_matches: '/login*' } },
+                        { not: { href_matches: '/api/*' } }
+                    ]
+                },
+                eagerness: 'moderate'
+            }]
+        });
+        document.head.appendChild(rules);
+
+        function warmMenuOnMount() {
+            var nodes = document.querySelectorAll('.site-header a[href], .main-nav a[href], .top-nav-desktop a[href], footer a[href]');
+            var list = [];
+            var seen = {};
+            for (var i = 0; i < nodes.length; i++) {
+                var abs = nodes[i].href || '';
+                if (!abs || seen[abs] || abs === location.href) continue;
+                seen[abs] = 1;
+                list.push(nodes[i]);
+            }
+            var index = 0;
+            function next() {
+                if (index >= list.length) return;
+                warmFromAnchor(list[index]);
+                index += 1;
+                setTimeout(next, 350);
+            }
+            next();
+        }
+        var startMenuWarm = function () {
+            if (window.requestIdleCallback) requestIdleCallback(warmMenuOnMount, { timeout: 1200 });
+            else setTimeout(warmMenuOnMount, 400);
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startMenuWarm);
+        else startMenuWarm();
+    }
 })();
