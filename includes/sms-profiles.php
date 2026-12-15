@@ -108,6 +108,21 @@ function sms_photo_url_is_safe(string $url): bool
     return sms_feed_url_is_safe($url, false);
 }
 
+function sms_photo_url($value): string
+{
+    if (!is_string($value)) {
+        return '';
+    }
+    $url = trim($value);
+    if (stripos($url, 'http://') === 0) {
+        $url = 'https://' . substr($url, 7);
+    }
+    if ($url !== '' && sms_photo_url_is_safe($url)) {
+        return $url;
+    }
+    return '';
+}
+
 function sms_money($value): ?float
 {
     if ($value === null || $value === '' || !is_numeric($value)) {
@@ -191,10 +206,7 @@ function sms_clean_child($row): ?array
     $level = preg_replace('/[^A-Za-z0-9 \-]/', '', trim((string) ($row['educationLevel'] ?? '')));
     $level = sms_clip(preg_replace('/\s+/', ' ', $level), 40);
 
-    $photo = '';
-    if (!empty($row['photoUrl']) && is_string($row['photoUrl']) && sms_photo_url_is_safe($row['photoUrl'])) {
-        $photo = $row['photoUrl'];
-    }
+    $photo = sms_photo_url($row['photoUrl'] ?? '');
 
     $waiting = '';
     if (!empty($row['waitingSince']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $row['waitingSince'])) {
