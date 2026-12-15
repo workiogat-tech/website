@@ -117,6 +117,12 @@ function sms_photo_url($value): string
     if (stripos($url, 'http://') === 0) {
         $url = 'https://' . substr($url, 7);
     }
+    $parts = parse_url($url);
+    $path = is_array($parts) ? (string) ($parts['path'] ?? '') : '';
+    $host = is_array($parts) ? strtolower((string) ($parts['host'] ?? '')) : '';
+    if ($host === 'scf-sms.duckdns.org' && strpos($path, '/photos/') === 0) {
+        $url = 'https://spo.sukrop.org' . $path;
+    }
     if ($url !== '' && sms_photo_url_is_safe($url)) {
         return $url;
     }

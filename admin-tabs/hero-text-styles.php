@@ -26,6 +26,7 @@ try {
             description_font_size INT DEFAULT 20,
             description_font_weight VARCHAR(20) DEFAULT '400',
             description_text_shadow BOOLEAN DEFAULT TRUE,
+            banner_height INT DEFAULT 100,
             is_active BOOLEAN DEFAULT TRUE,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -57,6 +58,7 @@ try {
             'description_font_size' => "ALTER TABLE hero_text_styles ADD COLUMN description_font_size INT DEFAULT 20 AFTER description_color",
             'description_font_weight' => "ALTER TABLE hero_text_styles ADD COLUMN description_font_weight VARCHAR(20) DEFAULT '400' AFTER description_font_size",
             'description_text_shadow' => "ALTER TABLE hero_text_styles ADD COLUMN description_text_shadow BOOLEAN DEFAULT TRUE AFTER description_font_weight",
+            'banner_height' => "ALTER TABLE hero_text_styles ADD COLUMN banner_height INT DEFAULT 100",
         ];
         
         foreach ($requiredColumns as $colName => $alterSql) {
@@ -86,6 +88,18 @@ try {
     <p style="margin-bottom: 30px; color: #666;">Customize text colors and styles for all hero sections across your website. These settings apply to page headers like "Our Teachers", "Clubs", "School Background", etc.</p>
     
     <form method="POST" action="api/content/hero-text-styles.php" id="heroTextStylesForm" onsubmit="return handleAdminFormSubmit(event, this);">
+
+        <div style="background: #fff7ed; padding: 25px; border-radius: 12px; border: 2px solid #f59e0b; margin-bottom: 30px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 8px;">Photo banner height</h3>
+            <p style="color: #6b7280; margin: 0 0 16px;">This is the large photo at the top of pages such as Sponsorship, About, and Contact. It does not change the homepage slider.</p>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button type="button" onclick="changeBannerHeight(-5)" style="min-width: 110px; padding: 10px 14px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; font-weight: 600; cursor: pointer;">Shorter</button>
+                <input type="range" name="banner_height" id="banner_height" min="40" max="100" step="5" value="<?php echo htmlspecialchars((string) max(40, min(100, (int) ($heroStyles['banner_height'] ?? 100)))); ?>" style="flex: 1; min-width: 180px;" oninput="updateBannerHeightLabel();">
+                <button type="button" onclick="changeBannerHeight(5)" style="min-width: 110px; padding: 10px 14px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; font-weight: 600; cursor: pointer;">Taller</button>
+                <strong id="banner_height_label" style="min-width: 88px;"><?php echo htmlspecialchars((string) max(40, min(100, (int) ($heroStyles['banner_height'] ?? 100)))); ?>% tall</strong>
+            </div>
+            <small style="color: #6b7280; display: block; margin-top: 8px;">40% is the shortest. 100% fills the screen, which is how the banner looks now. Save after you change it.</small>
+        </div>
         
         <!-- Title Styles Section -->
         <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding: 25px; border-radius: 12px; border: 2px solid #0ea5e9; margin-bottom: 30px;">
@@ -386,6 +400,23 @@ try {
 
 <script>
 // Update title preview
+function updateBannerHeightLabel() {
+    var input = document.getElementById('banner_height');
+    var label = document.getElementById('banner_height_label');
+    if (!input || !label) return;
+    label.textContent = input.value + '% tall';
+}
+
+function changeBannerHeight(step) {
+    var input = document.getElementById('banner_height');
+    if (!input) return;
+    var next = (parseInt(input.value, 10) || 100) + step;
+    if (next < 40) next = 40;
+    if (next > 100) next = 100;
+    input.value = String(next);
+    updateBannerHeightLabel();
+}
+
 function updateTitlePreview() {
     const color = document.getElementById('title_color_text').value || '#ffffff';
     const fontSize = document.querySelector('input[name="title_font_size"]').value || '64';

@@ -43,6 +43,7 @@ try {
             description_font_size INT DEFAULT 20,
             description_font_weight VARCHAR(20) DEFAULT '400',
             description_text_shadow BOOLEAN DEFAULT TRUE,
+            banner_height INT DEFAULT 100,
             is_active BOOLEAN DEFAULT TRUE,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -74,6 +75,7 @@ try {
             'description_font_size' => "ALTER TABLE hero_text_styles ADD COLUMN description_font_size INT DEFAULT 20 AFTER description_color",
             'description_font_weight' => "ALTER TABLE hero_text_styles ADD COLUMN description_font_weight VARCHAR(20) DEFAULT '400' AFTER description_font_size",
             'description_text_shadow' => "ALTER TABLE hero_text_styles ADD COLUMN description_text_shadow BOOLEAN DEFAULT TRUE AFTER description_font_weight",
+            'banner_height' => "ALTER TABLE hero_text_styles ADD COLUMN banner_height INT DEFAULT 100",
         ];
         
         foreach ($requiredColumns as $colName => $alterSql) {
@@ -162,6 +164,9 @@ if ($method === 'GET') {
         $descriptionFontSize = intval($input['description_font_size'] ?? 20);
         $descriptionFontWeight = $input['description_font_weight'] ?? '400';
         $descriptionTextShadow = isset($input['description_text_shadow']) ? ($input['description_text_shadow'] == '1' || $input['description_text_shadow'] === true ? 1 : 0) : 1;
+        $bannerHeight = intval($input['banner_height'] ?? 100);
+        if ($bannerHeight < 40) $bannerHeight = 40;
+        if ($bannerHeight > 100) $bannerHeight = 100;
         
         // Check if record exists
         $existing = $db->fetchOne("SELECT id FROM hero_text_styles WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1");
@@ -178,13 +183,14 @@ if ($method === 'GET') {
                 subtitle_color, subtitle_font_size, subtitle_font_weight, subtitle_text_shadow,
                 caption_color, caption_font_size, caption_font_weight, caption_text_shadow,
                 description_color, description_font_size, description_font_weight, description_text_shadow,
-                is_active
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                banner_height, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
             [
                 $titleColor, $titleFontSize, $titleFontWeight, $titleTextShadow,
                 $subtitleColor, $subtitleFontSize, $subtitleFontWeight, $subtitleTextShadow,
                 $captionColor, $captionFontSize, $captionFontWeight, $captionTextShadow,
-                $descriptionColor, $descriptionFontSize, $descriptionFontWeight, $descriptionTextShadow
+                $descriptionColor, $descriptionFontSize, $descriptionFontWeight, $descriptionTextShadow,
+                $bannerHeight
             ]
         );
         

@@ -3,6 +3,18 @@
     <p style="margin-bottom: 30px; color: #666;">Customize text colors and styles for all hero sections across your website. These settings apply to page headers like "Our Teachers", "Clubs", "School Background", etc.</p>
     
     <form method="POST" action="api/content/hero-text-styles.php" id="heroTextStylesForm" onsubmit="return handleAdminFormSubmit(event, this);">
+
+        <div style="background: #fff7ed; padding: 25px; border-radius: 12px; border: 2px solid #f59e0b; margin-bottom: 30px;">
+            <h3 style="font-size: 20px; font-weight: 600; color: #333; margin-bottom: 8px;">Photo banner height</h3>
+            <p style="color: #6b7280; margin: 0 0 16px;">This is the large photo at the top of pages such as Sponsorship, About, and Contact. It does not change the homepage slider.</p>
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <button type="button" onclick="changeBannerHeight(-5)" style="min-width: 110px; padding: 10px 14px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; font-weight: 600; cursor: pointer;">Shorter</button>
+                <input type="range" name="banner_height" id="banner_height" min="40" max="100" step="5" value="100" style="flex: 1; min-width: 180px;" oninput="updateBannerHeightLabel();">
+                <button type="button" onclick="changeBannerHeight(5)" style="min-width: 110px; padding: 10px 14px; border-radius: 8px; border: 1px solid #d6d3d1; background: #fff; font-weight: 600; cursor: pointer;">Taller</button>
+                <strong id="banner_height_label" style="min-width: 88px;">100% tall</strong>
+            </div>
+            <small style="color: #6b7280; display: block; margin-top: 8px;">40% is the shortest. 100% fills the screen, which is how the banner looks now. Save after you change it.</small>
+        </div>
         
         <!-- Title Styles Section -->
         <div style="background: linear-gradient(135deg, #f0f9ff, #e0f2fe); padding: 25px; border-radius: 12px; border: 2px solid #0ea5e9; margin-bottom: 30px;">
@@ -185,6 +197,9 @@
                 document.getElementById('subtitle_font_size').value = styles.subtitle_font_size || '28';
                 document.getElementById('subtitle_font_weight').value = styles.subtitle_font_weight || '300';
                 document.getElementById('subtitle_text_shadow').checked = (styles.subtitle_text_shadow ?? true) == true;
+                var savedHeight = parseInt(styles.banner_height, 10);
+                document.getElementById('banner_height').value = (savedHeight >= 40 && savedHeight <= 100) ? savedHeight : 100;
+                updateBannerHeightLabel();
                 
                 updateTitlePreview();
                 updateSubtitlePreview();
@@ -194,6 +209,23 @@
         console.error('Error loading hero text styles:', error);
     }
 })();
+
+function updateBannerHeightLabel() {
+    var input = document.getElementById('banner_height');
+    var label = document.getElementById('banner_height_label');
+    if (!input || !label) return;
+    label.textContent = input.value + '% tall';
+}
+
+function changeBannerHeight(step) {
+    var input = document.getElementById('banner_height');
+    if (!input) return;
+    var next = (parseInt(input.value, 10) || 100) + step;
+    if (next < 40) next = 40;
+    if (next > 100) next = 100;
+    input.value = String(next);
+    updateBannerHeightLabel();
+}
 
 function updateTitlePreview() {
     const color = document.getElementById('title_color_text').value || '#ffffff';

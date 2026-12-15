@@ -5,6 +5,32 @@
 (function () {
     var CACHE_KEY = 'sjs_branding_chrome';
 
+    function applyBannerHeight(value) {
+        var height = parseInt(value, 10);
+        if (!(height >= 40 && height <= 100)) return;
+        var node = document.getElementById('page-hero-height');
+        if (!node) {
+            node = document.createElement('style');
+            node.id = 'page-hero-height';
+            document.head.appendChild(node);
+        }
+        node.textContent = '.page-hero-section,.admission-hero-section{height:' + height + 'vh !important;min-height:' + height + 'vh !important;max-height:none !important;}';
+    }
+
+    try {
+        var savedBannerHeight = sessionStorage.getItem('sjs_banner_height');
+        if (savedBannerHeight) applyBannerHeight(savedBannerHeight);
+    } catch (e) {}
+
+    fetch('/api/content/hero-text-styles.php', { credentials: 'same-origin' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (data) {
+            if (!data || data.banner_height == null) return;
+            applyBannerHeight(data.banner_height);
+            try { sessionStorage.setItem('sjs_banner_height', String(data.banner_height)); } catch (e) {}
+        })
+        .catch(function () {});
+
     function normalizeUrl(url) {
         if (!url) return '';
         var value = String(url).trim();
