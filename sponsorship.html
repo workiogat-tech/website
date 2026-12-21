@@ -29,18 +29,35 @@
                         <h2 class="available-children-title">Available for sponsorship</h2>
                         <p class="available-children-lead">These children are waiting for a sponsor.</p>
                     </div>
+                    <div class="available-children-filters" id="available-children-filters" hidden>
+                        <label>Age
+                            <select id="filterAge">
+                                <option value="">Any age</option>
+                            </select>
+                        </label>
+                        <label>Girl or boy
+                            <select id="filterGender">
+                                <option value="">Either</option>
+                                <option value="girl">Girl</option>
+                                <option value="boy">Boy</option>
+                            </select>
+                        </label>
+                        <label>Level of education
+                            <select id="filterLevel">
+                                <option value="">Any level</option>
+                            </select>
+                        </label>
+                        <label>Sort by
+                            <select id="filterSort">
+                                <option value="oldest">Oldest first</option>
+                                <option value="youngest">Youngest first</option>
+                                <option value="name">Name A to Z</option>
+                            </select>
+                        </label>
+                        <p id="available-children-count" class="available-children-count"></p>
+                    </div>
                     <div id="available-children-grid" class="available-children-grid" aria-live="polite"></div>
                     <p id="available-children-status" class="available-children-status" hidden></p>
-                </div>
-
-                <div id="transformations-slider" class="transformations-slider" hidden>
-                    <div class="available-children-header">
-                        <h2 class="available-children-title" id="transformationsTitle">Transformations That Inspire</h2>
-                        <p class="available-children-lead" id="transformationsLead">Photos from children whose lives have changed through sponsorship.</p>
-                    </div>
-                    <div class="transform-marquee">
-                        <div class="transform-track" id="transformationsTrack"></div>
-                    </div>
                 </div>
 
                 <div id="success-stories-section" class="success-stories-section" hidden>
@@ -153,11 +170,6 @@
                         }
                     }
 
-                    const transformTitle = document.getElementById('transformationsTitle');
-                    const transformLead = document.getElementById('transformationsLead');
-                    if (s.transformations_title && transformTitle) transformTitle.textContent = s.transformations_title;
-                    if (s.transformations_subtitle && transformLead) transformLead.textContent = s.transformations_subtitle;
-
                     const howTitle = document.querySelector('#sponsorshipHow .section-title');
                     const howSub = document.querySelector('#sponsorshipHow .section-subtitle');
                     if (s.how_it_works_title && howTitle) howTitle.textContent = s.how_it_works_title;
@@ -169,7 +181,6 @@
                 }
                 
                 renderSuccessStories(data.successStories || []);
-                renderTransformationSlider(data.sponsorship || {}, data.successStories || []);
                 
                 // Render steps
                 if (data.steps && data.steps.length > 0) {
@@ -298,6 +309,7 @@
         }
 
         let availableChildrenById = {};
+        let listedChildren = [];
 
         function sessionShuffleSeed() {
             const key = 'smsAvailableChildrenSeed';
@@ -386,59 +398,101 @@
             return `<img src="${escapeAttr(src)}" alt="${escapeAttr((name || 'Child') + ' ' + label.toLowerCase())}" decoding="async">`;
         }
 
-        function slideList(value) {
-            if (Array.isArray(value)) return value;
-            if (typeof value === 'string' && value.trim()) {
-                try {
-                    const parsed = JSON.parse(value);
-                    return Array.isArray(parsed) ? parsed : [];
-                } catch (error) {
-                    return [];
+        function childGender(child) {
+            const value = String((child && child.gender) || '').toLowerCase();
+            if (value === 'girl' || value === 'female' || value === 'f') return 'girl';
+            if (value === 'boy' || value === 'male' || value === 'm') return 'boy';
+            return '';
+        }
+
+        function childLevel(child) {
+            return String((child && child.educationLevel) || '').trim().toLowerCase();
+        }
+
+        function fillChildFilters(children) {
+            const ageSelect = document.getElementById('filterAge');
+            const levelSelect = document.getElementById('filterLevel');
+            const filters = document.getElementById('available-children-filters');
+            if (!ageSelect || !levelSelect || !filters) return;
+            const ages = [];
+            const levels = [];
+            children.forEach(function (child) {
+                if ((child.age || child.age === 0) && ages.indexOf(child.age) === -1) ages.push(child.age);
+                const level = childLevel(child);
+                if (level && levels.indexOf(level) === -1) levels.push(level);
+            });
+            ages.sort(function (a, b) { return a - b; });
+            levels.sort();
+            const ageValue = ageSelect.value;
+            const levelValue = levelSelect.value;
+            ageSelect.innerHTML = '<option value="">Any age</option>' + ages.map(function (age) {
+                return '<option value="' + age + '">' + age + (age === 1 ? ' year' : ' years') + '</option>';
+            }).join('');
+            levelSelect.innerHTML = '<option value="">Any level</option>' + levels.map(function (level) {
+                return '<option value="' + escapeAttr(level) + '">' + escapeHtml(labelLevel(level)) + '</option>';
+            }).join('');
+            if (ages.map(String).indexOf(ageValue) !== -1) ageSelect.value = ageValue;
+            if (levels.indexOf(levelValue) !== -1) levelSelect.value = levelValue;
+            filters.hidden = children.length === 0;
+        }
+
+        function filteredChildren() {
+            const age = (document.getElementById('filterAge') || {}).value || '';
+            const gender = (document.getElementById('filterGender') || {}).value || '';
+            const level = (document.getElementById('filterLevel') || {}).value || '';
+            const sort = (document.getElementById('filterSort') || {}).value || 'oldest';
+            const list = listedChildren.filter(function (child) {
+                if (age && String(child.age) !== age) return false;
+                if (gender && childGender(child) !== gender) return false;
+                if (level && childLevel(child) !== level) return false;
+                return true;
+            });
+            list.sort(function (a, b) {
+                if (sort === 'name') {
+                    return String(a.displayName || '').localeCompare(String(b.displayName || ''));
                 }
+                const ageA = (a.age || a.age === 0) ? a.age : null;
+                const ageB = (b.age || b.age === 0) ? b.age : null;
+                if (ageA === null && ageB === null) return 0;
+                if (ageA === null) return 1;
+                if (ageB === null) return -1;
+                return sort === 'youngest' ? ageA - ageB : ageB - ageA;
+            });
+            return list;
+        }
+
+        function showFilteredChildren() {
+            const grid = document.getElementById('available-children-grid');
+            const status = document.getElementById('available-children-status');
+            const count = document.getElementById('available-children-count');
+            const children = filteredChildren();
+            if (count) {
+                count.textContent = children.length === 1
+                    ? '1 child is waiting for a sponsor'
+                    : children.length + ' children are waiting for a sponsor';
             }
-            return [];
-        }
-
-        function transformationPhotos(sponsorship, stories) {
-            const urls = [];
-            const push = function (url) {
-                const src = storyImage(url);
-                if (src && urls.indexOf(src) === -1) urls.push(src);
-            };
-            slideList(sponsorship && sponsorship.additional_slides).forEach(function (slide) {
-                if (typeof slide === 'string') push(slide);
-                else if (slide && typeof slide === 'object') push(slide.url || slide.image || slide.src || slide.file_path || slide.file_url);
-            });
-            (stories || []).forEach(function (story) {
-                push(storySideImage(story, 'before'));
-                push(storySideImage(story, 'after'));
-            });
-            return urls;
-        }
-
-        function renderTransformationSlider(sponsorship, stories) {
-            const section = document.getElementById('transformations-slider');
-            const track = document.getElementById('transformationsTrack');
-            if (!section || !track) return;
-            const photos = transformationPhotos(sponsorship, stories);
-            if (!photos.length) {
-                section.hidden = true;
-                track.innerHTML = '';
+            if (!children.length) {
+                if (grid) grid.innerHTML = '';
+                if (status) {
+                    status.hidden = false;
+                    status.textContent = 'No children match these filters.';
+                }
                 return;
             }
-            section.hidden = false;
-            const loop = photos.concat(photos, photos);
-            track.innerHTML = loop.map(function (src) {
-                return '<div class="transform-slide"><img src="' + escapeAttr(src) + '" alt="" decoding="async"></div>';
-            }).join('');
-            const seconds = Math.max(16, photos.length * 4);
-            track.style.animationDuration = seconds + 's';
-            track.querySelectorAll('img').forEach(function (img) {
-                img.addEventListener('error', function () {
-                    const slide = img.closest('.transform-slide');
-                    if (slide) slide.remove();
-                    if (!track.querySelector('.transform-slide')) section.hidden = true;
-                });
+            if (status) {
+                status.hidden = true;
+                status.textContent = '';
+            }
+            renderAvailableChildren(children);
+        }
+
+        function bindChildFilters() {
+            ['filterAge', 'filterGender', 'filterLevel', 'filterSort'].forEach(function (id) {
+                const select = document.getElementById(id);
+                if (select && !select.dataset.bound) {
+                    select.dataset.bound = '1';
+                    select.addEventListener('change', showFilteredChildren);
+                }
             });
         }
 
@@ -571,16 +625,20 @@
                     children = children.slice(0, limit);
                 }
 
+                listedChildren = children;
+                fillChildFilters(listedChildren);
+                bindChildFilters();
+
                 if (!children.length) {
                     grid.innerHTML = '';
                     status.hidden = false;
                     status.textContent = 'No children are waiting for a sponsor right now.';
+                    const count = document.getElementById('available-children-count');
+                    if (count) count.textContent = '';
                     return;
                 }
 
-                status.hidden = true;
-                status.textContent = '';
-                renderAvailableChildren(children);
+                showFilteredChildren();
             } catch (error) {
                 section.hidden = true;
             }
@@ -828,6 +886,36 @@
             max-width: 800px;
             margin: 0 auto;
         }
+        .available-children-filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 16px 18px;
+            margin: 28px 0 8px;
+        }
+        .available-children-filters[hidden] { display: none; }
+        .available-children-filters label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            color: #4b5563;
+            font-size: 14px;
+            min-width: 150px;
+        }
+        .available-children-filters select {
+            min-width: 150px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            background: #fff;
+            color: #111827;
+            font-size: 15px;
+        }
+        .available-children-count {
+            margin: 0 0 8px auto;
+            color: #6b7280;
+            font-size: 14px;
+        }
         .available-children-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, var(--available-card-width)));
@@ -921,42 +1009,6 @@
         }
         .available-child-button:hover { background: #6B0000; }
         a.available-child-button { display: inline-block; text-align: center; text-decoration: none; box-sizing: border-box; }
-        .transformations-slider { margin-top: 3.5rem; }
-        .transform-marquee {
-            overflow: hidden;
-            margin-top: 28px;
-        }
-        .transform-track {
-            display: flex;
-            width: max-content;
-            animation: transformMarquee var(--transform-duration, 28s) linear infinite;
-        }
-        .transform-marquee:hover .transform-track,
-        .transform-marquee:focus-within .transform-track { animation-play-state: paused; }
-        .transform-slide {
-            flex: 0 0 280px;
-            width: 280px;
-            height: 190px;
-            border-radius: 16px;
-            overflow: hidden;
-            margin-right: 16px;
-            box-shadow: 0 10px 24px rgba(80, 0, 32, 0.12);
-            background: #f3e8eb;
-        }
-        .transform-slide img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center center;
-            display: block;
-        }
-        @keyframes transformMarquee {
-            from { transform: translate3d(0, 0, 0); }
-            to { transform: translate3d(calc(-100% / 3), 0, 0); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .transform-track { animation: none; flex-wrap: wrap; width: auto; }
-        }
         .success-stories-section {
             margin-top: 3.5rem;
             --story-heading-size: 36px;
@@ -1074,7 +1126,11 @@
             .story-row, .story-row-flip { grid-template-columns: 1fr; }
             .story-photos { order: -1; }
             .story-photos img, .story-photo-fallback { height: 220px; }
-            .transform-slide { flex-basis: 220px; width: 220px; height: 150px; }
+        }
+        @media (max-width: 700px) {
+            .available-children-filters label,
+            .available-children-filters select { min-width: 100%; width: 100%; }
+            .available-children-count { margin-left: 0; width: 100%; }
         }
         @media (max-width: 1023px) {
             .available-children-grid { grid-template-columns: repeat(2, minmax(0, var(--available-card-width))); }
