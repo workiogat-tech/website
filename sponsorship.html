@@ -889,30 +889,38 @@
         .available-children-filters {
             display: flex;
             flex-wrap: wrap;
+            justify-content: center;
             align-items: flex-end;
-            gap: 16px 18px;
-            margin: 28px 0 8px;
+            gap: 12px 14px;
+            width: min(100%, 760px);
+            margin: 24px auto 8px;
         }
         .available-children-filters[hidden] { display: none; }
         .available-children-filters label {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
             color: #4b5563;
-            font-size: 14px;
-            min-width: 150px;
+            font-size: 13px;
+            width: 150px;
+            min-width: 0;
+            flex: 0 1 150px;
         }
         .available-children-filters select {
-            min-width: 150px;
-            padding: 10px 12px;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 8px 10px;
             border: 1px solid #d1d5db;
             border-radius: 6px;
             background: #fff;
             color: #111827;
-            font-size: 15px;
+            font-size: 14px;
         }
         .available-children-count {
-            margin: 0 0 8px auto;
+            flex: 1 0 100%;
+            margin: 6px 0 0;
+            text-align: center;
             color: #6b7280;
             font-size: 14px;
         }
@@ -1128,9 +1136,24 @@
             .story-photos img, .story-photo-fallback { height: 220px; }
         }
         @media (max-width: 700px) {
+            .available-children-filters {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 10px 12px;
+                width: min(100%, 340px);
+            }
             .available-children-filters label,
-            .available-children-filters select { min-width: 100%; width: 100%; }
-            .available-children-count { margin-left: 0; width: 100%; }
+            .available-children-filters select {
+                width: 100%;
+                min-width: 0;
+                font-size: 13px;
+            }
+            .available-children-filters select { padding: 7px 8px; }
+            .available-children-count {
+                grid-column: 1 / -1;
+                margin: 2px 0 0;
+                font-size: 13px;
+            }
         }
         @media (max-width: 1023px) {
             .available-children-grid { grid-template-columns: repeat(2, minmax(0, var(--available-card-width))); }
